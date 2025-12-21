@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>{% block title %}NK-Krishibhavan{% endblock %}</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Icons -->
+  <script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+
+  <!-- Page transition -->
+  <style>
+    #htmx-loader {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    #htmx-loader.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* caraousal css*/
+    /* CSS Code */
+    .swiper-wrapper {
+      width: 100%;
+      height: max-content !important;
+      padding-bottom: 64px !important;
+      -webkit-transition-timing-function: linear !important;
+      transition-timing-function: linear !important;
+      position: relative;
+    }
+
+    .swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+      background: #4F46E5 !important;
+    }
+    /* caraousal css*/
+  </style>
+
+</head>
+
+<body class="text-stone-800 bg-gray-50" hx-boost="true">
+
+  <!-- Header -->
+  {% include "components/header.html" %}
+
+  <!-- Layout -->
+  <div class="flex max-w-7xl ml-0">
+
+    <!-- Sidebar -->
+    {% include "components/sidebar.html" %}
+
+    <!-- Main content -->
+    <main id="main-content" hx-target="this" hx-swap="innerHTML transition:true" class="flex-1 min-w-0 px-4 py-6"
+      style="min-height: 80vh;">
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+
+  <!-- Footer (FULL WIDTH, outside flex) -->
+  {% include "components/footer.html" %}
+
+  <!-- Global Loader -->
+  <div id="htmx-loader" class="fixed inset-0 z-50
+           bg-white/60 backdrop-blur-sm
+           flex items-center justify-center
+           opacity-0 pointer-events-none
+           transition-opacity duration-200">
+    <div class="h-12 w-12 rounded-full
+             border-4 border-gray-300
+             border-t-[#547558]
+             animate-spin grid place-center"></div>
+  </div>
+  <script>
+    let currentPath = window.location.pathname;
+
+    document.body.addEventListener("htmx:beforeRequest", (e) => {
+      const trigger = e.detail.elt;
+
+      // Only care about boosted link clicks
+      if (trigger.tagName === "A") {
+        const targetUrl = new URL(trigger.href).pathname;
+
+        // If same page → don't show loader
+        if (targetUrl === currentPath) {
+          return;
+        }
+
+        document.getElementById("htmx-loader")?.classList.add("show");
+      }
+    });
+
+    document.body.addEventListener("htmx:afterRequest", (e) => {
+      document.getElementById("htmx-loader")?.classList.remove("show");
+
+      // Update current path after successful navigation
+      currentPath = window.location.pathname;
+    });
+  </script>
+
+
+</body>
+
+</html>

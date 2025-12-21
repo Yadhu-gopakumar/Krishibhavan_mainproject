@@ -1,0 +1,90 @@
+{% block carousel_content %}
+<div class="relative w-full h-70 overflow-hidden group rounded-md ">
+  <div id="carousel" class="flex transition-transform duration-700 ease-in-out" style="transform: translateX(-100%);">
+    
+    <div class="w-full flex-shrink-0 h-fit md:h-96 relative">
+      <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b" class="w-full h-full object-cover" alt="">
+      <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+        <h1 class="text-white text-4xl font-bold">Grow Smart 🌱</h1>
+      </div>
+    </div>
+
+    <div class="w-full flex-shrink-0 h-fit md:h-96 relative slide-item">
+      <img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6" class="w-full h-full object-cover">
+      <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+        <h1 class="text-white text-4xl font-bold">Welcome 🌾</h1>
+      </div>
+    </div>
+
+    <div class="w-full flex-shrink-0 h-fit md:h-96 relative slide-item">
+      <img src="https://images.unsplash.com/photo-1524594154908-edd2e89b7a39" class="w-full h-full object-cover">
+      <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+        <h1 class="text-white text-4xl font-bold">Farmer Services</h1>
+      </div>
+    </div>
+
+    <div class="w-full flex-shrink-0 h-fit md:h-96 relative slide-item">
+      <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b" class="w-full h-full object-cover">
+      <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+        <h1 class="text-white text-4xl font-bold">Grow Smart 🌱</h1>
+      </div>
+    </div>
+
+    <div class="w-full flex-shrink-0 h-fit md:h-96 relative">
+      <img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6" class="w-full h-full object-cover" alt="">
+      <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+        <h1 class="text-white text-4xl font-bold">Welcome 🌾</h1>
+      </div>
+    </div>
+  </div>
+
+  <button id="prev" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/60 text-white p-3 rounded-full z-10">❮</button>
+  <button id="next" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/60 text-white p-3 rounded-full z-10">❯</button>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const carousel = document.getElementById("carousel");
+    const slides = document.querySelectorAll('.slide-item');
+    const nextBtn = document.getElementById("next");
+    const prevBtn = document.getElementById("prev");
+
+    let counter = 1; // Start at 1 because index 0 is the clone
+    const size = 100;
+
+    // Reset jump logic
+    carousel.addEventListener('transitionend', () => {
+      if (counter >= slides.length + 1) {
+        carousel.style.transition = "none";
+        counter = 1;
+        carousel.style.transform = 'translateX(' + (-size * counter) + '%)';
+      }
+      if (counter <= 0) {
+        carousel.style.transition = "none";
+        counter = slides.length;
+        carousel.style.transform = 'translateX(' + (-size * counter) + '%)';
+      }
+    });
+
+    function moveNext() {
+      if (counter >= slides.length + 1) return;
+      carousel.style.transition = "transform 0.7s ease-in-out";
+      counter++;
+      carousel.style.transform = 'translateX(' + (-size * counter) + '%)';
+    }
+
+    function movePrev() {
+      if (counter <= 0) return;
+      carousel.style.transition = "transform 0.7s ease-in-out";
+      counter--;
+      carousel.style.transform = 'translateX(' + (-size * counter) + '%)';
+    }
+
+    nextBtn.addEventListener('click', moveNext);
+    prevBtn.addEventListener('click', movePrev);
+
+    // Auto slide
+    setInterval(moveNext, 4000);
+  });
+</script>
+{% endblock %}
