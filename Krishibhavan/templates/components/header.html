@@ -1,0 +1,79 @@
+<header class="bg-[#e9f4eb] border-b border-gray-200 shadow-md">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+
+        <a {% if request.resolver_match.url_name != "home" %} href="{% url 'farmer:home' %}" {% endif %}>
+            <!-- 🌿 Logo -->
+            <div class="flex items-center gap-2">
+                <!-- Leaf icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
+                    width="40" height="40" viewBox="0 0 256 256" xml:space="preserve">
+                    <g style="stroke: none; stroke-width: 0; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: none; fill-rule: nonzero; opacity: 1;"
+                        transform="translate(1.4065934065934016 1.4065934065934016) scale(2.81 2.81)">
+                        <path
+                            d="M 21.318 71.671 c 2.459 -20.209 18.716 -33.875 33.192 -39.994 C 35.258 48.541 27.242 63.394 25.548 90 h 4.772 c 0.068 -5.109 0.74 -9.877 1.858 -14.393 c 16.66 1.308 30.312 -3.716 38.722 -18.74 C 80.738 35.723 71.282 17.757 60.561 0 c -1.096 19.923 -33.438 24.956 -39.945 49.585 c -1.374 5.199 -2.361 10.225 -2.913 15.216"
+                            style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: rgb(127,178,65); fill-rule: nonzero; opacity: 1;"
+                            transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round" />
+                        <path
+                            d="M 21.844 49.905 C 32.338 26.894 61.111 20.591 60.561 0 c -3.055 15.979 -26.319 15.979 -38.303 31.958 c -6.862 9.601 -9.917 20.161 -4.555 32.844 C 18.255 59.81 19.726 54.847 21.844 49.905 z"
+                            style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: rgb(113,156,64); fill-rule: nonzero; opacity: 1;"
+                            transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round" />
+                    </g>
+                </svg>
+
+                <span class="font-bold text-xl text-[#547558] hover:text-stone-600 tracking-wide">
+                    Krishibhavan-Nk
+                </span>
+            </div>
+        </a>
+
+        <!-- 👤 Profile dropdown -->
+        <details class="relative">
+            <summary class="flex items-center gap-2 cursor-pointer list-none focus:outline-none
+                 text-gray-700 hover:text-[#547558]">
+
+
+
+                </div>
+                <!-- Avatar -->
+                <svg viewBox="0 0 512 500.462" class="w-12 h-12 rounded-full border border-white border-3
+                      text-[#547558] hover:text-grey
+                      transition cursor-pointer" fill="currentColor">
+                    <path
+                        d="M176.723 304.538c-7.873-8.108-17.766-21.504-19.13-36.46l-1.514.029c-3.484-.047-6.854-.847-10.006-2.645-5.042-2.873-8.591-7.795-10.988-13.352-5.074-11.655-9.096-42.333 3.675-51.102l-2.392-1.59-.269-3.395c-.492-6.174-.617-13.644-.742-21.485-.461-28.844-1.046-63.783-24.233-70.79l-9.951-3.009 6.55-8.111c18.744-23.145 38.319-43.397 58.061-58.941 50.954-40.107 105.847-50.659 150.174 3.228 73.927 7.159 97.553 118.191 46.806 167.224 3.048.112 5.923.813 8.461 2.169 9.666 5.178 9.979 16.405 7.436 25.83-2.509 7.873-5.701 17.008-8.714 24.677-3.652 10.364-9.002 12.295-19.337 11.179-.337 16.436-11.731 30.041-21.567 39.161-3.628 3.363-7.779 6.367-12.332 9.02 5.322 11.712 13.223 19.76 22.832 25.563-4.862 7.097-11.289 13.37-18.733 18.691-18.167 12.986-42.146 20.27-64.81 20.27s-46.643-7.284-64.81-20.27c-6.236-4.456-11.754-9.582-16.242-15.301 7.337-6.955 13.169-16.284 16.906-29.011-5.729-3.309-10.847-7.164-15.131-11.579zM362.186 351.171C422.267 368.294 512 351.278 512 493.88c0 3.626-2.959 6.582-6.592 6.582H6.592c-3.636 0-6.592-2.956-6.592-6.582 0-146.99 96.628-112.639 154.364-135.921 6.226 8.411 14.002 15.824 22.832 22.137 22.233 15.894 51.385 24.807 78.804 24.807 27.419 0 56.571-8.913 78.804-24.807 11.135-7.96 20.597-17.672 27.382-28.925z" />
+                </svg>
+
+                <!-- Username -->
+                <div class="flex flex-col">
+                    <span class="hidden sm:block font-bold text-lg text-[#547558] hover:text-stone-600">
+                        {{ request.user.username|default:"Yadhu Gopakumar" }}
+                    </span>
+                    <span class="hidden sm:block font-semibold text-md text-stone-500">
+                        farmer
+                    </span>
+                </div>
+            </summary>
+
+            <!-- 🔽 Dropdown -->
+            <div class="absolute right-0 mt-3 w-48 rounded-2xl bg-gray-100 text-gray-700 font-semibold 
+         p-2
+         shadow-[6px_6px_12px_rgba(0,0,0,0.08),-6px_-6px_12px_rgba(255,255,255,0.9)]
+         ring-1 ring-black/5">
+
+                <a href="#" class="flex items-center gap-3 px-4 py-3 text-md rounded-xl
+           hover:bg-[#547558]/10 hover:text-[#547558]
+           transition">
+                    👤 Profile
+                </a>
+
+                <a href="#" class="flex items-center gap-3 px-4 py-3 text-md rounded-xl
+           text-red-600 hover:bg-red-100/60
+           transition">
+                    🚪 Logout
+                </a>
+
+            </div>
+
+        </details>
+
+    </nav>
+</header>
