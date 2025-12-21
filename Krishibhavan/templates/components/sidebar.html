@@ -1,0 +1,104 @@
+<aside class="hidden md:flex md:flex-col
+         w-fit bg-white border-r border-gray-200
+         px-4 py-6
+         sticky top-[90px]
+         h-fit
+         ml-0
+         ">
+
+
+  <nav class="space-y-2 text-sm font-semibold">
+
+    <a {% if request.resolver_match.url_name != "home" %} href="{% url 'farmer:home' %}" {% endif %} class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+         {% if request.resolver_match.url_name == 'home' %}
+           bg-[#547558]/10 text-[#547558] font-semibold
+           pointer-events-none cursor-default
+         {% else %}
+           text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+         {% endif %}">
+      🏠 Home
+    </a>
+
+
+    <a {% if request.resolver_match.url_name != "notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+       {% if request.resolver_match.url_name == 'notifications' %}
+         bg-[#547558]/10 text-[#547558] font-semibold
+         pointer-events-none cursor-default
+       {% else %}
+         text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+       {% endif %}">
+      🔔 Notifications
+    </a>
+
+
+
+    <a {% if request.resolver_match.url_name != "marketrates" %} href="{% url 'farmer:marketrates' %}" {% endif %}
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+       {% if request.resolver_match.url_name == 'marketrates' %}
+         bg-[#547558]/10 text-[#547558] font-semibold
+         pointer-events-none cursor-default
+       {% else %}
+         text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+       {% endif %}">
+      📈 Market Rates
+    </a>
+
+    <a {% if request.resolver_match.url_name != "notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+               {% if request.resolver_match.url_name == 'notifications' %}
+                 bg-[#547558]/10 text-[#547558] font-semibold
+                 pointer-events-none cursor-default
+               {% else %}
+                 text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+               {% endif %}">
+      📜 Schemes
+    </a>
+
+    <a {% if request.resolver_match.url_name != "notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+               {% if request.resolver_match.url_name == 'notifications' %}
+                 bg-[#547558]/10 text-[#547558] font-semibold
+                 pointer-events-none cursor-default
+               {% else %}
+                 text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+               {% endif %}">
+      📝 Forms
+    </a>
+
+    <a {% if request.resolver_match.url_name != "notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+               {% if request.resolver_match.url_name == 'notifications' %}
+                 bg-[#547558]/10 text-[#547558] font-semibold
+                 pointer-events-none cursor-default
+               {% else %}
+                 text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+               {% endif %}">
+      🌦 Weather
+    </a>
+
+    <a {% if request.resolver_match.url_name != "notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+               {% if request.resolver_match.url_name == 'notifications' %}
+                 bg-[#547558]/10 text-[#547558] font-semibold
+                 pointer-events-none cursor-default
+               {% else %}
+                 text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+               {% endif %}">
+      🖼 Gallery
+    </a>
+
+    <a {% if request.resolver_match.url_name != "notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+               {% if request.resolver_match.url_name == 'notifications' %}
+                 bg-[#547558]/10 text-[#547558] font-semibold
+                 pointer-events-none cursor-default
+               {% else %}
+                 text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+               {% endif %}">
+      📞 Contacts
+    </a>
+
+  </nav>
+
+</aside>

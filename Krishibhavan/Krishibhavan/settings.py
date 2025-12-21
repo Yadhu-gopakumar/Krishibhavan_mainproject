@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
     # Project apps
     'apps.accounts.apps.AccountsConfig',
+    'apps.farmer.apps.FarmerConfig',
 ]
 
 MIDDLEWARE = [
