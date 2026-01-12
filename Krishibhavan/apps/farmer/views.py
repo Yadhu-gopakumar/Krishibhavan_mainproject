@@ -4,7 +4,7 @@ import time
 
 # Create your views here.
 def farmer_home(request):
-    time.sleep(1.5)  # ⏳ delay in seconds
+
 
     return render(request,"pages/homepage.html")
 
