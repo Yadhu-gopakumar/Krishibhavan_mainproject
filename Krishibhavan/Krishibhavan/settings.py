@@ -127,6 +127,25 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# django-axes ip blocking
+
+INSTALLED_APPS += ["axes"]
+MIDDLEWARE += ["axes.middleware.AxesMiddleware"]
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 0.5  # 30 minutes
+AXES_LOCKOUT_TEMPLATE = "axes/lockout.html"
+
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30   # 30 days
+SESSION_SAVE_EVERY_REQUEST = True
+
+# django-axes ip blocking
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
