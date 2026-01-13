@@ -1,0 +1,112 @@
+{% extends "components/base.html" %}
+
+{% block title %}Market Rates{% endblock %}
+
+{% block content %}
+<div class="overflow-x-auto rounded-lg ">
+
+    <div class="max-w-4xl mx-auto px-4 py-8">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-[#547558]">
+                Farmer Profile
+            </h1>
+        
+        </div>
+
+        <!-- Profile Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+
+            <!-- Top Info -->
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 rounded-full bg-[#547558]/10
+                        flex items-center justify-center
+                        text-[#547558] font-bold text-2xl">
+                    {{ user.first_name|slice:":1"|upper }}
+                </div>
+
+                <div>
+                    <h2 class="text-xl font-semibold">
+                        {{ user.first_name }} {{ user.last_name }}
+                    </h2>
+                    <p class="text-sm text-gray-500">
+                        Registered Farmer
+                    </p>
+                </div>
+            </div>
+
+            <!-- Profile Details -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+                <!-- Phone -->
+                <div>
+                    <p class="text-sm text-gray-500">Phone Number</p>
+                    <p class="font-medium">{{ user.username }}</p>
+                </div>
+                <!-- email -->
+                <div>
+                    <p class="text-sm text-gray-500">Email</p>
+                    <p class="font-medium">{{ user.email }}</p>
+                </div>
+                <!-- age -->
+                <div>
+                    <p class="text-sm text-gray-500">Age</p>
+                    <p class="font-medium">{{ profile_data.age }}</p>
+                </div>
+                <!-- Caste -->
+                <div>
+                    <p class="text-sm text-gray-500">Caste Category</p>
+                    <p class="font-medium">{{ profile_data.caste }}</p>
+                </div>
+
+                <!-- Village -->
+                <div>
+                    <p class="text-sm text-gray-500">Address</p>
+                    <p class="font-medium">{{ profile_data.address }}</p>
+                </div>
+
+                <!-- Panchayat -->
+                <div>
+                    <p class="text-sm text-gray-500">House number</p>
+                    <p class="font-medium">{{ profile_data.house_number }}</p>
+                </div>
+
+                <!-- Land Area -->
+                <div>
+                    <p class="text-sm text-gray-500">Land Area</p>
+                    <p class="font-medium">{{ profile_data.land_area }} acres</p>
+                </div>
+
+                <!-- Registered Date -->
+                <div>
+                    <p class="text-sm text-gray-500">Registered On</p>
+                    <p class="font-medium">
+                        {{ user.date_joined|date:"d M Y" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-8 flex gap-3">
+                <a href="{% url 'accounts:edit-profile' %}" hx-boost="false" class="px-5 py-2 rounded-xl
+                      bg-[#547558] text-white font-medium
+                      hover:bg-[#46664a] transition">
+                    Edit Profile
+                </a>
+
+                <a href="{% url 'accounts:logout' %}" class="px-5 py-2 rounded-xl
+                      border border-red-500 text-red-600
+                      hover:bg-red-50 transition">
+                    Logout
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+
+</div>
+
+{% endblock %}
