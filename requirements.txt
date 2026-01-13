@@ -1,4 +1,9 @@
 asgiref==3.11.0
 Django==6.0
+django-admin-interface==0.32.0
+django-axes==8.1.0
+django-colorfield==0.14.0
 pillow==12.0.0
+python-slugify==8.0.4
 sqlparse==0.5.5
+text-unidecode==1.3

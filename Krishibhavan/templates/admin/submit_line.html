@@ -1,0 +1,60 @@
+{% load i18n admin_urls %}
+<style>
+  /* Back button tweaks */
+  .back-btn {
+    margin-left: 10px;
+    margin-right: 10px;
+    padding: 6px 12px;
+    white-space: nowrap;
+    display: grid;
+    place-items: center;
+    min-width: 80px;
+  }
+
+  /* Small screens: stack nicely */
+  @media (max-width: 640px) {
+    .submit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .submit-row input,
+    .submit-row a {
+      width: 100%;
+      text-align: center;
+    }
+
+    .back-btn {
+      margin-left: 0;
+    }
+  }
+</style>
+
+<div class="submit-row">
+
+  {% if show_save %}
+  <input type="submit" value="{% translate 'Save' %}" class="default" name="_save">
+  {% endif %}
+
+  {% if show_save_and_add_another %}
+  <input type="submit" value="{% translate 'Save and add another' %}" name="_addanother">
+  {% endif %}
+
+  {% if show_save_and_continue %}
+  <input type="submit" value="{% translate 'Save and continue editing' %}" name="_continue">
+  {% endif %}
+
+
+  <a href="../" class="button cancel-link back-btn">
+    ⬅ Back
+  </a>
+
+
+  {% if show_delete_link %}
+  <a href="{{ delete_url }}" class="deletelink">
+    {% translate "Delete" %}
+  </a>
+  {% endif %}
+
+</div>

@@ -1,5 +1,5 @@
 <header class="bg-[#e9f4eb] border-b border-gray-200 shadow-md">
-    <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-2 py-3">
 
         <a {% if request.resolver_match.url_name != "home" %} href="{% url 'farmer:home' %}" {% endif %}>
             <!-- 🌿 Logo -->
@@ -32,8 +32,6 @@
             <summary class="flex items-center gap-2 cursor-pointer list-none focus:outline-none
                  text-gray-700 hover:text-[#547558]">
 
-
-
                 </div>
                 <!-- Avatar -->
                 <svg viewBox="0 0 512 500.462" class="w-12 h-12 rounded-full border border-white border-3
@@ -45,11 +43,11 @@
 
                 <!-- Username -->
                 <div class="flex flex-col">
-                    <span class="hidden sm:block font-bold text-lg text-[#547558] hover:text-stone-600">
+                    <span class="hidden sm:block font-bold text-md text-[#547558] hover:text-stone-600">
                         {{ request.user.first_name }}
                         {{ request.user.last_name }}
                     </span>
-                    <span class="hidden sm:block font-semibold text-md text-stone-500">
+                    <span class="hidden sm:block font-semibold text-sm text-stone-500">
                         farmer
                     </span>
                 </div>
@@ -61,7 +59,7 @@
          shadow-[6px_6px_12px_rgba(0,0,0,0.08),-6px_-6px_12px_rgba(255,255,255,0.2)]
          ring-1 ring-black/5 z-200">
 
-                <a href="#" class="flex items-center gap-3 px-4 py-3 text-md rounded-xl
+                <a href="{% url 'accounts:farmer-profile' %}"  hx-boost="false" class="flex items-center gap-3 px-4 py-3 text-md rounded-xl
            hover:bg-[#547558]/10 hover:text-[#547558]
            transition">
                     👤 Profile
@@ -78,20 +76,18 @@
         </details>
         {% else %}
         <div class="flex gap-4">
-            <a href="{% url 'accounts:login' %}"
-            class="px-6 py-2 rounded-lg border border-green-600 text-green-600
+            <a href="{% url 'accounts:login' %}"  hx-boost="false" class="px-6 py-2 rounded-lg border border-green-600 text-green-600
                    hover:bg-green-600 hover:text-white transition">
-            Login
-          </a>
-          
-          <a href="{% url 'accounts:register' %}"
-            class="px-6 py-2 rounded-lg border border-blue-600 text-blue-600
+                Login
+            </a>
+
+            <a href="{% url 'accounts:register' %}"  hx-boost="false"  class="px-6 py-2 rounded-lg border border-blue-600 text-blue-600
                    hover:bg-blue-600 hover:text-white transition">
-            Register
-          </a>
-          
-          </div>
-          
+                Register
+            </a>
+
+        </div>
+
         {% endif %}
 
     </nav>
