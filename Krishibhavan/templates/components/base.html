@@ -43,25 +43,65 @@
     .swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
       background: #4F46E5 !important;
     }
+
+    .toast {
+      animation: slideFade 5s ease forwards;
+    }
+
+    @keyframes slideFade {
+      0% {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      10% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      80% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+    }
+
     /* caraousal css*/
   </style>
 
 </head>
 
-<body class="text-stone-800 bg-gray-50" hx-boost="true">
+<body class="text-stone-800 bg-gray-50">
 
   <!-- Header -->
   {% include "components/header.html" %}
 
   <!-- Layout -->
   <div class="flex max-w-7xl ml-0">
+    {% if messages %}
+    <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-50
+                w-full max-w-sm px-4">
+      {% for message in messages %}
+      <div class="toast mb-3 rounded-xl px-4 py-4 text-lg font-bold
+          {% if message.tags == 'success' %}
+            bg-black text-green-500
+          {% elif message.tags == 'error' %}
+            bg-red-600 text-white
+          {% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
 
     <!-- Sidebar -->
     {% include "components/sidebar.html" %}
 
     <!-- Main content -->
-    <main id="main-content" hx-target="this" hx-swap="innerHTML transition:true" class="flex-1 min-w-0 px-4 py-6"
-      style="min-height: 80vh;">
+    <main id="main-content" class="flex-1 min-w-0 px-4 py-6" style="min-height: 80vh;">
       {% block content %}{% endblock %}
     </main>
 
@@ -82,31 +122,19 @@
              animate-spin grid place-center"></div>
   </div>
   <script>
-    let currentPath = window.location.pathname;
-
-    document.body.addEventListener("htmx:beforeRequest", (e) => {
-      const trigger = e.detail.elt;
-
-      // Only care about boosted link clicks
-      if (trigger.tagName === "A") {
-        const targetUrl = new URL(trigger.href).pathname;
-
-        // If same page → don't show loader
-        if (targetUrl === currentPath) {
-          return;
-        }
-
-        document.getElementById("htmx-loader")?.classList.add("show");
-      }
+    document.body.addEventListener("htmx:beforeRequest", () => {
+      document.getElementById("htmx-loader")?.classList.add("show");
     });
 
-    document.body.addEventListener("htmx:afterRequest", (e) => {
+    document.body.addEventListener("htmx:afterRequest", () => {
       document.getElementById("htmx-loader")?.classList.remove("show");
+    });
 
-      // Update current path after successful navigation
-      currentPath = window.location.pathname;
+    document.body.addEventListener("htmx:responseError", () => {
+      document.getElementById("htmx-loader")?.classList.remove("show");
     });
   </script>
+
 
 
 </body>

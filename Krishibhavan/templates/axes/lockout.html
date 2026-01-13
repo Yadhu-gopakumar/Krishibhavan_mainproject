@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Temporarily Locked | NK-Krishibhavan</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        agri: {
+                            primary: "#547558",
+                            accent: "#7fb241"
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="min-h-screen bg-[#f4f8f4] flex items-center justify-center px-4">
+
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 text-center">
+
+        <!-- Lock Icon -->
+        <div class="mx-auto mb-5 w-16 h-16 flex items-center justify-center rounded-full bg-red-100">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 11c1.1 0 2-.9 2-2V7a2 2 0 10-4 0v2c0 1.1.9 2 2 2zm6 2H6a2 2 0 00-2 2v5a2 2 0 002 2h12a2 2 0 002-2v-5a2 2 0 00-2-2z" />
+            </svg>
+        </div>
+
+        <!-- Title -->
+        <h2 class="text-2xl font-bold text-stone-800 mb-2">
+            Too Many Login Attempts
+        </h2>
+
+        <!-- Message -->
+        <p class="text-stone-600 mb-4">
+            For your security, access has been temporarily restricted due to multiple
+            incorrect login attempts.
+        </p>
+
+        <p class="text-sm text-stone-500">
+            Please try again after <span class="font-semibold">30 minutes</span>.
+        </p>
+
+        <a href="{% url 'accounts:login' %}"
+        class="inline-flex items-center justify-center
+               w-full mt-6 px-6 py-3
+               rounded-xl
+               bg-[#547558] text-white font-semibold
+               shadow-md
+               hover:bg-[#46664a]
+               focus:outline-none focus:ring-2 focus:ring-[#547558]/40
+               transition">
+         Back to Login
+     </a>
+     
+     <a href="{% url 'farmer:home' %}"
+        class="block mt-4 text-center text-sm font-medium
+               text-gray-500
+               hover:text-[#547558]
+               hover:underline
+               transition">
+         Go to Home
+     </a>
+     
+
+    </div>
+
+</body>
+
+</html>
