@@ -27,43 +27,57 @@
 
 <body>
   <div class="min-h-screen bg-[#f4f8f4] flex flex-col">
+
     <!-- flash alert component -->
-    <div id="flash-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100]
-           w-full max-w-md px-4 pointer-events-none">
+    {% if messages %}
+    <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[100]
+                w-full max-w-md px-4">
+      {% for message in messages %}
+      <div class="mb-3 rounded-xl border px-4 py-3 shadow-lg text-sm
+          {% if message.tags == 'error' %}
+            bg-red-50 border-red-300 text-red-700
+          {% elif message.tags == 'success' %}
+            bg-green-50 border-green-300 text-green-700
+          {% else %}
+            bg-gray-50 border-gray-300 text-gray-700
+          {% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
     </div>
-    <!-- flash alert component -->
+    {% endif %}
 
     <!-- 🔝 Top Bar -->
     <header class="px-6 py-4 flex items-center justify-between">
       <a href="{% url 'farmer:home' %}" class="flex items-center gap-2 underline">
-          <!-- Leaf icon -->
-          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 256 256">
-              <g transform="scale(2.81)">
-                  <path fill="rgb(127,178,65)"
-                      d="M21.318 71.671c2.459-20.209 18.716-33.875 33.192-39.994C35.258 48.541 27.242 63.394 25.548 90h4.772c.068-5.109.74-9.877 1.858-14.393 16.66 1.308 30.312-3.716 38.722-18.74C80.738 35.723 71.282 17.757 60.561 0c-1.096 19.923-33.438 24.956-39.945 49.585-1.374 5.199-2.361 10.225-2.913 15.216" />
-                  <path fill="rgb(113,156,64)"
-                      d="M21.844 49.905C32.338 26.894 61.111 20.591 60.561 0c-3.055 15.979-26.319 15.979-38.303 31.958-6.862 9.601-9.917 20.161-4.555 32.844.552-4.992 2.023-9.955 4.141-14.897z" />
-              </g>
-          </svg>
+        <!-- Leaf icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 256 256">
+          <g transform="scale(2.81)">
+            <path fill="rgb(127,178,65)"
+              d="M21.318 71.671c2.459-20.209 18.716-33.875 33.192-39.994C35.258 48.541 27.242 63.394 25.548 90h4.772c.068-5.109.74-9.877 1.858-14.393 16.66 1.308 30.312-3.716 38.722-18.74C80.738 35.723 71.282 17.757 60.561 0c-1.096 19.923-33.438 24.956-39.945 49.585-1.374 5.199-2.361 10.225-2.913 15.216" />
+            <path fill="rgb(113,156,64)"
+              d="M21.844 49.905C32.338 26.894 61.111 20.591 60.561 0c-3.055 15.979-26.319 15.979-38.303 31.958-6.862 9.601-9.917 20.161-4.555 32.844.552-4.992 2.023-9.955 4.141-14.897z" />
+          </g>
+        </svg>
 
-          <span class="font-bold text-xl text-[#547558] tracking-wide">
-              കൃഷിഭവൻ-നെടുംകുന്നം
-          </span>
+        <span class="font-bold text-xl text-[#547558] tracking-wide">
+          കൃഷിഭവൻ-നെടുംകുന്നം
+        </span>
       </a>
 
       <a href="{% url 'accounts:register' %}" class="px-6 py-2 rounded-lg border border-sky-600 text-sky-600
                 hover:bg-sky-600 hover:text-white transition">
-          Register
+        Register
       </a>
-  </header>
+    </header>
 
     <!-- 🧩 Center Content -->
     <main class="flex flex-1 items-center justify-center px-4">
       <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 sm:p-10">
 
         <!-- LOGIN FORM -->
-        <form hx-post="{% url 'accounts:login' %}" hx-swap="none" hx-disabled-elt="button[type=submit]"
-          class="space-y-6">
+        <form method="post" action="{% url 'accounts:login' %}" class="space-y-6" hx-boost="false">
+
           {% csrf_token %}
 
 
@@ -78,9 +92,13 @@
 
           <!-- Phone -->
           <div>
-            <label class="block mb-2 font-semibold">Phone Number</label>
-            <input type="tel" name="phone" required class="w-full px-4 py-3 rounded-xl border border-gray-500
-                     focus:ring-2 focus:ring-[#547558] outline-none">
+            <label class="block mb-2 font-semibold">
+              Phone Number / Email
+            </label>
+
+            <input type="text" name="identifier" placeholder="Enter phone number or email" required class="w-full px-4 py-3 rounded-xl border border-gray-500
+                          focus:ring-2 focus:ring-[#547558] outline-none">
+
           </div>
 
           <!-- 4 Digit PIN -->
@@ -91,22 +109,22 @@
          border border-gray-500 bg-white
          appearance-none
          focus:outline-none focus:ring-2 focus:ring-[#547558]
-         box-border" oninput="moveNext(this,0)" />
+         box-border" oninput="moveNext(this,0)" required />
               <input type="password" maxlength="1" inputmode="numeric" class="pin-input w-full h-14 text-center text-2xl rounded-xl
          border border-gray-500 bg-white
          appearance-none
          focus:outline-none focus:ring-2 focus:ring-[#547558]
-         box-border" oninput="moveNext(this,1)" />
+         box-border" oninput="moveNext(this,1)" required />
               <input type="password" maxlength="1" inputmode="numeric" class="pin-input w-full h-14 text-center text-2xl rounded-xl
          border border-gray-500 bg-white
          appearance-none
          focus:outline-none focus:ring-2 focus:ring-[#547558]
-         box-border" oninput="moveNext(this,2)" />
+         box-border" oninput="moveNext(this,2)" required />
               <input type="password" maxlength="1" inputmode="numeric" class="pin-input w-full h-14 text-center text-2xl rounded-xl
          border border-gray-500 bg-white
          appearance-none
          focus:outline-none focus:ring-2 focus:ring-[#547558]
-         box-border" oninput="moveNext(this,3)" />
+         box-border" oninput="moveNext(this,3)" required />
 
             </div>
 
@@ -150,39 +168,8 @@
       document.getElementById("pinValue").value = pin;
     }
 
-    function showFlash(message, type = "success") {
-      const container = document.getElementById("flash-container");
 
-      // 🔥 CLEAR OLD FLASHES
-      container.innerHTML = "";
 
-      const colors = {
-        success: "bg-green-50 border-green-300 text-green-700",
-        error: "bg-red-50 border-red-300 text-red-700",
-      };
-
-      const flash = document.createElement("div");
-      flash.className = `
-    pointer-events-auto rounded-xl border px-4 py-3 shadow-lg
-    transition-all duration-300 ${colors[type]}
-  `;
-      flash.innerText = message;
-
-      container.appendChild(flash);
-
-      setTimeout(() => {
-        flash.classList.add("opacity-0", "translate-y-2");
-        setTimeout(() => flash.remove(), 300);
-      }, 3000);
-    }
-
-    document.body.addEventListener("loginError", (e) => {
-      showFlash(e.detail.value || "Invalid credentials", "error");
-    });
-
-    document.body.addEventListener("loginSuccess", () => {
-      showFlash("Login successful. Redirecting…", "success");
-    });
   </script>
 
 </body>
