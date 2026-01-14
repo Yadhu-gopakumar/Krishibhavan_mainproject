@@ -15,3 +15,7 @@ def market_rates(request):
 def notifications(request):
     time.sleep(1.5)  # ⏳ delay in seconds
     return render(request, "pages/notifications.html")
+
+def application_form(request):
+    time.sleep(1.5)  # ⏳ delay in seconds
+    return render(request, "pages/application_form.html")

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ml">
+
+<head>
+    <meta charset="UTF-8">
+    <title>APPENDIX I</title>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        .box {
+            @apply border border-black h-8;
+        }
+
+        .char-box {
+            @apply w-8 h-8 border border-black text-center uppercase;
+        }
+    </style>
+</head>
+
+<body class="bg-white p-6 text-sm text-black">
+
+    <form hx-post="/submit-appendix" hx-trigger="submit" hx-target="#result" hx-swap="innerHTML"
+        class="max-w-4xl mx-auto space-y-4">
+
+        <!-- Header -->
+        <div class="text-center font-bold">
+            <div>APPENDIX I (അപേക്ഷ ഫോം)</div>
+            <div class="mt-1">കേരള കൃഷിവകുപ്പ്</div>
+        </div>
+
+        <!-- Top Fields -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="flex items-center gap-2">
+                <span>ജില്ല:</span>
+                <input class="box flex-1" name="district">
+            </div>
+            <div class="flex items-center gap-2">
+                <span>ബ്ലോക്ക്:</span>
+                <input class="box flex-1" name="block">
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span>കൃഷിഭവൻ:</span>
+                <input class="box flex-1" name="krishibhavan">
+            </div>
+            <div class="flex items-center gap-2">
+                <span>റജിസ്ട്രർ നമ്പർ:</span>
+                <input class="box flex-1" name="reg_no">
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span>പദ്ധതിയുടെ പേര്:</span>
+            <input class="box flex-1" name="scheme_name">
+        </div>
+
+        <!-- 1. Farmer Name -->
+        <div class="space-y-1">
+            <div>1. കർഷകന്റെ പേര്</div>
+            <div class="flex gap-1 flex-wrap">
+                {% for i in name_boxes %}
+                <input maxlength="1" class="char-box" name="farmer_name_caps[]">
+                {% endfor %}
+
+            </div>
+            <div class="text-center">(English CAPS as in Passbook)</div>
+            <input class="box w-full" name="farmer_name_ml">
+        </div>
+
+        <!-- 2. Account Details -->
+        <div class="space-y-2">
+            <div>2. അക്കൗണ്ട് നമ്പർ</div>
+            <div class="flex gap-1 flex-wrap">
+                {% for i in account_boxes %}
+                <input maxlength="1" class="char-box" name="account_no[]">
+                {% endfor %}
+
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span>ബാങ്ക്:</span>
+                <input class="box flex-1" name="bank">
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span>ബ്രാഞ്ച്:</span>
+                <input class="box flex-1" name="branch">
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span>IFSC Code</span>
+                <div class="flex gap-1">
+                    {% for i in ifsc_boxes %}
+                    <input maxlength="1" class="char-box" name="ifsc[]">
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Address -->
+        <div>
+            <div>3. മേൽവിലാസം</div>
+            <textarea class="border border-black w-full h-24" name="address"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div class="flex items-center gap-2">
+                <span>പിൻകോഡ്</span>
+                <div class="flex gap-1">
+                    {% for i in pincode_boxes %}
+                    <input maxlength="1" class="char-box" name="pincode[]">
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span>മൊബൈൽ നമ്പർ</span>
+                <div class="flex gap-1">
+                    {% for i in mobile_boxes %}
+                    <input maxlength="1" class="char-box" name="mobile[]">
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Crop Table -->
+        <div>
+            <div>4. കൃഷിവിവരം</div>
+            <table class="w-full border border-black text-center">
+                <tr>
+                    <th colspan="2" class="border border-black">ആകെ വിസ്തീർണം</th>
+                    <th colspan="2" class="border border-black">കൃഷി ചെയ്യുന്ന വിസ്തീർണം</th>
+                    <th colspan="2" class="border border-black">പാട്ടത്തിനെടുത്തത്</th>
+                </tr>
+                <tr>
+                    <th class="border">വിസ്തീർണം</th>
+                    <th class="border">സർവേ നമ്പർ</th>
+                    <th class="border">വിസ്തീർണം</th>
+                    <th class="border">സർവേ നമ്പർ</th>
+                    <th class="border">വിസ്തീർണം</th>
+                    <th class="border">സർവേ നമ്പർ</th>
+                </tr>
+                <tr>
+                    <td class="border h-8"></td>
+                    <td class="border"></td>
+                    <td class="border"></td>
+                    <td class="border"></td>
+                    <td class="border"></td>
+                    <td class="border"></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 5. Remarks -->
+        <div>
+            <div>5. കൃഷിചെയ്യുന്നതിന്റെ വിവരണം</div>
+            <textarea class="border border-black w-full h-32" name="remarks"></textarea>
+        </div>
+
+        <!-- Declaration -->
+        <div class="mt-4 space-y-2">
+            <div class="text-center font-bold">സത്യപ്രസ്താവന</div>
+            <p>
+                ഞാൻ …………………….. മുകളിൽ പറഞ്ഞിരിക്കുന്ന എന്റെ അപേക്ഷയിലെ വിവരങ്ങൾ സത്യമാണ്.
+                ആനുകൂല്യങ്ങൾ അർഹതനുസരിച്ച് അനുവദിക്കണമെന്നു അപേക്ഷിക്കുന്നു.
+            </p>
+
+            <div class="grid grid-cols-2 gap-4 mt-4">
+                <div>
+                    <div>സ്ഥലം :</div>
+                    <div>തീയതി :</div>
+                </div>
+                <div class="text-center">
+                    <div>ഒപ്പ് :</div>
+                    <div>പേര് :</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="text-center mt-6">
+            <button class="px-6 py-2 border border-black font-bold">
+                Submit
+            </button>
+        </div>
+
+    </form>
+
+    <div id="result" class="text-center mt-4"></div>
+
+</body>
+
+</html>
