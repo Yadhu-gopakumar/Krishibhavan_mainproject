@@ -31,7 +31,16 @@
       🔔 Notifications
     </a>
 
-
+    <a {% if request.resolver_match.url_name != "my-crops" %} href="{% url 'farmer:my-crops' %}" {% endif %}
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+       {% if request.resolver_match.url_name == 'my-crops' %}
+         bg-[#547558]/10 text-[#547558] font-semibold
+         pointer-events-none cursor-default
+       {% else %}
+         text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+       {% endif %}">
+      🚜 My Crops
+    </a>
 
     <a {% if request.resolver_match.url_name != "marketrates" %} href="{% url 'farmer:marketrates' %}" {% endif %}
       class="flex items-center gap-3 px-4 py-3 rounded-xl transition

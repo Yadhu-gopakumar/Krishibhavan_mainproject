@@ -1,0 +1,129 @@
+{% extends "components/base.html" %}
+
+{% block title %}Add Crop Information{% endblock %}
+
+{% block content %}
+
+<div class="max-w-md mx-auto bg-gray-50 min-h-screen">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3 px-4 py-4 bg-white shadow-sm">
+        <button onclick="history.back()" class="text-xl">←</button>
+        <h1 class="text-lg font-semibold">Add Crop Information</h1>
+    </div>
+
+    <!-- Form Card -->
+    <form class="p-4 space-y-5" hx-post="/crop/add/" hx-target="#plots-container" hx-swap="beforeend"
+        enctype="multipart/form-data">
+
+        <!-- Plot Info -->
+        <div class="bg-white rounded-xl p-4 shadow-sm text-sm space-y-1">
+            <p><b>Plot Details :</b> Nedumkunnam/018/53/13</p>
+            <p><b>Land Type :</b> Garden Land</p>
+        </div>
+
+        <!-- Crop Name -->
+        <div>
+            <label class="block text-sm font-medium mb-1">
+                Crop Name <span class="text-red-500">*</span>
+            </label>
+            <select name="crop_name" id="crop_name" required class="w-full border rounded-xl px-4 py-3 bg-white">
+                <option value="">Select Crop Name</option>
+                <option value="black_pepper">Black Pepper</option>
+                <option value="coconut">Coconut</option>
+                <option value="rubber">Rubber</option>
+                <option value="banana">Banana</option>
+            </select>
+        </div>
+
+        <!-- Planting Date -->
+        <div>
+            <label class="block text-sm font-medium mb-1">
+                Planting Date <span class="text-red-500">*</span>
+            </label>
+            <input type="date" name="planting_date" id="planting_date" required
+                class="w-full border rounded-xl px-4 py-3">
+        </div>
+
+        <!-- Tentative Harvest Date (AUTO) -->
+        <div>
+            <label class="block text-sm font-medium mb-1">
+                Tentative Harvest Date
+            </label>
+            <input type="text" name="harvest_date" id="harvest_date" readonly
+                class="w-full border rounded-xl px-4 py-3 bg-gray-100 text-gray-700"
+                placeholder="Calculated automatically">
+            <p class="text-xs text-gray-500 mt-1">
+                Calculated based on crop type and planting date
+            </p>
+        </div>
+
+        <!-- Number of Plants -->
+        <div>
+            <label class="block text-sm font-medium mb-1">
+                Number of Plants <span class="text-red-500">*</span>
+            </label>
+
+            <input type="number" name="number_of_plants" min="1" required class="w-full border rounded-xl px-4 py-3"
+                placeholder="Enter number of plants">
+        </div>
+
+
+        <!-- Crop Photo -->
+        <div>
+            <label class="block text-sm font-medium mb-2">
+                Crop Photo
+            </label>
+
+            <label class="w-16 h-16 flex items-center justify-center bg-gray-100 rounded-xl cursor-pointer">
+                📷
+                <input type="file" name="photo" accept="image/*" class="hidden">
+            </label>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-4 pt-4">
+            <button type="button" onclick="history.back()"
+                class="flex-1 bg-gray-400 text-white py-3 rounded-xl font-medium">
+                Cancel
+            </button>
+
+            <button type="submit" class="flex-1 bg-green-700 text-white py-3 rounded-xl font-medium">
+                Save Crop
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<!-- AUTO HARVEST DATE SCRIPT -->
+<script>
+    const cropDurations = {
+        black_pepper: 36, // months
+        coconut: 60,
+        rubber: 84,
+        banana: 12
+    };
+
+    function calculateHarvestDate() {
+        const crop = document.getElementById("crop_name").value;
+        const plantingDate = document.getElementById("planting_date").value;
+
+        if (!crop || !plantingDate) return;
+
+        const months = cropDurations[crop];
+        if (!months) return;
+
+        const date = new Date(plantingDate);
+        date.setMonth(date.getMonth() + months);
+
+        document.getElementById("harvest_date").value =
+            date.toISOString().split("T")[0];
+    }
+
+    document.getElementById("crop_name").addEventListener("change", calculateHarvestDate);
+    document.getElementById("planting_date").addEventListener("change", calculateHarvestDate);
+</script>
+
+{% endblock %}
