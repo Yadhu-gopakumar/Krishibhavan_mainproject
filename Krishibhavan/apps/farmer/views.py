@@ -15,3 +15,11 @@ def market_rates(request):
 def notifications(request):
     time.sleep(1.5)  # ⏳ delay in seconds
     return render(request, "pages/notifications.html")
+
+def my_crops(request):
+    time.sleep(1.5)  # ⏳ delay in seconds
+    return render(request, "pages/my_crops.html")
+
+def add_crop(request):
+    time.sleep(1.5)  # ⏳ delay in seconds
+    return render(request, "pages/add_crop.html")
