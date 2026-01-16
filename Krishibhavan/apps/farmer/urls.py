@@ -8,6 +8,9 @@ urlpatterns = [
     path('notifications', views.notifications,name='notifications'),
     path('marketrates', views.market_rates,name='marketrates'),
     path('my-crops', views.my_crops, name='my-crops'),
-    path('crop/addcrop/', views.add_crop, name='add-crop'),
-    path('crop/addplot/', views.add_plot, name='add-plot'),
+    path('crop/addcrop/<int:plot_id>/', views.add_crop, name='add-crop'),
+    path('crop/addplot', views.add_plot, name='add-plot'),
+    path('crop/deleteplot/<int:plot_id>/', views.delete_plot, name='delete-plot'),
+    path('crop/editplot/<int:plot_id>/', views.edit_plot, name='edit-plot'),
+
 ]
