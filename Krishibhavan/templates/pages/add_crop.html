@@ -13,12 +13,21 @@
     </div>
 
     <!-- Form Card -->
-    <form class="p-4 space-y-5" hx-post="/crop/add/" hx-target="#plots-container" hx-swap="beforeend"
-        enctype="multipart/form-data">
+    <form class="p-4 space-y-5" hx-post="{% url 'farmer:add-crop' plot.id %}" hx-target="#status" hx-swap="innerHTML">
+        <div id="status"></div>
+
+        {% csrf_token %}
 
         <!-- Plot Info -->
         <div class="bg-white rounded-xl p-4 shadow-sm text-sm space-y-1">
-            <p><b>Plot Details :</b> Nedumkunnam/018/53/13</p>
+            <p><b>Plot Details :</b>
+            <div class="bg-white rounded-xl p-4 shadow-sm text-sm space-y-1">
+                <p><b>Plot Details :</b>
+                    {{ plot.ward_no }}/{{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }}
+                </p>
+                <p><b>Land Type :</b> {{ plot.type_of_land|title }}</p>
+            </div>
+            </p>
             <p><b>Land Type :</b> Garden Land</p>
         </div>
 
