@@ -16,12 +16,14 @@
                 Survey Details :
                 <span class="text-gray-900">Nedumkunnam/018/53/13</span>
             </h3>
+            <a href="{% url 'farmer:add-plot' %}">
+                <button
+                    class="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm shadow">
+                    ➕ Add Plot
+                </button>
+            </a>
 
-            <button
-                class="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm shadow"
-                hx-get="/plot/add/" hx-target="#modal">
-                ➕ Add Plot
-            </button>
+
         </div>
 
         <!-- ===================== CROPS SWIPE ===================== -->
@@ -108,10 +110,10 @@
         <div class="grid grid-cols-4 gap-4 pt-4 border-t">
 
             <a href="{% url 'farmer:add-crop' %}"
-   class="flex flex-col items-center gap-1 p-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm">
-    ➕
-    <span>Add Crop</span>
-</a>
+                class="flex flex-col items-center gap-1 p-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm">
+                ➕
+                <span>Add Crop</span>
+            </a>
 
 
             <button class="flex flex-col items-center gap-1 p-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm">

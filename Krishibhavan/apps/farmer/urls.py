@@ -8,5 +8,6 @@ urlpatterns = [
     path('notifications', views.notifications,name='notifications'),
     path('marketrates', views.market_rates,name='marketrates'),
     path('my-crops', views.my_crops, name='my-crops'),
-    path('crop/add/', views.add_crop, name='add-crop'),
+    path('crop/addcrop/', views.add_crop, name='add-crop'),
+    path('crop/addplot/', views.add_plot, name='add-plot'),
 ]
