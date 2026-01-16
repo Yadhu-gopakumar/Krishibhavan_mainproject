@@ -4,132 +4,102 @@
 
 {% block content %}
 
-<!-- ALL PLOTS CONTAINER -->
-<div id="plots-container" class="space-y-12">
+<div id="plots-container" class="space-y-4">
 
+    <div class="flex justify-end max-w-3xl mx-auto px-2 py-1">
+        <a href="{% url 'farmer:add-plot' %}">
+            <button class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-bold">
+                ➕ Add Plot
+            </button>
+        </a>
+    </div>
+
+    {% for plot in plots %}
     <!-- ===================== PLOT CARD ===================== -->
     <div class="plot-card max-w-3xl mx-auto bg-white rounded-2xl shadow-md p-6 space-y-6">
 
-        <!-- Plot Header -->
-        <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-gray-700">
-                Survey Details :
-                <span class="text-gray-900">Nedumkunnam/018/53/13</span>
-            </h3>
-            <a href="{% url 'farmer:add-plot' %}">
-                <button
-                    class="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm shadow">
-                    ➕ Add Plot
-                </button>
-            </a>
+        <!-- HEADER -->
+        <h3 class="text-lg font-semibold text-gray-700">
+            Survey Details :
+            <span class="text-gray-900">
+                {{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }}
+            </span>
+        </h3>
 
-
-        </div>
-
-        <!-- ===================== CROPS SWIPE ===================== -->
+        <!-- ===================== CROPS ===================== -->
+        {% if plot.crops.exists %}
         <div class="overflow-x-auto flex gap-4 snap-x snap-mandatory scroll-smooth pb-2">
 
-            <!-- -------- Crop Card 1 -------- -->
-            <div class="crop-card relative flex gap-6 bg-indigo-50 rounded-2xl p-5 min-w-full snap-center">
+            {% for crop in plot.crops.all %}
+            <div class="crop-card relative flex gap-6 bg-indigo-50 rounded-2xl p-5 min-w-[85%] snap-start">
 
-                <button class="absolute top-4 right-4 bg-white p-2 rounded-lg shadow hover:bg-red-50 text-red-500"
-                    hx-delete="/crop/delete/13/" hx-confirm="Delete this crop?" hx-target="closest .crop-card"
-                    hx-swap="outerHTML">
-                    🗑
-                </button>
-
-                <div class="flex flex-col items-center gap-3">
-                    <div class="w-28 h-24 bg-green-100 rounded-xl flex items-center justify-center text-3xl">
-                        🌱
-                    </div>
+                <div class="flex items-center justify-center w-28 h-24 bg-green-100 rounded-xl text-3xl">
+                    🌱
                 </div>
 
                 <div class="flex-1 space-y-3">
                     <div>
                         <p class="text-xs text-gray-500">Crop Name</p>
-                        <h2 class="text-xl font-semibold text-gray-800">
-                            Black Pepper
-                        </h2>
+                        <h2 class="text-xl font-semibold">{{ crop.crop_name|title }}</h2>
                     </div>
 
                     <div class="flex gap-10">
                         <div>
                             <p class="text-xs text-gray-500">Planting Date</p>
-                            <p class="font-medium text-gray-700">29-05-2012</p>
+                            <p>{{ crop.planting_date }}</p>
                         </div>
 
                         <div>
-                            <p class="text-xs text-gray-500">Number of Plants</p>
-                            <p class="font-medium text-gray-700">10</p>
+                            <p class="text-xs text-gray-500">Plants</p>
+                            <p>{{ crop.number_of_plants }}</p>
                         </div>
                     </div>
                 </div>
+                <div class="flex flex-col gap-2">
+                    <button
+                        class="flex items-center justify-center w-[100px] p-3 bg-gray-100 rounded-xl border hover:bg-gray-200">
+                        ✏
+                        <span class="ml-2">Edit</span>
+                    </button>
+
+                    <button
+                        class="flex items-center justify-center w-[100px] p-3 bg-red-100 rounded-xl border hover:bg-red-200 text-red-700">
+                        🗑
+                        <span class="ml-2">Delete</span>
+                    </button>
+                </div>
+
             </div>
-
-            <!-- -------- Crop Card 2 -------- -->
-            <div class="crop-card relative flex gap-6 bg-indigo-50 rounded-2xl p-5 min-w-full snap-center">
-
-                <div class="flex flex-col items-center gap-3">
-                    <div class="w-28 h-24 bg-green-200 rounded-xl flex items-center justify-center text-3xl">
-                        🌴
-                    </div>
-                </div>
-
-                <div class="flex-1 space-y-3">
-                    <div>
-                        <p class="text-xs text-gray-500">Crop Name</p>
-                        <h2 class="text-xl font-semibold text-gray-800">
-                            Coconut
-                        </h2>
-                    </div>
-
-                    <div class="flex gap-10">
-                        <div>
-                            <p class="text-xs text-gray-500">Planting Date</p>
-                            <p class="font-medium text-gray-700">15-08-2015</p>
-                        </div>
-
-                        <div>
-                            <p class="text-xs text-gray-500">Number of Plants</p>
-                            <p class="font-medium text-gray-700">24</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+            {% endfor %}
         </div>
+        {% else %}
+        <p class="text-sm text-gray-500">No crops added</p>
+        {% endif %}
 
         <!-- ===================== LAND INFO ===================== -->
-        <div class="space-y-1">
-            <p class="text-sm text-gray-600"><b>Type of land:</b> Garden Land</p>
-            <p class="text-sm text-gray-600"><b>Total Extent:</b> 2.84 acre</p>
-            <p class="text-sm text-gray-600"><b>Ward number:</b> 10</p>
+        <div class="space-y-1 pt-2 border-t">
+            <p><b>Type of land :</b> {{ plot.type_of_land }}</p>
+            <p><b>Total Extent :</b> {{ plot.area }} acre</p>
+            <p><b>Ward number :</b> {{ plot.ward_no }}</p>
         </div>
 
         <!-- ===================== ACTIONS ===================== -->
-        <div class="grid grid-cols-4 gap-4 pt-4 border-t">
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t">
 
-            <a href="{% url 'farmer:add-crop' %}"
-                class="flex flex-col items-center gap-1 p-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm">
+            <a href="{% url 'farmer:add-crop' plot.id %}"
+                class="flex flex-col items-center p-3 bg-gray-100 rounded-xl hover:bg-gray-200">
                 ➕
                 <span>Add Crop</span>
             </a>
 
 
-            <button class="flex flex-col items-center gap-1 p-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm">
-                ✏
-                <span>Edit Crop</span>
-            </button>
 
-            <button class="flex flex-col items-center gap-1 p-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm">
+            <button class="flex flex-col items-center p-3 bg-gray-100 rounded-xl">
                 ✏
                 <span>Edit Plot</span>
             </button>
 
-            <button
-                class="flex flex-col items-center gap-1 p-3 rounded-xl bg-red-100 hover:bg-red-200 text-sm text-red-700"
-                hx-delete="/plot/delete/13/" hx-confirm="Delete this plot?" hx-target="closest .plot-card"
-                hx-swap="outerHTML">
+            <button class="flex flex-col items-center p-3 bg-red-100 rounded-xl text-red-700">
                 🗑
                 <span>Delete Plot</span>
             </button>
@@ -138,10 +108,10 @@
 
     </div>
     <!-- ===================== END PLOT ===================== -->
+    {% endfor %}
 
 </div>
 
-<!-- Modal target -->
 <div id="modal"></div>
 
 {% endblock %}

@@ -1,25 +1,28 @@
-from django.shortcuts import render,redirect
-import time
-from .models import FarmerPlot
+from django.shortcuts import render, redirect, get_object_or_404
+from django.http import HttpResponse
 from django.contrib import messages
+from .models import FarmerPlot, Crop
+import datetime
+import time
+
 
 
 WARD_LIST = [
-    (1, "Manthuruthy"),
-    (2, "Parackal"),
-    (3, "Vallimala"),
-    (4, "Kavunnada"),
-    (5, "Myladi"),
-    (6, "Nilampdinga"),
-    (7, "Devagiri"),
-    (8, "Nedumanni"),
-    (9, "Mulayamvely"),
-    (10, "Aranappara"),
-    (11, "Kumbikkapuzha"),
-    (12, "Chathanpara"),
-    (13, "Chelacombu"),
-    (14, "Muthiramala"),
-    (15, "Nethalloor"),
+    (1, "Manthuruthy(1)"),
+    (2, "Parackal(2)"),
+    (3, "Vallimala(3)"),
+    (4, "Kavunnada(4)"),
+    (5, "Myladi(5)"),
+    (6, "Nilampdinga(6)"),
+    (7, "Devagiri(7)"),
+    (8, "Nedumanni(8)"),
+    (9, "Mulayamvely(9)"),
+    (10, "Aranappara(10)"),
+    (11, "Kumbikkapuzha(11)"),
+    (12, "Chathanpara(12)"),
+    (13, "Chelacombu(13)"),
+    (14, "Muthiramala(14)"),
+    (15, "Nethalloor(15)"),
 ]
 LAND_TYPES = [
     ("garden", "Garden Land"),
@@ -42,20 +45,57 @@ def notifications(request):
     return render(request, "pages/notifications.html")
 
 def my_crops(request):
-    time.sleep(1.5)  # ⏳ delay in seconds
-    return render(request, "pages/my_crops.html")
+    plots = FarmerPlot.objects.filter(farmer=request.user).prefetch_related("crops")
 
-def add_crop(request):
-    time.sleep(1.5)  # ⏳ delay in seconds
-    return render(request, "pages/add_crop.html")
+    return render(request, "pages/my_crops.html",{"plots":plots})
 
-
+def add_crop(request, plot_id):
+    plot = get_object_or_404(FarmerPlot, id=plot_id, farmer=request.user)
 
 
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.http import HttpResponse
-from .models import FarmerPlot
+    if request.method == "POST":
+        try:
+            crop_name = request.POST.get("crop_name")
+            planting_date = request.POST.get("planting_date")
+            harvest_date = request.POST.get("harvest_date")
+            number_of_plants = request.POST.get("number_of_plants")
+
+            if not all([crop_name, planting_date, number_of_plants]):
+                raise ValueError("All required fields must be filled")
+
+            Crop.objects.create(
+                plot=plot,
+                crop_name=crop_name,
+                planting_date=planting_date,
+                harvest_date=harvest_date or None,
+                number_of_plants=number_of_plants,
+            )
+
+            # ✅ HTMX success → redirect
+            if request.headers.get("HX-Request"):
+                response = HttpResponse()
+                response["HX-Redirect"] = f"/my-crops"
+                return response
+
+            messages.success(request, "Crop added successfully")
+            return redirect("plot-crops", plot_id=plot.id)
+
+        except Exception as e:
+            if request.headers.get("HX-Request"):
+                return render(
+                    request,
+                    "partials/crop_error.html",
+                    {"error": str(e)}
+                )
+            messages.error(request, str(e))
+
+    return render(
+        request,
+        "pages/add_crop.html",
+        {
+            "plot": plot
+        }
+    )
 
 def add_plot(request):
 
@@ -89,11 +129,9 @@ def add_plot(request):
                 area=total_extent,
             )
 
-            # ✅ SUCCESS
             if request.headers.get("HX-Request"):
                 response = HttpResponse()
-                response["HX-Redirect"] = "/farmer/my-crops/"
-                return redirect("my-crops")
+                response["HX-Redirect"] = "/my-crops"
                 return response
 
             messages.success(request, "Plot added successfully")
@@ -120,3 +158,14 @@ def add_plot(request):
             "land_types": LAND_TYPES,
         }
     )
+
+
+def edit_plot(request, plot_id):
+    pass
+
+def delete_plot(request, plot_id):
+    pass
+
+
+def edit_crop(request, plot_id):
+    pass
