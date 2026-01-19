@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib import messages
 from .models import FarmerPlot, Crop
+from django.views.decorators.http import require_http_methods
 import datetime
 import time
 
@@ -163,9 +164,121 @@ def add_plot(request):
 def edit_plot(request, plot_id):
     pass
 
+@require_http_methods(["POST", "DELETE"])
 def delete_plot(request, plot_id):
-    pass
+    plot = get_object_or_404(FarmerPlot, id=plot_id)
 
+    # Optional: ownership check (HIGHLY recommended)
+    if plot.farmer != request.user:
+        return HttpResponse("Unauthorized", status=403)
+
+    plot.delete()
+
+    # HTMX request
+    if request.headers.get("HX-Request"):
+        return HttpResponse(status=204)  # HTMX removes target
+
+    # Normal request
+    return redirect("farmer:my-plots")
 
 def edit_crop(request, plot_id):
     pass
+
+@require_http_methods(["POST", "DELETE"])
+def delete_crop(request, crop_id):
+    crop = get_object_or_404(Crop, id=crop_id)
+
+    # Optional: ownership check (HIGHLY recommended)
+    if crop.plot.farmer != request.user:
+        return HttpResponse("Unauthorized", status=403)
+
+    crop.delete()
+
+    # HTMX request
+    if request.headers.get("HX-Request"):
+        return HttpResponse(status=204)  # HTMX removes target
+
+    # Normal request
+    return redirect("farmer:my-crops")
+
+@require_http_methods(["GET", "POST"])
+def edit_crop(request, crop_id):
+    crop = get_object_or_404(Crop, id=crop_id, plot__farmer=request.user)
+
+    if request.method == "POST":
+        try:
+            crop.crop_name = request.POST.get("crop_name")
+            crop.planting_date = request.POST.get("planting_date")
+            crop.harvest_date = request.POST.get("harvest_date") or None
+            crop.number_of_plants = request.POST.get("number_of_plants")
+
+            if not crop.crop_name or not crop.planting_date or not crop.number_of_plants:
+                raise ValueError("All required fields must be filled")
+
+            crop.save()
+
+            response = HttpResponse()
+            response["HX-Redirect"] = "/my-crops"
+            return response
+
+        except Exception as e:
+            return render(
+                request,
+                "partials/crop_error.html",
+                {"error": str(e)}
+            )
+
+    # ✅ GET → return PARTIAL ONLY
+    return render(
+        request,
+        "partials/edit_crop_form.html",
+        {"crop": crop}
+    )
+
+@require_http_methods(["GET", "POST"])
+def edit_plot(request, plot_id):
+    plot = get_object_or_404(FarmerPlot, id=plot_id, farmer=request.user)
+
+    if request.method == "POST":
+        try:
+            plot.ward_no = request.POST.get("ward")
+            plot.survey_block = request.POST.get("survey_block")
+            plot.survey_number = request.POST.get("survey_number")
+            plot.sub_survey_block = request.POST.get("sub_survey_number")
+            plot.type_of_land = request.POST.get("land_type")
+            plot.area = request.POST.get("total_extent")
+
+            if not all([
+                plot.ward_no,
+                plot.survey_block,
+                plot.survey_number,
+                plot.sub_survey_block,
+                plot.type_of_land,
+                plot.area,
+            ]):
+                raise ValueError("All fields are required")
+
+            plot.save()
+
+            response = HttpResponse()
+            response["HX-Redirect"] = "/my-crops"
+            return response
+
+        except Exception as e:
+            return render(
+                request,
+                "partials/plot_error.html",
+                {"error": str(e)}
+            )
+
+    # ✅ GET → return PARTIAL ONLY
+    return render(
+        request,
+        "partials/edit_plot_form.html",
+        {
+            "plot": plot,
+            "wards": WARD_LIST,
+            "land_types": LAND_TYPES,
+        }
+    )
+    
