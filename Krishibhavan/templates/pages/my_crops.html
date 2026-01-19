@@ -15,7 +15,6 @@
     </div>
 
     {% for plot in plots %}
-    <!-- ===================== PLOT CARD ===================== -->
     <div class="plot-card max-w-3xl mx-auto bg-white rounded-2xl shadow-md p-6 space-y-6">
 
         <!-- HEADER -->
@@ -27,11 +26,12 @@
         </h3>
 
         <!-- ===================== CROPS ===================== -->
-        {% if plot.crops.exists %}
+        {% if plot.crops.count %}
         <div class="overflow-x-auto flex gap-4 snap-x snap-mandatory scroll-smooth pb-2">
 
             {% for crop in plot.crops.all %}
-            <div class="crop-card relative flex gap-6 bg-indigo-50 rounded-2xl p-5 min-w-[85%] snap-start">
+            <div
+                class="crop-card relative flex gap-6 bg-indigo-50 rounded-2xl p-5 min-w-[80%] md:min-w-[70%] snap-start">
 
                 <div class="flex items-center justify-center w-28 h-24 bg-green-100 rounded-xl text-3xl">
                     🌱
@@ -43,10 +43,10 @@
                         <h2 class="text-xl font-semibold">{{ crop.crop_name|title }}</h2>
                     </div>
 
-                    <div class="flex gap-10">
+                    <div class="flex gap-10 text-sm">
                         <div>
                             <p class="text-xs text-gray-500">Planting Date</p>
-                            <p>{{ crop.planting_date }}</p>
+                            <p>{{ crop.planting_date|date:"d M Y" }}</p>
                         </div>
 
                         <div>
@@ -55,17 +55,22 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Crop Actions -->
                 <div class="flex flex-col gap-2">
-                    <button
-                        class="flex items-center justify-center w-[100px] p-3 bg-gray-100 rounded-xl border hover:bg-gray-200">
-                        ✏
-                        <span class="ml-2">Edit</span>
+                    <button hx-get="{% url 'farmer:edit-crop' crop.id %}" hx-target="#modal" hx-swap="innerHTML" hx-on="htmx:afterRequest:
+        document.getElementById('modal').classList.remove('hidden')" class="flex items-center justify-center w-[100px] p-3
+         bg-gray-100 rounded-xl border hover:bg-gray-200">
+                        ✏ <span class="ml-2">Edit</span>
                     </button>
 
-                    <button
+
+
+
+                    <button hx-delete="{% url 'farmer:delete-crop' crop.id %}" hx-confirm="Delete this crop?"
+                        hx-target="closest .crop-card" hx-swap="outerHTML"
                         class="flex items-center justify-center w-[100px] p-3 bg-red-100 rounded-xl border hover:bg-red-200 text-red-700">
-                        🗑
-                        <span class="ml-2">Delete</span>
+                        🗑 <span class="ml-2">Delete</span>
                     </button>
                 </div>
 
@@ -77,7 +82,7 @@
         {% endif %}
 
         <!-- ===================== LAND INFO ===================== -->
-        <div class="space-y-1 pt-2 border-t">
+        <div class="space-y-1 pt-3 border-t text-sm">
             <p><b>Type of land :</b> {{ plot.type_of_land }}</p>
             <p><b>Total Extent :</b> {{ plot.area }} acre</p>
             <p><b>Ward number :</b> {{ plot.ward_no }}</p>
@@ -92,14 +97,15 @@
                 <span>Add Crop</span>
             </a>
 
-
-
-            <button class="flex flex-col items-center p-3 bg-gray-100 rounded-xl">
+            <button hx-get="{% url 'farmer:edit-plot' plot.id %}" hx-target="#modal" hx-swap="innerHTML" hx-on="htmx:afterRequest:
+        document.getElementById('modal').classList.remove('hidden')" class="flex flex-col items-center p-3 bg-gray-100 rounded-xl hover:bg-gray-200">
                 ✏
                 <span>Edit Plot</span>
             </button>
 
-            <button class="flex flex-col items-center p-3 bg-red-100 rounded-xl text-red-700">
+            <button hx-delete="{% url 'farmer:delete-plot' plot.id %}" hx-confirm="Delete this plot and all crops?"
+                hx-target="closest .plot-card" hx-swap="outerHTML"
+                class="flex flex-col items-center p-3 rounded-xl bg-red-100 hover:bg-red-200 text-red-700">
                 🗑
                 <span>Delete Plot</span>
             </button>
@@ -107,11 +113,17 @@
         </div>
 
     </div>
-    <!-- ===================== END PLOT ===================== -->
     {% endfor %}
 
 </div>
 
-<div id="modal"></div>
+<!-- <div id="modal"></div> -->
+
+<script>
+    document.body.addEventListener('htmx:configRequest', function (event) {
+        event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+    });
+</script>
+
 
 {% endblock %}
