@@ -22,7 +22,7 @@ class Crop(models.Model):
     plot = models.ForeignKey(
         FarmerPlot,
         on_delete=models.CASCADE,
-        related_name="crops"   # ✅ FIX HERE
+        related_name="crops" 
     )
 
     crop_name = models.CharField(max_length=50)
