@@ -327,3 +327,5 @@ def edit_plot(request, plot_id):
     )
     
 
+def schemes(request):
+    pass

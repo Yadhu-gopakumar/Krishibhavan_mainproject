@@ -2,7 +2,7 @@
 <html lang="ml">
 
 <head>
-    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kerala Krishi Bhavan Application Form</title>
     <style>
         body {
@@ -10,16 +10,18 @@
             background-color: #f4f4f4;
             padding: 20px;
             font-size: 12px;
+            margin: 0;
         }
 
         .form-container {
             width: 21cm;
-            min-height: 29.7cm;
             margin: 0 auto;
             background-color: #fff;
             padding: 1cm;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
             box-sizing: border-box;
+            position: relative;
+            margin-bottom: 40px;
         }
 
         h1,
@@ -63,8 +65,8 @@
         }
 
         .char-boxes {
-            display: inline-block;
-            width: 100%;
+            display: block;
+            white-space: nowrap;
         }
 
         .char-box {
@@ -107,68 +109,95 @@
             margin-top: 20px;
         }
 
-        .signature-section td {
-            width: 50%;
-            padding-top: 10px;
-        }
-
-        .pincode-mobile-row {
-            width: 100%;
-        }
-
-        .pincode-mobile-row table {
-            width: 100%;
-            margin: 0;
-        }
-
-        .pincode-mobile-row td {
-            padding: 0;
-        }
-
-        .pincode-mobile-row .left-cell {
-            width: 40%;
-        }
-
-        .pincode-mobile-row .right-cell {
-            width: 60%;
-            text-align: right;
-        }
-
-        /* Hide download button in print/PDF */
         .download-btn {
             position: fixed;
-            top: 10px;
-            right: 10px;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
         }
 
-        @media print {
+        .download-btn button {
+            background-color: rgb(44, 92, 44);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+
+        }
+
+        /* MOBILE VIEW */
+        @media screen and (max-width: 600px) {
             body {
-                background-color: #fff;
-                padding: 0;
+                padding: 10px;
+                padding-top: 70px;
+            }
+
+            .form-container {
+                width: 100%;
+                padding: 10px;
+                overflow-x: scroll;
+            }
+
+
+            .char-boxes {
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .land-table {
+                display: block;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .pincode-mobile-row .left-cell,
+            .pincode-mobile-row .right-cell {
+                width: 100%;
+                display: block;
+                text-align: left !important;
             }
 
             .download-btn {
+                position: fixed;
+                top: auto;
+                bottom: 30px;
+
+            }
+        }
+
+        @media print {
+            .download-btn {
                 display: none !important;
+            }
+
+            body {
+                background-color: #fff;
+                padding: 0;
             }
 
             .form-container {
                 box-shadow: none;
                 margin: 0;
                 padding: 1cm;
+                width: 100%;
             }
-        }
 
-        @page {
-            size: A4;
-            margin: 0;
+
         }
     </style>
 </head>
 
 <body>
     <div class="download-btn">
-        <a href="{% url 'farmer:application_form_pdf' %}">
-            <button>⬇ Download PDF</button>
+        <a href="{% url 'farmer:application_form_pdf' %}" style="text-decoration: none;">
+            <button><span style="margin-right: 2px;"><svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 -960 960 960" width="15px" fill="#ffffff"><path d="M160-80v-80h640v80H160Zm320-160L200-600h160v-280h240v280h160L480-240Zm0-130 116-150h-76v-280h-80v280h-76l116 150Zm0-150Z"/></svg></span> Download Form</button>
         </a>
     </div>
 
