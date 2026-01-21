@@ -12,8 +12,11 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -27,6 +30,8 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+
+OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 
 # Application definition
 
@@ -45,7 +50,7 @@ INSTALLED_APPS = [
     # Project apps
     'apps.accounts.apps.AccountsConfig',
     'apps.farmer.apps.FarmerConfig',
-
+    'apps.weather.apps.WeatherConfig',
 ]
 AUTH_USER_MODEL = "accounts.User"
 
