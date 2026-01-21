@@ -1,149 +1,99 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <title>{% block title %}NK-Krishibhavan{% endblock %}</title>
 
-  <!-- Tailwind -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
-  <!-- Icons -->
-  <script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/base_styles.css' %}">
 
   <!-- HTMX -->
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
-
-  <!-- Page transition -->
-  <style>
-    #htmx-loader {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 200ms ease;
-    }
-
-    #htmx-loader.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* caraousal css*/
-    /* CSS Code */
-    .swiper-wrapper {
-      width: 100%;
-      height: max-content !important;
-      padding-bottom: 64px !important;
-      -webkit-transition-timing-function: linear !important;
-      transition-timing-function: linear !important;
-      position: relative;
-    }
-
-    .swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
-      background: #4F46E5 !important;
-    }
-
-    .toast {
-      animation: slideFade 5s ease forwards;
-    }
-
-    @keyframes slideFade {
-      0% {
-        opacity: 0;
-        transform: translateY(-10px);
-      }
-
-      10% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-
-      80% {
-        opacity: 1;
-      }
-
-      100% {
-        opacity: 0;
-        transform: translateY(-10px);
-      }
-    }
-
-    /* caraousal css*/
-  </style>
-
 </head>
 
-<body class="text-stone-800 bg-gray-50">
+<body class="app-body">
 
-  <!-- Header -->
   {% include "components/header.html" %}
 
-  <!-- Layout -->
-  <div class="flex max-w-7xl ml-0">
+  <div class="app-layout">
+
     {% if messages %}
-    <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-50
-                w-full max-w-sm px-4">
+    <div id="toast-container">
       {% for message in messages %}
-      <div class="toast mb-3 rounded-xl px-4 py-4 text-lg font-bold
-          {% if message.tags == 'success' %}
-            bg-black text-green-500
-          {% elif message.tags == 'error' %}
-            bg-red-600 text-white
-          {% endif %}">
+      <div class="toast {{ message.tags }}">
         {{ message }}
       </div>
       {% endfor %}
     </div>
     {% endif %}
 
-    <!-- Sidebar -->
     {% include "components/sidebar.html" %}
 
-    <!-- Main content -->
-    <main id="main-content" class="flex-1 min-w-0 px-4 py-6" style="min-height: 80vh;">
+    <main class="main-content">
       {% block content %}{% endblock %}
     </main>
 
   </div>
 
-  <!-- Footer (FULL WIDTH, outside flex) -->
   {% include "components/footer.html" %}
 
-  <!-- Global Loader -->
-  <div id="htmx-loader" class="fixed inset-0 z-50
-           bg-white/60 backdrop-blur-sm
-           flex items-center justify-center
-           opacity-0 pointer-events-none
-           transition-opacity duration-200">
-    <div class="h-12 w-12 rounded-full
-             border-4 border-gray-300
-             border-t-[#547558]
-             animate-spin grid place-center"></div>
+  <!-- HTMX Loader -->
+  <div id="htmx-loader">
+    <div class="loader-spinner"></div>
   </div>
+  <!-- Global Loader -->
+  <div id="page-loader" class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading…</p>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal-overlay"></div>
+
   <script>
     document.body.addEventListener("htmx:beforeRequest", () => {
       document.getElementById("htmx-loader")?.classList.add("show");
     });
-
     document.body.addEventListener("htmx:afterRequest", () => {
       document.getElementById("htmx-loader")?.classList.remove("show");
     });
-
     document.body.addEventListener("htmx:responseError", () => {
       document.getElementById("htmx-loader")?.classList.remove("show");
     });
   </script>
+  <script>
+    // Show loader on link click
+    document.addEventListener("click", function (e) {
+      const link = e.target.closest("a");
 
+      if (!link) return;
 
-<!-- Modal Overlay (ONLY THIS has id="modal") -->
-<div
-  id="modal"
-  class="fixed inset-0 z-50 hidden
-         bg-black/40 flex items-center justify-center p-4"
+      // Ignore:
+      if (
+        link.target === "_blank" ||
+        link.hasAttribute("download") ||
+        link.getAttribute("href") === "#" ||
+        link.getAttribute("href")?.startsWith("javascript")
+      ) {
+        return;
+      }
 
-  >
-</div>
+      const loader = document.getElementById("page-loader");
+      if (loader) {
+        loader.classList.add("show");
+      }
+    });
+
+    // Hide loader on back/refresh
+    window.addEventListener("pageshow", () => {
+  document.getElementById("htmx-loader")?.classList.remove("show");
+});
+
+  </script>
+
 </body>
 
 </html>

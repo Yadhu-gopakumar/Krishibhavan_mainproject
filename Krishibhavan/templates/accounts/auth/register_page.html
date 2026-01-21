@@ -1,0 +1,95 @@
+{% extends "accounts/auth/auth_base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block header_action %}
+<a href="{% url 'accounts:login' %}" class="btn-outline green">Login</a>
+{% endblock %}
+{% block content %}
+<form hx-post="{% url 'accounts:register' %}" hx-swap="none">
+  {% csrf_token %}
+
+  <h2>Create Account</h2>
+  <p class="subtitle">Farmer Registration</p>
+
+  <!-- BASIC INFO -->
+  <div class="form-group">
+    <label>Email</label>
+    <input type="email" name="email" required>
+  </div>
+
+  <div class="form-group">
+    <label>First Name</label>
+    <input name="first_name" required>
+  </div>
+
+  <div class="form-group">
+    <label>Last Name</label>
+    <input name="last_name" required>
+  </div>
+
+  <div class="form-group">
+    <label>Phone Number</label>
+    <input name="phone" required>
+  </div>
+
+  <!-- FARMER DETAILS -->
+  <div class="form-group">
+    <label>Address</label>
+    <textarea name="address" rows="2" required></textarea>
+  </div>
+
+  <div class="form-group">
+    <label>House Number</label>
+    <input name="house_number" required>
+  </div>
+
+  <div class="form-group">
+    <label>Land Area (acres)</label>
+    <input type="number" step="0.01" name="landarea" required>
+  </div>
+
+  <div class="form-group">
+    <label>Caste Category</label>
+    <select name="caste" required>
+      <option value="" disabled selected>Select category</option>
+      <option value="General">General</option>
+      <option value="OBC">OBC</option>
+      <option value="OBC-NCL">OBC (Non-Creamy Layer)</option>
+      <option value="SC">SC</option>
+      <option value="ST">ST</option>
+      <option value="EWS">EWS</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Age</label>
+    <input type="number" name="age" required>
+  </div>
+
+  <!-- PIN -->
+  <div class="form-group">
+    <label>Create 4-Digit PIN</label>
+    <div class="pin-grid">
+      <input maxlength="1" class="pin-input" oninput="collectPin()">
+      <input maxlength="1" class="pin-input" oninput="collectPin()">
+      <input maxlength="1" class="pin-input" oninput="collectPin()">
+      <input maxlength="1" class="pin-input" oninput="collectPin()">
+    </div>
+    <input type="hidden" name="password" id="pinValue">
+  </div>
+
+  <div class="form-group">
+    <label>Confirm PIN</label>
+    <input type="password" name="password1" maxlength="4" required>
+  </div>
+
+  <button class="btn-primary">Register</button>
+</form>
+
+<p class="switch-link">
+  Already registered?
+  <a href="{% url 'accounts:login' %}">Login</a>
+</p>
+{% endblock %}
+

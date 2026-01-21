@@ -7,6 +7,8 @@ urlpatterns = [
     path('', views.farmer_home,name='home'),
     path('notifications', views.notifications,name='notifications'),
     path('marketrates', views.market_rates,name='marketrates'),
+    path('schemes', views.schemes,name='schemes'),
+
     path(
         'application-form',
         views.application_form,
