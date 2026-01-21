@@ -1,94 +1,61 @@
-<header class="bg-[#e9f4eb] border-b border-gray-200 shadow-md">
-    <nav class="mx-auto flex max-w-7xl items-center justify-between px-2 py-3">
-
-        <a {% if request.resolver_match.url_name != "home" %} href="{% url 'farmer:home' %}" {% endif %}>
-            <!-- 🌿 Logo -->
-            <div class="flex items-center gap-2">
-                <!-- Leaf icon -->
-                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
-                    width="40" height="40" viewBox="0 0 256 256" xml:space="preserve">
-                    <g style="stroke: none; stroke-width: 0; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: none; fill-rule: nonzero; opacity: 1;"
-                        transform="translate(1.4065934065934016 1.4065934065934016) scale(2.81 2.81)">
-                        <path
-                            d="M 21.318 71.671 c 2.459 -20.209 18.716 -33.875 33.192 -39.994 C 35.258 48.541 27.242 63.394 25.548 90 h 4.772 c 0.068 -5.109 0.74 -9.877 1.858 -14.393 c 16.66 1.308 30.312 -3.716 38.722 -18.74 C 80.738 35.723 71.282 17.757 60.561 0 c -1.096 19.923 -33.438 24.956 -39.945 49.585 c -1.374 5.199 -2.361 10.225 -2.913 15.216"
-                            style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: rgb(127,178,65); fill-rule: nonzero; opacity: 1;"
-                            transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round" />
-                        <path
-                            d="M 21.844 49.905 C 32.338 26.894 61.111 20.591 60.561 0 c -3.055 15.979 -26.319 15.979 -38.303 31.958 c -6.862 9.601 -9.917 20.161 -4.555 32.844 C 18.255 59.81 19.726 54.847 21.844 49.905 z"
-                            style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: rgb(113,156,64); fill-rule: nonzero; opacity: 1;"
-                            transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round" />
-                    </g>
-                </svg>
-
-                <span class="font-bold text-xl text-[#547558] hover:text-stone-600 tracking-wide">
-                    കൃഷിഭവൻ-നെടുംകുന്നം
-                </span>
-            </div>
-        </a>
-
-        <!-- 👤 Profile dropdown -->
-        {% if request.user.username %}
-        <details class="relative">
-            <summary class="flex items-center gap-2 cursor-pointer list-none focus:outline-none
-                 text-gray-700 hover:text-[#547558]">
-
-                </div>
-                <!-- Avatar -->
-                <svg viewBox="0 0 512 500.462" class="w-12 h-12 rounded-full border border-white border-3
-                      text-[#547558] hover:text-grey
-                      transition cursor-pointer" fill="currentColor">
-                    <path
-                        d="M176.723 304.538c-7.873-8.108-17.766-21.504-19.13-36.46l-1.514.029c-3.484-.047-6.854-.847-10.006-2.645-5.042-2.873-8.591-7.795-10.988-13.352-5.074-11.655-9.096-42.333 3.675-51.102l-2.392-1.59-.269-3.395c-.492-6.174-.617-13.644-.742-21.485-.461-28.844-1.046-63.783-24.233-70.79l-9.951-3.009 6.55-8.111c18.744-23.145 38.319-43.397 58.061-58.941 50.954-40.107 105.847-50.659 150.174 3.228 73.927 7.159 97.553 118.191 46.806 167.224 3.048.112 5.923.813 8.461 2.169 9.666 5.178 9.979 16.405 7.436 25.83-2.509 7.873-5.701 17.008-8.714 24.677-3.652 10.364-9.002 12.295-19.337 11.179-.337 16.436-11.731 30.041-21.567 39.161-3.628 3.363-7.779 6.367-12.332 9.02 5.322 11.712 13.223 19.76 22.832 25.563-4.862 7.097-11.289 13.37-18.733 18.691-18.167 12.986-42.146 20.27-64.81 20.27s-46.643-7.284-64.81-20.27c-6.236-4.456-11.754-9.582-16.242-15.301 7.337-6.955 13.169-16.284 16.906-29.011-5.729-3.309-10.847-7.164-15.131-11.579zM362.186 351.171C422.267 368.294 512 351.278 512 493.88c0 3.626-2.959 6.582-6.592 6.582H6.592c-3.636 0-6.592-2.956-6.592-6.582 0-146.99 96.628-112.639 154.364-135.921 6.226 8.411 14.002 15.824 22.832 22.137 22.233 15.894 51.385 24.807 78.804 24.807 27.419 0 56.571-8.913 78.804-24.807 11.135-7.96 20.597-17.672 27.382-28.925z" />
-                </svg>
-
-                <!-- Username -->
-                <div class="flex flex-col">
-                    <span class="hidden sm:block font-bold text-md text-[#547558] hover:text-stone-600">
-                        {{ request.user.first_name }}
-                        {{ request.user.last_name }}
-                    </span>
-                    <span class="hidden sm:block font-semibold text-sm text-stone-500">
-                        farmer
-                    </span>
-                </div>
-            </summary>
-
-            <!-- 🔽 Dropdown -->
-            <div class="absolute right-0 mt-3 w-48 rounded-2xl bg-gray-100 text-gray-700 font-semibold 
-         p-2
-         shadow-[6px_6px_12px_rgba(0,0,0,0.08),-6px_-6px_12px_rgba(255,255,255,0.2)]
-         ring-1 ring-black/5 z-200">
-
-                <a href="{% url 'accounts:farmer-profile' %}"  hx-boost="false" class="flex items-center gap-3 px-4 py-3 text-md rounded-xl
-           hover:bg-[#547558]/10 hover:text-[#547558]
-           transition">
-                    👤 Profile
-                </a>
-
-                <a href="{% url 'accounts:logout' %}" class="flex items-center gap-3 px-4 py-3 text-md rounded-xl
-           text-red-600 hover:bg-red-100/60
-           transition">
-                    🚪 Logout
-                </a>
-
-            </div>
-
-        </details>
-        {% else %}
-        <div class="flex gap-4">
-            <a href="{% url 'accounts:login' %}"  hx-boost="false" class="px-6 py-2 rounded-lg border border-green-600 text-green-600
-                   hover:bg-green-600 hover:text-white transition">
-                Login
-            </a>
-
-            <a href="{% url 'accounts:register' %}"  hx-boost="false"  class="px-6 py-2 rounded-lg border border-blue-600 text-blue-600
-                   hover:bg-blue-600 hover:text-white transition">
-                Register
-            </a>
-
+<header class="app-header">
+    <nav class="header-nav">
+  
+        <a href="{% url 'farmer:home' %}"
+        hx-boost="false"
+        data-hx-boost="false">
+     
+             <!--  Logo -->
+        <div class="header-brand">
+          <!-- Leaf icon (unchanged SVG) -->
+          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#48752C"><path d="M216-176q-45-45-70.5-104T120-402q0-63 24-124.5T222-642q35-35 86.5-60t122-39.5Q501-756 591.5-759t202.5 7q8 106 5 195t-16.5 160.5q-13.5 71.5-38 125T684-182q-53 53-112.5 77.5T450-80q-65 0-127-25.5T216-176Zm112-16q29 17 59.5 24.5T450-160q46 0 91-18.5t86-59.5q18-18 36.5-50.5t32-85Q709-426 716-500.5t2-177.5q-49-2-110.5-1.5T485-670q-61 9-116 29t-90 55q-45 45-62 89t-17 85q0 59 22.5 103.5T262-246q42-80 111-153.5T534-520q-72 63-125.5 142.5T328-192Zm0 0Zm0 0Z"/></svg>
+  
+          <span class="brand-text">
+            കൃഷിഭവൻ-നെടുംകുന്നം
+          </span>
         </div>
-
-        {% endif %}
-
+      </a>
+  
+      {% if request.user.username %}
+      <!--  Profile dropdown -->
+      <details class="profile-menu " >
+        <summary class="profile-summary">
+  
+          <!-- Avatar -->
+          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#48752C"><path d="M234-276q51-39 114-61.5T480-360q69 0 132 22.5T726-276q35-41 54.5-93T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 59 19.5 111t54.5 93Zm246-164q-59 0-99.5-40.5T340-580q0-59 40.5-99.5T480-720q59 0 99.5 40.5T620-580q0 59-40.5 99.5T480-440Zm0 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q53 0 100-15.5t86-44.5q-39-29-86-44.5T480-280q-53 0-100 15.5T294-220q39 29 86 44.5T480-160Zm0-360q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm0-60Zm0 360Z"/></svg>  
+          <!-- Username -->
+          <div class="profile-text">
+            <span class="profile-name">
+              {{ request.user.first_name }} {{ request.user.last_name }}
+            </span>
+            <span class="profile-role">farmer</span>
+          </div>
+        </summary>
+  
+        <!--  Dropdown -->
+        <div class="profile-dropdown">
+          <a href="{% url 'accounts:farmer-profile' %}" hx-boost="false">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg> Profile
+          </a>
+          <a href="{% url 'accounts:logout' %}" class="logout">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#EA3323"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg> Logout
+          </a>
+        </div>
+      </details>
+  
+      {% else %}
+      <!-- Auth buttons -->
+      <div class="auth-actions">
+        <a href="{% url 'accounts:login' %}" hx-boost="false" class="btn-outline green">
+          Login
+        </a>
+        <a href="{% url 'accounts:register' %}" hx-boost="false" class="btn-outline blue">
+          Register
+        </a>
+      </div>
+      
+      {% endif %}
+  
     </nav>
-</header>
+  </header>
+  

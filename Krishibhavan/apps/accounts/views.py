@@ -62,7 +62,7 @@ def login_view(request):
         messages.success(request, "Login successful")
         return redirect("farmer:home")
 
-    return render(request, "accounts/login_page.html")
+    return render(request, "accounts/auth/login_page.html")
 
 
 
@@ -119,7 +119,7 @@ def register_view(request):
         response["HX-Trigger"] = "registrationSuccess"
         return response
 
-    return render(request, "accounts/register_page.html")
+    return render(request, "accounts/auth/register_page.html")
 
 
 @login_required
