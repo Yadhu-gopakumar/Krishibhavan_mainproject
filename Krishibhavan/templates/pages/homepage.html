@@ -7,27 +7,44 @@
 
 
   {% block carousel_content %}
-    {% include "components/sub_components/home_carrousal.html" %}
+  {% include "components/sub_components/home_carrousal.html" %}
   {% endblock %}
 
-<!-- <h1 class="text-2xl font-bold tracking-wide my-2"><span class="text-green-700">Welcome to</span> Nedumkunnam Krishibhavan</h1> -->
+  <!-- <h1 class="text-2xl font-bold tracking-wide my-2"><span class="text-green-700">Welcome to</span> Nedumkunnam Krishibhavan</h1> -->
 
-<p>
-  Lorem ipsum dolor sit amet consectetur adipisicing elit. Ad, eos! Inventore ratione eos sunt dolorum tenetur nam iste obcaecati. Dolores repellendus veritatis voluptatibus nesciunt nam facere sed voluptatem cumque sit.
-</p>
+  <p style="font-size: 20px;margin:20px;letter-spacing: 1px; padding: 5px;">
 
-<p>
-  Lorem ipsum dolor sit amet consectetur adipisicing elit. Ad, eos! Inventore ratione eos sunt dolorum tenetur nam iste obcaecati. Dolores repellendus veritatis voluptatibus nesciunt nam facere sed voluptatem cumque sit.
-</p>
-<p>
-  Lorem ipsum dolor sit amet consectetur adipisicing elit. Ad, eos! Inventore ratione eos sunt dolorum tenetur nam iste obcaecati. Dolores repellendus veritatis voluptatibus nesciunt nam facere sed voluptatem cumque sit.
-</p>
-<p>
-  Lorem ipsum dolor sit amet consectetur adipisicing elit. Ad, eos! Inventore ratione eos sunt dolorum tenetur nam iste obcaecati. Dolores repellendus veritatis voluptatibus nesciunt nam facere sed voluptatem cumque sit.
-</p>
-<p>
-  Lorem ipsum dolor sit amet consectetur adipisicing elit. Ad, eos! Inventore ratione eos sunt dolorum tenetur nam iste obcaecati. Dolores repellendus veritatis voluptatibus nesciunt nam facere sed voluptatem cumque sit.
-</p>
-<!-- <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d320.83440397628357!2d76.66408768041985!3d9.507877405270795!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0631ea40d530d9%3A0x844257e38ff90a77!2sKrishi%20Bhavan%20Nedumkunnam!5e1!3m2!1sen!2sin!4v1766335763729!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> -->
+    ഇന്ത്യയിൽ, സംസ്ഥാന സർക്കാരിന്റേയോ കേന്ദ്രഭരണാധികളുടേയോ നിയന്ത്രണത്തിലുള്ള ഒരു കാർഷികവികസന സംവിധാനമാണ് കൃഷിഭവൻ
+    (Krishi Bhavan). സർക്കാരിന്റെ കാർഷികവികസന പ്രവർത്തനങ്ങളെ കൃഷിക്കാരിലെത്തിക്കുകയും ഏകോപിപ്പിക്കുകയും ചെയ്യുക എന്നതാണ്
+    കൃഷിഭവനുകളുടെ കടമ. നല്ലയിനം വിത്തുകൾ, വളം, കാർഷികോപകരണങ്ങൾ തുടങ്ങിയവ കൃഷിക്കാർക്ക് ലഭ്യമാക്കുക, നവീന
+    കൃഷിമാർഗ്ഗങ്ങളെക്കുറിച്ച് ബോധവന്മാരാക്കുക, കീടങ്ങളേയും രോഗങ്ങളേയും നിയന്ത്രിക്കുന്നതിനുള്ള മാർഗ്ഗങ്ങൾ
+    നിർദ്ദേശിക്കുക, കാർഷികോൽപന്നങ്ങളുടെ ശേഖരണം വിപണനം എന്നിവയിൽ സഹായിക്കുക, സർക്കാർ ലഭ്യമാക്കുന്ന സൗജന്യങ്ങളും മറ്റും
+    കർഷകരിലെത്തിക്കുക തുടങ്ങിയവ കൃഷിഭവൻ വഴിയാണ് നടത്തുന്നത്
+  </p>
+
+
+  <div id="gallery-section" class="home-gallery">
+    <h2 class="section-title">Gallery</h2>
+  
+    <div class="gallery-grid">
+      {% for img in images %}
+        <div class="gallery-item">
+          <img src="{{ img.image.url }}" alt="{{ img.title|default:'Gallery Image' }}">
+        </div>
+      {% empty %}
+        <p class="no-gallery">No images available</p>
+      {% endfor %}
+    </div>
+  
+    <div class="gallery-more">
+      <a href="{% url 'farmer:gallery' %}" class="gallery-btn">
+        View More Photos →
+      </a>
+    </div>
+  </div>
+  
+  
+
+  <!-- <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d320.83440397628357!2d76.66408768041985!3d9.507877405270795!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0631ea40d530d9%3A0x844257e38ff90a77!2sKrishi%20Bhavan%20Nedumkunnam!5e1!3m2!1sen!2sin!4v1766335763729!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> -->
 </div>
 {% endblock %}

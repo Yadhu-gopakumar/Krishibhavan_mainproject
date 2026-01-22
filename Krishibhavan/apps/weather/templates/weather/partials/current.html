@@ -1,12 +1,12 @@
-<div class="bg-white rounded-2xl shadow p-4 space-y-2">
-  <h3 class="font-semibold text-gray-700">🌦 Current Weather</h3>
+<div class="weather-card current-weather-card">
+  <h3 class="weather-card-title">🌦 Current Weather</h3>
 
   <p><strong>Temperature:</strong> {{ temp }}°C</p>
   <p><strong>Humidity:</strong> {{ humidity }}%</p>
   <p><strong>Condition:</strong> {{ condition }}</p>
   <p><strong>Wind:</strong> {{ wind }} m/s</p>
 
-  <div class="mt-2 bg-green-100 p-2 rounded text-sm">
+  <div class="weather-advisory">
     🌱 {{ advisory }}
   </div>
 </div>
