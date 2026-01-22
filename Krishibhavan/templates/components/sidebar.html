@@ -2,7 +2,7 @@
 
   <nav class="sidebar-nav">
 
-    <a {% if request.resolver_match.url_name !="home" %} href="{% url 'farmer:home' %}" {% endif %} class="sidebar-link mobile-primary 
+    <a {% if request.resolver_match.url_name != "home" %} href="{% url 'farmer:home' %}" {% endif %} class="sidebar-link mobile-primary 
        {% if request.resolver_match.url_name == 'home' %} active {% endif %}">
       <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
         <path
@@ -10,7 +10,7 @@
       </svg> Home
     </a>
     {% if request.user.is_authenticated %}
-    <a {% if request.resolver_match.url_name !="notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
+    <a {% if request.resolver_match.url_name != "notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
       class="sidebar-link mobile-extra
        {% if request.resolver_match.url_name == 'notifications' %} active {% endif %}">
       <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
@@ -20,7 +20,7 @@
     </a>
 
 
-    <a {% if request.resolver_match.url_name !="my-crops" %} href="{% url 'farmer:my-crops' %}" {% endif %} class="sidebar-link mobile-primary 
+    <a {% if request.resolver_match.url_name != "my-crops" %} href="{% url 'farmer:my-crops' %}" {% endif %} class="sidebar-link mobile-primary 
        {% if request.resolver_match.url_name == 'my-crops' %} active {% endif %}">
       <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
         <path
@@ -36,23 +36,15 @@
       </svg> Market Rates
     </a>
     {% if request.user.is_authenticated %}
-    <a href="{% url 'farmer:notifications' %}" class="sidebar-link mobile-extra">
+    <a {% if request.resolver_match.url_name != "schemes" %} href="{% url 'farmer:schemes' %}" {% endif %} class="sidebar-link mobile-primary 
+    {% if request.resolver_match.url_name == 'schemes' %} active {% endif %}">
       <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
         <path
           d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z" />
       </svg> Schemes
     </a>
 
-    <a {% if request.resolver_match.url_name !="weather" %} href="{% url 'weather' %}" {% endif %} class="sidebar-link mobile-primary
-   {% if request.resolver_match.url_name == 'weather' %}active{% endif %}">
-      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
-        <path
-          d="M300-360q-91 0-155.5-64.5T80-580q0-83 55-145t136-73q32-57 87.5-89.5T480-920q90 0 156.5 57.5T717-719q69 6 116 57t47 122q0 75-52.5 127.5T700-360H300Z" />
-      </svg>
-      Weather
-    </a>
-
-
+  
     <a href="{% url 'farmer:application_form' %}"
       class="sidebar-link mobile-primary {% if request.resolver_match.url_name == 'application_form' %}active{% endif %}">
 
@@ -63,21 +55,26 @@
     </a>
     {% endif %}
 
-    <a href="#"
-      class="sidebar-link mobile-primary {% if request.resolver_match.url_name == 'weather' %}active{% endif %}">
-      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
-        <path
-          d="M260-200q-21 0-35.5-14.5T210-250q0-21 14.5-35.5T260-300q21 0 35.5 14.5T310-250q0 21-14.5 35.5T260-200ZM380-80q-21 0-35.5-14.5T330-130q0-21 14.5-35.5T380-180q21 0 35.5 14.5T430-130q0 21-14.5 35.5T380-80Zm120-120q-21 0-35.5-14.5T450-250q0-21 14.5-35.5T500-300q21 0 35.5 14.5T550-250q0 21-14.5 35.5T500-200Zm240 0q-21 0-35.5-14.5T690-250q0-21 14.5-35.5T740-300q21 0 35.5 14.5T790-250q0 21-14.5 35.5T740-200ZM620-80q-21 0-35.5-14.5T570-130q0-21 14.5-35.5T620-180q21 0 35.5 14.5T670-130q0 21-14.5 35.5T620-80ZM300-360q-91 0-155.5-64.5T80-580q0-83 55-145t136-73q32-57 87.5-89.5T480-920q90 0 156.5 57.5T717-719q69 6 116 57t47 122q0 75-52.5 127.5T700-360H300Zm0-80h400q42 0 71-29t29-71q0-42-29-71t-71-29h-60v-40q0-66-47-113t-113-47q-48 0-87.5 26T333-744l-10 24h-25q-57 2-97.5 42.5T160-580q0 58 41 99t99 41Zm180-100Z" />
-      </svg> Weather
-    </a>
+    <a {% if request.resolver_match.url_name != "weather" %} href="{% url 'weather' %}" {% endif %} class="sidebar-link mobile-primary
+    {% if request.resolver_match.url_name == 'weather' %}active{% endif %}">
+       <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
+         <path
+           d="M300-360q-91 0-155.5-64.5T80-580q0-83 55-145t136-73q32-57 87.5-89.5T480-920q90 0 156.5 57.5T717-719q69 6 116 57t47 122q0 75-52.5 127.5T700-360H300Z" />
+       </svg>
+       Weather
+     </a>
+ 
+     <a href="{% url 'farmer:home' %}#gallery-section"
+     class="sidebar-link
+     {% if request.user.is_authenticated %}mobile-extra{% else %}mobile-primary{% endif %}
+     {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+  
 
-    <a href="#" class="sidebar-link
-    {% if request.user.is_authenticated %}mobile-extra{% else %}mobile-primary{% endif %}
-    {% if request.resolver_match.url_name == 'gallery' %}active{% endif %}">
       <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
         <path
           d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z" />
-      </svg> Gallery
+      </svg>
+      Gallery
     </a>
 
     <a href="#" class="sidebar-link
