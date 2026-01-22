@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Photo Gallery</title>
+
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<style>
+    /* ===== Standalone Gallery Page ===== */
+.gallery-standalone {
+  background: #f3f4f6;
+  min-height: 100vh;
+  padding: 1.5rem;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* ===== Container ===== */
+.gallery-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== Title ===== */
+.gallery-title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 1.25rem;
+}
+
+/* ===== Grid ===== */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+/* ===== Image Card ===== */
+.gallery-item {
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: #f9fafb;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.gallery-item:hover img {
+  transform: scale(1.08);
+}
+
+/* ===== Empty State ===== */
+.no-gallery {
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+/* ===== Back Button ===== */
+.gallery-back {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.back-btn {
+  text-decoration: none;
+  background: #547558;
+  color: #ffffff;
+  padding: 0.45rem 1.1rem;
+  border-radius: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.back-btn:hover {
+  background: #44604a;
+}
+
+</style>
+<body class="gallery-standalone">
+
+  <div class="gallery-container">
+    <h1 class="gallery-title">Photo Gallery</h1>
+
+    <div class="gallery-grid">
+      {% for img in images %}
+        <div class="gallery-item">
+          <img src="{{ img.image.url }}" alt="{{ img.title|default:'Gallery Image' }}">
+        </div>
+      {% empty %}
+        <p class="no-gallery">No images available</p>
+      {% endfor %}
+    </div>
+
+    <div class="gallery-back">
+      <a href="{% url 'farmer:home' %}" class="back-btn">← Back to Home</a>
+    </div>
+  </div>
+
+</body>
+</html>

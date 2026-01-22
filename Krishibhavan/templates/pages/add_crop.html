@@ -4,135 +4,82 @@
 
 {% block content %}
 
-<div class="max-w-md mx-auto bg-gray-50 min-h-screen">
+<div class="add-crop-page">
 
-    <!-- Header -->
-    <div class="flex items-center gap-3 px-4 py-4 bg-white shadow-sm">
-        <button onclick="history.back()" class="text-xl">←</button>
-        <h1 class="text-lg font-semibold">Add Crop Information</h1>
+  <!-- Header -->
+  <div class="form-header">
+    <button onclick="history.back()" data-no-loader="true" class="back-btn">←</button>
+    <h1 class="form-title">Add Crop Information</h1>
+  </div>
+
+  <!-- Form -->
+  <form class="crop-form"
+        hx-post="{% url 'farmer:add-crop' plot.id %}"
+        hx-target="#status"
+        hx-swap="innerHTML">
+
+    <div id="status"></div>
+    {% csrf_token %}
+
+    <!-- Plot Info -->
+    <div class="info-card">
+      <p>
+        <b>Plot Details :</b>
+        {{ plot.ward_no }}/{{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }}
+      </p>
+      <p><b>Land Type :</b> {{ plot.type_of_land|title }}</p>
     </div>
 
-    <!-- Form Card -->
-    <form class="p-4 space-y-5" hx-post="{% url 'farmer:add-crop' plot.id %}" hx-target="#status" hx-swap="innerHTML">
-        <div id="status"></div>
+    <!-- Crop Name -->
+    <div class="form-group">
+      <label>Crop Name <span class="required">*</span></label>
+      <select name="crop_name" id="crop_name" required>
+        <option value="">Select Crop Name</option>
+        <option value="black_pepper">Black Pepper</option>
+        <option value="coconut">Coconut</option>
+        <option value="rubber">Rubber</option>
+        <option value="banana">Banana</option>
+      </select>
+    </div>
 
-        {% csrf_token %}
+    <!-- Planting Date -->
+    <div class="form-group">
+      <label>Planting Date <span class="required">*</span></label>
+      <input type="date" name="planting_date" id="planting_date" required>
+    </div>
 
-        <!-- Plot Info -->
-        <div class="bg-white rounded-xl p-4 shadow-sm text-sm space-y-1">
-            <p><b>Plot Details :</b>
-            <div class="bg-white rounded-xl p-4 shadow-sm text-sm space-y-1">
-                <p><b>Plot Details :</b>
-                    {{ plot.ward_no }}/{{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }}
-                </p>
-                <p><b>Land Type :</b> {{ plot.type_of_land|title }}</p>
-            </div>
-            </p>
-            <p><b>Land Type :</b> Garden Land</p>
-        </div>
+    <!-- Harvest Date -->
+    <div class="form-group">
+      <label>Tentative Harvest Date</label>
+      <input type="text" name="harvest_date" id="harvest_date" readonly
+             class="readonly"
+             placeholder="Calculated automatically">
+      <p class="helper-text">
+        Calculated based on crop type and planting date
+      </p>
+    </div>
 
-        <!-- Crop Name -->
-        <div>
-            <label class="block text-sm font-medium mb-1">
-                Crop Name <span class="text-red-500">*</span>
-            </label>
-            <select name="crop_name" id="crop_name" required class="w-full border rounded-xl px-4 py-3 bg-white">
-                <option value="">Select Crop Name</option>
-                <option value="black_pepper">Black Pepper</option>
-                <option value="coconut">Coconut</option>
-                <option value="rubber">Rubber</option>
-                <option value="banana">Banana</option>
-            </select>
-        </div>
+    <!-- Number of Plants -->
+    <div class="form-group">
+      <label>Number of Plants <span class="required">*</span></label>
+      <input type="number" name="number_of_plants" min="1" required
+             placeholder="Enter number of plants">
+    </div>
 
-        <!-- Planting Date -->
-        <div>
-            <label class="block text-sm font-medium mb-1">
-                Planting Date <span class="text-red-500">*</span>
-            </label>
-            <input type="date" name="planting_date" id="planting_date" required
-                class="w-full border rounded-xl px-4 py-3">
-        </div>
+    <!-- Buttons -->
+    <div class="form-actions">
+      <button type="button" onclick="history.back()" data-no-loader="true"
+              class="btn cancel">
+        Cancel
+      </button>
 
-        <!-- Tentative Harvest Date (AUTO) -->
-        <div>
-            <label class="block text-sm font-medium mb-1">
-                Tentative Harvest Date
-            </label>
-            <input type="text" name="harvest_date" id="harvest_date" readonly
-                class="w-full border rounded-xl px-4 py-3 bg-gray-100 text-gray-700"
-                placeholder="Calculated automatically">
-            <p class="text-xs text-gray-500 mt-1">
-                Calculated based on crop type and planting date
-            </p>
-        </div>
+      <button type="submit" class="btn submit">
+        Save Crop
+      </button>
+    </div>
 
-        <!-- Number of Plants -->
-        <div>
-            <label class="block text-sm font-medium mb-1">
-                Number of Plants <span class="text-red-500">*</span>
-            </label>
-
-            <input type="number" name="number_of_plants" min="1" required class="w-full border rounded-xl px-4 py-3"
-                placeholder="Enter number of plants">
-        </div>
-
-
-        <!-- Crop Photo -->
-        <!-- <div>
-            <label class="block text-sm font-medium mb-2">
-                Crop Photo
-            </label>
-
-            <label class="w-16 h-16 flex items-center justify-center bg-gray-100 rounded-xl cursor-pointer">
-                📷
-                <input type="file" name="photo" accept="image/*" class="hidden">
-            </label>
-        </div> -->
-
-        <!-- Buttons -->
-        <div class="flex gap-4 pt-4">
-            <button type="button" onclick="history.back()"
-                class="flex-1 bg-gray-400 text-white py-3 rounded-xl font-medium">
-                Cancel
-            </button>
-
-            <button type="submit" class="flex-1 bg-green-700 text-white py-3 rounded-xl font-medium">
-                Save Crop
-            </button>
-        </div>
-
-    </form>
+  </form>
 
 </div>
-
-<!-- AUTO HARVEST DATE SCRIPT -->
-<script>
-    const cropDurations = {
-        black_pepper: 36, // months
-        coconut: 60,
-        rubber: 84,
-        banana: 12
-    };
-
-    function calculateHarvestDate() {
-        const crop = document.getElementById("crop_name").value;
-        const plantingDate = document.getElementById("planting_date").value;
-
-        if (!crop || !plantingDate) return;
-
-        const months = cropDurations[crop];
-        if (!months) return;
-
-        const date = new Date(plantingDate);
-        date.setMonth(date.getMonth() + months);
-
-        document.getElementById("harvest_date").value =
-            date.toISOString().split("T")[0];
-    }
-
-    document.getElementById("crop_name").addEventListener("change", calculateHarvestDate);
-    document.getElementById("planting_date").addEventListener("change", calculateHarvestDate);
-</script>
 
 {% endblock %}

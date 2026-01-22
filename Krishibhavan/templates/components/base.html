@@ -65,32 +65,48 @@
     });
   </script>
   <script>
-    // Show loader on link click
     document.addEventListener("click", function (e) {
-      const link = e.target.closest("a");
 
+      if (e.target.closest("[data-no-loader]")) return;
+
+      const link = e.target.closest("a");
       if (!link) return;
 
-      // Ignore:
+      if (link.hasAttribute("hx-get") || link.hasAttribute("hx-post")) return;
+
+      const href = link.getAttribute("href");
       if (
+        !href ||
+        href === "#" ||
+        href.startsWith("#") ||
+        href.startsWith("javascript") ||
         link.target === "_blank" ||
-        link.hasAttribute("download") ||
-        link.getAttribute("href") === "#" ||
-        link.getAttribute("href")?.startsWith("javascript")
+        link.hasAttribute("download")
       ) {
         return;
       }
 
-      const loader = document.getElementById("page-loader");
-      if (loader) {
-        loader.classList.add("show");
-      }
+      document.getElementById("page-loader")?.classList.add("show");
+
     });
+
 
     // Hide loader on back/refresh
     window.addEventListener("pageshow", () => {
-  document.getElementById("htmx-loader")?.classList.remove("show");
-});
+      document.getElementById("htmx-loader")?.classList.remove("show");
+    });
+
+    window.addEventListener("pageshow", () => {
+      document.getElementById("page-loader")?.classList.remove("show");
+    });
+
+
+    window.addEventListener("popstate", function () {
+      const loader = document.getElementById("page-loader");
+      if (loader) {
+        loader.style.display = "none";
+      }
+    });
 
   </script>
 

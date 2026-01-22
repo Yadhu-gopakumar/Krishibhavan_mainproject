@@ -11,7 +11,7 @@ from django.contrib.auth.decorators import login_required
 from apps.accounts.models import FarmerProfile
 from django.template.loader import render_to_string
 
-
+from apps.officer.models import GalleryImage,Notification
 
 
 WARD_LIST = [
@@ -39,17 +39,30 @@ LAND_TYPES = [
 
 # Create your views here.
 def farmer_home(request):
+    images = GalleryImage.objects.order_by('-uploaded_at')[:4]
+    return render(request, "pages/homepage.html", {
+        "images": images
+    })
 
 
-    return render(request,"pages/homepage.html")
 
 def market_rates(request):
     time.sleep(1.5)  # ⏳ delay in seconds
     return render(request, "pages/market_rates.html")
 
+
 def notifications(request):
-    time.sleep(1.5)  # ⏳ delay in seconds
-    return render(request, "pages/notifications.html")
+
+    notifications = Notification.objects.order_by("-created_at")
+
+    return render(
+        request,
+        "pages/notifications.html",
+        {
+            "notifications": notifications
+        }
+    )
+
 
 
 @login_required
@@ -328,4 +341,18 @@ def edit_plot(request, plot_id):
     
 
 def schemes(request):
-    pass
+    
+    return render(
+        request,
+       "pages/schemes.html"
+    )
+
+def gallery(request):
+    images = GalleryImage.objects.order_by("-uploaded_at")
+    return render(
+        request,
+        "pages/gallery_view_page.html",
+        {
+            "images": images
+        }
+    )

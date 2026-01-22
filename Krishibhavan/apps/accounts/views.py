@@ -54,9 +54,9 @@ def login_view(request):
             return redirect("accounts:login")
 
         login(request, auth_user)
-
+       
         # Redirect by role
-        if auth_user.role in ["officer", "subofficer"]:
+        if auth_user.role in ["officer", "sub_officer"]:
             return redirect("/officer/")
 
         messages.success(request, "Login successful")
