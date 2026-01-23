@@ -7,4 +7,5 @@ urlpatterns = [
     path("officer/", admin.site.urls),   # ✅ Django admin stays here
     path('', include('apps.farmer.urls')),
     path('accounts/', include('apps.accounts.urls')),
+    path("market/", include('apps.market.urls')),
 ]

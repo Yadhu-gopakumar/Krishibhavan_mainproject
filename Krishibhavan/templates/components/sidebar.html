@@ -45,15 +45,18 @@
     </a> 
     {% endif %}
 
-    <a {% if request.resolver_match.url_name != "marketrates" %} href="{% url 'farmer:marketrates' %}" {% endif %} class="flex items-center gap-3 px-4 py-3 rounded-xl transition
-       {% if request.resolver_match.url_name == 'marketrates' %}
-         bg-[#547558]/10 text-[#547558] font-semibold
-         pointer-events-none cursor-default
-       {% else %}
-         text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
-       {% endif %}">
-      📈 Market Rates
-    </a>
+<a {% if request.resolver_match.app_name != "market" %}
+   href="{% url 'market:market' %}"
+   {% endif %}
+   class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+   {% if request.resolver_match.app_name == 'market' %}
+     bg-[#547558]/10 text-[#547558] font-semibold
+     pointer-events-none cursor-default
+   {% else %}
+     text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+   {% endif %}">
+  📈 Market Rates
+</a>
 
     <a {% if request.resolver_match.url_name != "notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
       class="flex items-center gap-3 px-4 py-3 rounded-xl transition
