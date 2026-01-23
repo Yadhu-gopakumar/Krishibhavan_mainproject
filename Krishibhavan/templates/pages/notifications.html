@@ -1,0 +1,28 @@
+{% extends "components/base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Notifications</h1>
+
+{% for note in notifications %}
+  <div class="notification-card">
+    <p class="notification-title">{{ note.title }}</p>
+
+    <div class="notification-body">
+      <p class="notification-text">
+        {{ note.description }}
+      </p>
+
+      {% if note.pdf %}
+        <a href="{{ note.pdf.url }}" class="download-btn" download>
+          ⬇ Download PDF
+        </a>
+      {% endif %}
+    </div>
+  </div>
+{% empty %}
+  <p class="muted-text">No notifications available</p>
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "components/base.html" %}
+
+{% block title %}Home | NK-Krishibhavan{% endblock %}
+
+{% block content %}
+
+<div id="plots-container" class="plots-container">
+
+  <!-- Add Plot Button -->
+  <div class="add-plot-bar">
+    <a href="{% url 'farmer:add-plot' %}" class="add-plot-btn">
+      ➕ Add Plot
+    </a>
+  </div>
+
+  {% for plot in plots %}
+  <div class="plot-card">
+
+    <!-- HEADER -->
+    <h3 class="plot-title">
+      Survey Details :
+      <span>
+        {{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }}
+      </span>
+    </h3>
+
+    <!-- ===================== CROPS ===================== -->
+    {% if plot.crops.count %}
+    <div class="crop-scroll">
+
+      {% for crop in plot.crops.all %}
+      <div class="crop-card">
+
+        <div class="crop-icon">🌱</div>
+
+        <div class="crop-info">
+          <div>
+            <p class="label">Crop Name</p>
+            <h2 class="crop-name">{{ crop.crop_name|title }}</h2>
+          </div>
+
+          <div class="crop-meta">
+            <div>
+              <p class="label">Planting Date</p>
+              <p>{{ crop.planting_date|date:"d M Y" }}</p>
+            </div>
+
+            <div>
+              <p class="label">Plants</p>
+              <p>{{ crop.number_of_plants }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crop Actions -->
+        <div class="crop-actions">
+          <button
+            hx-get="{% url 'farmer:edit-crop' crop.id %}"
+            hx-target="#modal"
+            hx-swap="innerHTML"
+            hx-on="htmx:afterRequest:document.getElementById('modal').classList.remove('hidden')"
+            class="btn btn-gray">
+            ✏ Edit
+          </button>
+
+          <button
+            hx-delete="{% url 'farmer:delete-crop' crop.id %}"
+            hx-confirm="Delete this crop?"
+            hx-target="closest .crop-card"
+            hx-swap="outerHTML"
+            class="btn btn-red">
+            🗑 Delete
+          </button>
+        </div>
+
+      </div>
+      {% endfor %}
+
+    </div>
+    {% else %}
+      <p class="muted-text">No crops added</p>
+    {% endif %}
+
+    <!-- ===================== LAND INFO ===================== -->
+    <div class="plot-info">
+      <p><b>Type of land :</b> {{ plot.type_of_land }}</p>
+      <p><b>Total Extent :</b> {{ plot.area }} acre</p>
+      <p><b>Ward number :</b> {{ plot.ward_no }}</p>
+    </div>
+
+    <!-- ===================== ACTIONS ===================== -->
+    <div class="plot-actions">
+      <a href="{% url 'farmer:add-crop' plot.id %}" class="action-card">
+        ➕ <span>Add Crop</span>
+      </a>
+
+      <button
+        hx-get="{% url 'farmer:edit-plot' plot.id %}"
+        hx-target="#modal"
+        hx-swap="innerHTML"
+        hx-on="htmx:afterRequest:document.getElementById('modal').classList.remove('hidden')"
+        class="action-card">
+        ✏ <span>Edit Plot</span>
+      </button>
+
+      <button
+        hx-delete="{% url 'farmer:delete-plot' plot.id %}"
+        hx-confirm="Delete this plot and all crops?"
+        hx-target="closest .plot-card"
+        hx-swap="outerHTML"
+        class="action-card danger">
+        🗑 <span>Delete Plot</span>
+      </button>
+    </div>
+
+  </div>
+  {% endfor %}
+
+</div>
+
+<script>
+  document.body.addEventListener('htmx:configRequest', function (event) {
+    event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+  });
+</script>
+
+{% endblock %}

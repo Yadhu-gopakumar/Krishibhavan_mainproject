@@ -1,0 +1,92 @@
+{% extends "components/base.html" %}
+
+{% block title %}Add New Plot{% endblock %}
+
+{% block content %}
+
+<div class="add-plot-page">
+
+    <!-- Header -->
+    <div class="form-header">
+        <button onclick="history.back()" data-no-loader="true" class="back-btn">
+            ←
+        </button>
+
+        <h1 class="form-title">Add New Plot</h1>
+    </div>
+
+    <!-- HTMX Target -->
+    <div id="plots-container"></div>
+
+    <!-- Form -->
+    <form class="plot-form" hx-post="{% url 'farmer:add-plot' %}" hx-target="#plots-container" hx-swap="beforeend">
+
+        {% csrf_token %}
+
+        <!-- Ward -->
+        <select name="ward" required class="form-select">
+            <option value="">Select Ward</option>
+            {% for value, name in wards %}
+            <option value="{{ name }}">{{ name }}</option>
+            {% endfor %}
+        </select>
+
+        <!-- Survey Block -->
+        <div class="form-group">
+            <label>Survey Block <span class="required">*</span></label>
+            <input type="text" name="survey_block" required placeholder="Enter Survey Block">
+        </div>
+
+        <!-- Survey Number -->
+        <div class="form-group">
+            <label>Survey Number <span class="required">*</span></label>
+            <input type="text" name="survey_number" required placeholder="Enter Survey Number">
+        </div>
+
+        <!-- Sub Survey Number -->
+        <div class="form-group">
+            <label>Sub Survey Number <span class="required">*</span></label>
+            <input type="text" name="sub_survey_number" required placeholder="Enter Sub Survey Number">
+        </div>
+
+        <!-- Land Type -->
+        <div class="form-group">
+            <label>Type Of Land <span class="required">*</span></label>
+            <select name="land_type" required class="form-select">
+                <option value="">Select Type Of Land</option>
+                {% for value, label in land_types %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Total Extent -->
+        <div class="form-group">
+            <label>Total Extent Of Land (acre) <span class="required">*</span></label>
+
+            <div class="extent-row">
+                <input type="number" step="0.01" name="total_extent" required placeholder="Enter total land area">
+                <select disabled>
+                    <option>acre</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="form-actions">
+            <button type="button" onclick="history.back()" data-no-loader="true" class="btn cancel">
+                Cancel
+            </button>
+
+
+
+            <button type="submit" class="btn submit">
+                Preview
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

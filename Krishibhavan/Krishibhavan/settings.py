@@ -12,8 +12,11 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -25,12 +28,18 @@ SECRET_KEY = 'django-insecure-gulxa+xulmob(6&2#6s^l$n5#iigjemem_i#_cvh3q-ryj@vk3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
+
+OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 
 # Application definition
 
 INSTALLED_APPS = [
+
+    "admin_interface",
+    "colorfield",
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -40,8 +49,16 @@ INSTALLED_APPS = [
 
     # Project apps
     'apps.accounts.apps.AccountsConfig',
-]
+    'apps.farmer.apps.FarmerConfig',
+    'apps.weather.apps.WeatherConfig',
+    'apps.officer.apps.OfficerConfig',
 
+]
+AUTH_USER_MODEL = "accounts.User"
+
+
+X_FRAME_OPTIONS = "SAMEORIGIN"
+SILENCED_SYSTEM_CHECKS = ["security.W019"]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -117,6 +134,25 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# django-axes ip blocking
+
+INSTALLED_APPS += ["axes"]
+MIDDLEWARE += ["axes.middleware.AxesMiddleware"]
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 0.01  # 30 minutes
+AXES_LOCKOUT_TEMPLATE = "axes/lockout.html"
+
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30   # 30 days
+SESSION_SAVE_EVERY_REQUEST = True
+
+# django-axes ip blocking
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
@@ -134,7 +170,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']    
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
-STATICFILES_DIRS = [BASE_DIR / 'static']    
