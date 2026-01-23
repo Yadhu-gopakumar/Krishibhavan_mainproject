@@ -1,0 +1,87 @@
+/* Page wrapper */
+.page-container {
+    max-width: 900px;
+    margin: auto;
+    background: #f7f7f7;
+    min-height: 100vh;
+}
+
+/* Header */
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.page-header h1 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* Action card */
+.action-card {
+    padding: 16px;
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 14px;
+    background: #2f855a;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.primary-btn:hover {
+    background: #276749;
+}
+
+/* Table */
+.table-card {
+    margin: 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #f1f5f9;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    font-weight: 600;
+}
+
+tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+.no-data {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+}
