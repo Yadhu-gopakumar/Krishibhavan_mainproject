@@ -1,0 +1,27 @@
+{% extends "components/base.html" %}
+
+{% block content %}
+<div class="weather-page">
+
+  <h2 class="weather-heading">
+    Weather – Nedumkunnam Krishi Bhavan
+  </h2>
+
+  <!-- Current Weather (Auto Refresh) -->
+  <div class="weather-section weather-card"
+       hx-get="{% url 'weather-current' %}"
+       hx-trigger="load, every 10m"
+       hx-swap="innerHTML">
+    <p class="weather-loading">Loading current weather...</p>
+  </div>
+
+  <!-- 5 Day Forecast -->
+  <div class="weather-section weather-card"
+       hx-get="{% url 'weather-forecast' %}"
+       hx-trigger="load"
+       hx-swap="innerHTML">
+    <p class="weather-loading">Loading forecast...</p>
+  </div>
+
+</div>
+{% endblock %}

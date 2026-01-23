@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ml">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerala Krishi Bhavan Application Form</title>
+    <style>
+        body {
+            font-family: serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .form-container {
+            width: 21cm;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 1cm;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            text-align: center;
+            margin: 5px 0;
+        }
+
+        h1 {
+            font-size: 14px;
+            text-decoration: underline;
+        }
+
+        h2 {
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        td {
+            padding: 3px;
+            vertical-align: top;
+        }
+
+        .label-col {
+            width: 1%;
+            white-space: nowrap;
+        }
+
+        .input-box {
+            border: 1px solid #000;
+            height: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 2px 4px;
+        }
+
+        .char-boxes {
+            display: block;
+            white-space: nowrap;
+        }
+
+        .char-box {
+            display: inline-block;
+            width: 18px;
+            height: 22px;
+            border: 1px solid #000;
+            text-align: center;
+            margin-right: 2px;
+            box-sizing: border-box;
+            vertical-align: top;
+            line-height: 22px;
+        }
+
+        .textarea-box {
+            width: 100%;
+            height: 80px;
+            border: 1px solid #000;
+            resize: none;
+            box-sizing: border-box;
+            padding: 4px;
+        }
+
+        .land-table th,
+        .land-table td {
+            border: 1px solid #000;
+            text-align: center;
+            padding: 3px;
+            font-size: 11px;
+        }
+
+        .declaration {
+            text-align: center;
+            text-decoration: underline;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .signature-section {
+            margin-top: 20px;
+        }
+
+        .download-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .download-btn button {
+            background-color: rgb(44, 92, 44);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+
+        }
+
+        /* MOBILE VIEW */
+        @media screen and (max-width: 600px) {
+            body {
+                padding: 10px;
+                padding-top: 70px;
+            }
+
+            .form-container {
+                width: 100%;
+                padding: 10px;
+                overflow-x: scroll;
+            }
+
+
+            .char-boxes {
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .land-table {
+                display: block;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .pincode-mobile-row .left-cell,
+            .pincode-mobile-row .right-cell {
+                width: 100%;
+                display: block;
+                text-align: left !important;
+            }
+
+            .download-btn {
+                position: fixed;
+                top: auto;
+                bottom: 30px;
+
+            }
+        }
+
+        @media print {
+            .download-btn {
+                display: none !important;
+            }
+
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+
+            .form-container {
+                box-shadow: none;
+                margin: 0;
+                padding: 1cm;
+                width: 100%;
+            }
+
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="download-btn">
+        <a href="{% url 'farmer:application_form_pdf' %}" style="text-decoration: none;">
+            <button><span style="margin-right: 2px;"><svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 -960 960 960" width="15px" fill="#ffffff"><path d="M160-80v-80h640v80H160Zm320-160L200-600h160v-280h240v280h160L480-240Zm0-130 116-150h-76v-280h-80v280h-76l116 150Zm0-150Z"/></svg></span> Download Form</button>
+        </a>
+    </div>
+
+    <div class="form-container">
+
+        <h1>APPENDIX I (അപേക്ഷ ഫോറം)</h1>
+        <h2>കേരള കൃഷിവകുപ്പ്</h2>
+        <br>
+        <table>
+            <tr>
+                <td class="label-col">ജില്ല:</td>
+                <td>
+                    <div class="input-box">കോട്ടയം</div>
+                </td>
+                <td class="label-col">ബ്ലോക്ക്</td>
+                <td>
+                    <div class="input-box">വാഴൂർ</div>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col">കൃഷിഭവൻ</td>
+                <td>
+                    <div class="input-box">നെടുംകുന്നം</div>
+                </td>
+                <td class="label-col">രജിസ്റ്റർ നമ്പർ</td>
+                <td>
+                    <div class="input-box"></div>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col">പദ്ധതിയുടെ പേര്</td>
+                <td colspan="3">
+                    <div class="input-box"></div>
+                </td>
+            </tr>
+        </table>
+        <table>
+            <tr>
+                <td class="label-col">1. കർഷകന്റെ പേര്</td>
+                <td>
+                    <div class="char-boxes">
+                        {% for ch in profile.user.get_full_name|upper %}
+                        <div class="char-box">{{ ch }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div style="text-align: center; font-size: 10px;">(English CAPS as in Passbook)</div>
+                    <div style="margin-top: 5px;">
+                        <div class="input-box"></div>
+                        <div style="text-align: right; margin-top: 2px; font-size: 11px;">(മലയാളം)</div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col">2. അക്കൗണ്ട് നമ്പർ</td>
+                <td>
+                    <div class="char-boxes">
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col" style="text-align: right;">ബാങ്ക്</td>
+                <td>
+                    <div class="input-box"></div>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col" style="text-align: right;">ബ്രാഞ്ച്</td>
+                <td>
+                    <div class="input-box"></div>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col" style="text-align: right;">IFSC Code</td>
+                <td>
+                    <div class="char-boxes">
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col">3. മേൽവിലാസം</td>
+                <td><textarea class="textarea-box">{{ profile.address }}</textarea></td>
+            </tr>
+            <tr>
+                <td class="label-col" style="text-align: right;">പിൻകോഡ്</td>
+                <td>
+                    <div class="pincode-mobile-row">
+                        <table>
+                            <tr>
+                                <td class="left-cell">
+                                    <div class="char-boxes">
+                                        <div class="char-box">6</div>
+                                        <div class="char-box">8</div>
+                                        <div class="char-box">6</div>
+                                        <div class="char-box">5</div>
+                                        <div class="char-box">4</div>
+                                        <div class="char-box">2</div>
+                                    </div>
+                                </td>
+                                <td class="right-cell">
+                                    <div style="text-align: center; margin-bottom: 2px;">മൊബൈൽ നമ്പർ</div>
+                                    <div class="char-boxes" style="text-align: center;">
+                                        {% for ch in profile.phone %}
+                                        <div class="char-box">{{ ch }}</div>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+        <table>
+            <tr>
+                <td class="label-col">4. കൃഷിസ്ഥലം</td>
+                <td>
+                    <table class="land-table">
+                        <thead>
+                            <tr>
+                                <th colspan="2">ആകെയുള്ള സ്ഥലം</th>
+                                <th colspan="2">കൃഷിചെയ്യാനുദ്ദേശിക്കുന്ന സ്ഥലം</th>
+                                <th colspan="2">പാട്ടത്തിനെടുത്തത്</th>
+                            </tr>
+                            <tr>
+                                <th>വിസ്തീർണം</th>
+                                <th>സർവേനമ്പർ</th>
+                                <th>വിസ്തീർണം</th>
+                                <th>സർവേനമ്പർ</th>
+                                <th>വിസ്തീർണം</th>
+                                <th>സർവേനമ്പർ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="height: 20px;"></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <table>
+            <tr>
+                <td class="label-col">5. കൃഷിചെലവുകളുടെ വിവരണം</td>
+            </tr>
+            <tr>
+                <td><textarea class="textarea-box"></textarea></td>
+            </tr>
+        </table>
+        <div class="declaration">സത്യപ്രസ്താവന</div>
+        <p style="text-align: justify;">ഞാൻ .................................................................... മുകളിൽ
+            പറഞ്ഞകാര്യങ്ങൾ എൻ്റെ അറിവിലും വിശ്വാസത്തിലും സത്യമാണെന്നു സാക്ഷ്യപ്പെടുത്തുന്നു. ആനുകൂല്യങ്ങൾ
+            അനുവദിക്കണമെന്ന് അപേക്ഷിക്കുന്നു.</p>
+        <table class="signature-section">
+            <tr>
+                <td>സ്ഥലം : Nedumkunnam</td>
+                <td style="text-align: left;">ഒപ്പ് :</td>
+            </tr>
+            <tr>
+                <td>തീയതി : {{ today|date:"d-m-Y" }}</td>
+                <td style="text-align: left;">പേര് : {{ profile.user.get_full_name }}</td>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>

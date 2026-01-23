@@ -1,0 +1,86 @@
+{% extends "components/base.html" %}
+
+{% block title %}Farmer Profile{% endblock %}
+
+{% block content %}
+<div class="profile-view-wrapper">
+  <div class="profile-view-header">
+    <h1>Farmer Profile</h1>
+    <p>Manage your account information and land details</p>
+  </div>
+
+  <div class="profile-main-card">
+    <div class="profile-sidebar">
+      <div class="profile-avatar">
+        {{ user.first_name|slice:":1"|upper }}
+      </div>
+      <div class="profile-identity">
+        <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+        <span class="badge-farmer">Registered Farmer</span>
+      </div>
+      <div class="profile-meta">
+        <p>Member since {{ user.date_joined|date:"M Y" }}</p>
+      </div>
+      
+      <div class="profile-actions">
+        <a href="{% url 'accounts:edit-profile' %}" hx-boost="false" class="btn-primary">
+          <i class="icon-edit"></i> Edit Profile
+        </a>
+        <a href="{% url 'accounts:logout' %}" class="btn-outline-danger">
+          Logout
+        </a>
+      </div>
+    </div>
+
+    <div class="profile-content">
+      
+      <div class="info-group">
+        <h3><i class="icon-user"></i> Personal Details</h3>
+        <div class="info-grid">
+          <div class="detail-item">
+            <label>Full Name</label>
+            <p>{{ user.first_name }} {{ user.last_name }}</p>
+          </div>
+          <div class="detail-item">
+            <label>Age</label>
+            <p>{{ profile_data.age }} Years</p>
+          </div>
+          <div class="detail-item">
+            <label>Caste Category</label>
+            <p>{{ profile_data.caste }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-group">
+        <h3><i class="icon-phone"></i> Contact & Address</h3>
+        <div class="info-grid">
+          <div class="detail-item">
+            <label>Phone Number</label>
+            <p>{{ user.username }}</p>
+          </div>
+          <div class="detail-item">
+            <label>Email Address</label>
+            <p>{{ user.email|default:"Not provided" }}</p>
+          </div>
+          <div class="detail-item full-width">
+            <label>Permanent Address</label>
+            <p>{{ profile_data.house_number }}, {{ profile_data.address }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-group highlight">
+        <h3><i class="icon-leaf"></i> Land Information</h3>
+        <div class="info-grid">
+          <div class="detail-item">
+            <label>Total Land Area</label>
+            <p class="land-value">{{ profile_data.land_area }} <span>Acres</span></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

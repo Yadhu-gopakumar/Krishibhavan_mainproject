@@ -1,0 +1,54 @@
+<div class="max-w-3xl w-full bg-white rounded-2xl shadow-md p-6 space-y-6 relative">
+  <!-- Close button -->
+  <button
+    class="absolute top-4 right-4 text-gray-500 hover:text-black"
+    onclick="document.getElementById('modal').classList.add('hidden');
+             document.getElementById('modal').innerHTML = '';">
+    ✕
+  </button>
+
+  <h2 class="text-xl font-bold mb-4">Edit Crop</h2>
+
+  <form
+    hx-post="{% url 'farmer:edit-crop' crop.id %}"
+    hx-target="#modal"
+    hx-swap="innerHTML">
+
+    {% csrf_token %}
+
+    <div class="mb-4">
+      <label class="text-sm font-semibold">Crop Name</label>
+      <input type="text" name="crop_name"
+             value="{{ crop.crop_name }}"
+             class="w-full mt-1 p-2 border rounded-lg">
+    </div>
+
+    <div class="mb-4">
+      <label class="text-sm font-semibold">Planting Date</label>
+      <input type="date" name="planting_date"
+             value="{{ crop.planting_date|date:'Y-m-d' }}"
+             class="w-full mt-1 p-2 border rounded-lg">
+    </div>
+
+    <div class="mb-4">
+      <label class="text-sm font-semibold">Number of Plants</label>
+      <input type="number" name="number_of_plants"
+             value="{{ crop.number_of_plants }}"
+             class="w-full mt-1 p-2 border rounded-lg">
+    </div>
+
+    <div class="flex justify-end gap-3 pt-4">
+      <button type="button"
+              onclick="document.getElementById('modal').classList.add('hidden');
+                       document.getElementById('modal').innerHTML='';"
+              class="px-4 py-2 bg-gray-200 rounded-lg">
+        Cancel
+      </button>
+
+      <button type="submit"
+              class="px-4 py-2 bg-green-600 text-white rounded-lg">
+        Save Changes
+      </button>
+    </div>
+  </form>
+</div>

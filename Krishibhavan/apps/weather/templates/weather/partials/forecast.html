@@ -1,0 +1,13 @@
+<div class="weather-card forecast-card">
+  <h3 class="weather-card-title">📅 5-Day Forecast</h3>
+
+  <div class="forecast-grid">
+    {% for day in forecast %}
+      <div class="forecast-day">
+        <p class="forecast-date">{{ day.date }}</p>
+        <p class="forecast-temp">{{ day.temp }}°C</p>
+        <p class="forecast-condition">{{ day.condition }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>

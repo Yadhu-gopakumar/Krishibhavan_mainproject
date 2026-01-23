@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}NK-Krishibhavan{% endblock %}</title>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/base_styles.css' %}">
+
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+
+<body class="app-body">
+
+  {% include "components/header.html" %}
+
+  <div class="app-layout">
+
+    {% if messages %}
+    <div id="toast-container">
+      {% for message in messages %}
+      <div class="toast {{ message.tags }}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% include "components/sidebar.html" %}
+
+    <main class="main-content">
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+
+  {% include "components/footer.html" %}
+
+  <!-- HTMX Loader -->
+  <div id="htmx-loader">
+    <div class="loader-spinner"></div>
+  </div>
+  <!-- Global Loader -->
+  <div id="page-loader" class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading…</p>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal-overlay"></div>
+
+  <script>
+    document.body.addEventListener("htmx:beforeRequest", () => {
+      document.getElementById("htmx-loader")?.classList.add("show");
+    });
+    document.body.addEventListener("htmx:afterRequest", () => {
+      document.getElementById("htmx-loader")?.classList.remove("show");
+    });
+    document.body.addEventListener("htmx:responseError", () => {
+      document.getElementById("htmx-loader")?.classList.remove("show");
+    });
+  </script>
+  <script>
+    document.addEventListener("click", function (e) {
+
+      if (e.target.closest("[data-no-loader]")) return;
+
+      const link = e.target.closest("a");
+      if (!link) return;
+
+      if (link.hasAttribute("hx-get") || link.hasAttribute("hx-post")) return;
+
+      const href = link.getAttribute("href");
+      if (
+        !href ||
+        href === "#" ||
+        href.startsWith("#") ||
+        href.startsWith("javascript") ||
+        link.target === "_blank" ||
+        link.hasAttribute("download")
+      ) {
+        return;
+      }
+
+      document.getElementById("page-loader")?.classList.add("show");
+
+    });
+
+
+    // Hide loader on back/refresh
+    window.addEventListener("pageshow", () => {
+      document.getElementById("htmx-loader")?.classList.remove("show");
+    });
+
+    window.addEventListener("pageshow", () => {
+      document.getElementById("page-loader")?.classList.remove("show");
+    });
+
+
+    window.addEventListener("popstate", function () {
+      const loader = document.getElementById("page-loader");
+      if (loader) {
+        loader.style.display = "none";
+      }
+    });
+
+  </script>
+
+</body>
+
+</html>
