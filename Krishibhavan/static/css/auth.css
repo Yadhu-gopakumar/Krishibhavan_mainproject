@@ -46,6 +46,16 @@ color: var(--primary);
     justify-content: space-between;
     align-items: center;
     padding: 1rem 1.5rem;
+  background-color: #16a34a;
+  color: white;
+}
+.auth-header a{
+    color:white;
+    font-size: 1.2rem;
+
+}
+.auth-header svg{
+    fill:#bef264;
 }
 
 .brand {
@@ -53,7 +63,7 @@ color: var(--primary);
     align-items: center;
     gap: 0.5rem;
     text-decoration: none;
-    color: var(--primary);
+    /* color: var(--primary); */
     font-weight: 700;
     font-size: 1.2rem;
     font-weight: bold;
@@ -65,13 +75,14 @@ color: var(--primary);
 .btn-outline {
     padding: 0.5rem 0.5rem;
     border-radius: 0.75rem;
-    border: 2px solid var(--primary);
+    border: 2px solid white;
     color: var(--primary);
     text-decoration: none;
     font-weight: 600;
     transition: all 0.2s ease;
     display: grid;
     place-items: center;
+    width: 100px;
 }
 
 .btn-outline:hover {
@@ -288,6 +299,58 @@ select:focus {
   @keyframes spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+  
+/* ===== Toast ===== */
+#toast-container {
+    position: fixed;
+    top: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    width: 100%;
+    max-width: 24rem;
+    padding: 0 1rem;
+  }
+  
+  .toast {
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    animation: slideFade 5s ease forwards;
+  }
+  
+  .toast.success {
+    background: #d0ffc2;
+    color: #22c55e;
+  }
+  
+  .toast.error {
+    background: #ffbebe;
+    color: #420000;
+  }
+  
+  @keyframes slideFade {
+    0% {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  
+    10% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  
+    80% {
+      opacity: 1;
+    }
+  
+    100% {
+      opacity: 0;
+      transform: translateY(-10px);
     }
   }
   
