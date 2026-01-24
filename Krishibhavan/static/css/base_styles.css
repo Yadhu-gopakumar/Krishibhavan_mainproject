@@ -12,7 +12,8 @@ a {
 body.app-body {
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont;
-  background: #f9fafb;
+  /* background: #f9fafb; */
+  background: white;
   color: #292524;
 }
 
@@ -29,58 +30,6 @@ body.app-body {
   padding: 1.5rem 1rem;
   min-height: 80vh;
   margin: 0;
-}
-
-/* ===== Toast ===== */
-#toast-container {
-  position: fixed;
-  top: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
-  width: 100%;
-  max-width: 24rem;
-  padding: 0 1rem;
-}
-
-.toast {
-  margin-bottom: 0.75rem;
-  padding: 1rem;
-  border-radius: 0.75rem;
-  font-size: 1rem;
-  font-weight: 600;
-  animation: slideFade 5s ease forwards;
-}
-
-.toast.success {
-  background: #000;
-  color: #22c55e;
-}
-
-.toast.error {
-  background: #dc2626;
-  color: #fff;
-}
-
-@keyframes slideFade {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-
-  10% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  80% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
 }
 
 /* ===============================
@@ -188,79 +137,32 @@ body.app-body {
     padding: 1rem;
   }
 }
-
-
-
-/* ========== Header ========== */
-.app-header {
-  background: #e9f4eb;
-  border-bottom: 1px solid #e5e7eb;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+/* ========== 1. HEADER & PROFILE VISIBILITY ========== */
+.app-header{
+  background-color: #16a34a;
+  color: white;
+  padding: 10px;
+  margin-bottom: 20px;
 }
-
 .header-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-
-  flex-wrap: nowrap; /* 🔑 prevent stacking */
+  padding: 0.75rem 5%;
+  flex-wrap: nowrap;
 }
-.auth-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-.brand-text {
-  font-weight: 700;
-  font-size: 1.4rem;
-  color: #547558;
-  letter-spacing: 0.03em;
-}@media (max-width: 768px) {
-
-  .header-nav {
-    flex-direction: row;     /* ✅ keep row */
-    align-items: center;
-  }
-
-  .brand-text {
-    font-size: 1.05rem;
-    max-width: 55vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .auth-actions {
-    gap: 0.4rem;
-  }
-
-  .auth-actions a {
-    padding: 0.4rem 0.7rem;
-    font-size: 0.8rem;
-    white-space: nowrap;
-  }
+.header-brand svg{
+  fill: #bef264 !important;
 }
 
-
-/* Brand */
-.header-brand {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
+.brand-text{
+  font-size: 23px;
 }
-
-
-
-.brand-text:hover {
-  color: #57534e;
-}
-
-/* ===== Profile Menu ===== */
-.profile-menu {
-  position: relative;
+/* Remove default browser arrows from details/summary */
+.profile-menu summary::-webkit-details-marker,
+.profile-menu summary::marker {
+  display: none;
+  content: "";
 }
 
 .profile-summary {
@@ -269,74 +171,69 @@ body.app-body {
   gap: 0.75rem;
   cursor: pointer;
   list-style: none;
-  color: #374151;
+  color: #c1e6ab !important; 
 }
 
-.profile-summary::-webkit-details-marker {
-  display: none;
+.profile-summary svg {
+  fill: #ffffff ;
 }
 
-.profile-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  color: #547558;
-}
-
-.profile-text {
-  display: flex;
-  flex-direction: column;
+.profile-dropdown .logout{
+  color: rgb(255, 87, 87);
 }
 
 .profile-name {
   font-weight: 700;
   font-size: 0.95rem;
-  color: #547558;
+  color: #ffffff !important;
 }
 
 .profile-role {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: #000000b0 !important;
 }
 
-/* Dropdown */
+/* ========== 2. PROFILE DROPDOWN (Vertical Fix) ========== */
 .profile-dropdown {
   position: absolute;
-  right: 0;
-  margin-top: 0.75rem;
-  width: 12rem;
-  background: #f3f4f6;
+  right: 10px;
+  top: inherit;
+  margin-top: 0;
+  width: 14rem;
+  background: #ffffff;
   border-radius: 1rem;
   padding: 0.5rem;
-  box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.08),
-    -6px -6px 12px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
   z-index: 200;
+  
+  /* Force links to stack vertically */
+  display: flex !important;
+  flex-direction: column !important; 
 }
 
 .profile-dropdown a {
   display: flex;
+  align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
   font-weight: 600;
   text-decoration: none;
-  color: #374151;
+  color: #374151 !important; /* Dark text for the white dropdown */
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .profile-dropdown a:hover {
-  background: rgba(84, 117, 88, 0.1);
-  color: #547558;
+  background: #f0fdf4;
+  color: #2e9b32 !important;
 }
 
-.profile-dropdown a.logout {
-  color: #dc2626;
+/* ========== 3. BUTTON STYLES ========== */
+.auth-actions {
+  display: flex;
+ 
 }
-
-.profile-dropdown a.logout:hover {
-  background: rgba(220, 38, 38, 0.1);
-}
-
 
 .btn-outline {
   padding: 0.5rem 1.5rem;
@@ -344,6 +241,10 @@ body.app-body {
   font-weight: 600;
   text-decoration: none;
   transition: all 0.2s ease;
+  background-color: rgb(207, 255, 207);
+  text-align: center;
+  min-width: 110px;
+  display: inline-block;
 }
 
 .btn-outline.green {
@@ -351,28 +252,33 @@ body.app-body {
   color: #16a34a;
 }
 
-.btn-outline.green:hover {
-  background: #16a34a;
-  color: #fff;
-}
-
 .btn-outline.blue {
   border: 1px solid #2563eb;
   color: #2563eb;
 }
 
-.btn-outline.blue:hover {
-  background: #2563eb;
-  color: #fff;
+.btn-outline:hover{
+  background-color: #ffffff;
 }
+/* ========== 4. MOBILE ROW FIX ========== */
+@media (max-width: 768px) {
+  .header-nav {
+    flex-direction: row !important; /* Keep Brand and Profile on same line */
+    padding: 0.5rem 0.2rem;
+  }
 
-/* ===== Responsive ===== */
-@media (max-width: 640px) {
   .profile-text {
-    display: none;
+    display: none; /* Only icon on mobile for space */
+  }
+
+  .brand-text {
+    font-size: 1rem;
+    max-width: 45vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
-
 /* ===============================
    SIDEBAR – DESKTOP (STICKY)
    =============================== */
@@ -438,11 +344,20 @@ body.app-body {
   color: #547558;
   font-weight: 700;
 }
+
 /* Desktop: show everything */
 @media (min-width: 768px) {
-  .mobile-only { display: none !important; }
-  .mobile-extra { display: flex; }
-  .mobile-primary { display: flex; }
+  .mobile-only {
+    display: none !important;
+  }
+
+  .mobile-extra {
+    display: flex;
+  }
+
+  .mobile-primary {
+    display: flex;
+  }
 }
 
 /* Mobile bottom nav */
@@ -453,7 +368,8 @@ body.app-body {
   }
 
   .mobile-extra {
-    display: none; /* hidden unless More opens */
+    display: none;
+    /* hidden unless More opens */
   }
 }
 
@@ -537,9 +453,7 @@ body.app-body {
      =============================== */
 
 .sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+ 
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -548,7 +462,7 @@ body.app-body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-
+  margin:0.25rem;
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
 
@@ -575,7 +489,6 @@ body.app-body {
     display: none !important;
   }
 }
-
 /* ===============================
    MOBILE – FORCE BOTTOM NAV
    =============================== */
@@ -611,6 +524,7 @@ body.app-body {
     grid-template-columns: repeat(5, 1fr);
     width: 100%;
     height: 100%;
+    gap:0;
   }
 
   /* Bottom nav items */
@@ -618,8 +532,6 @@ body.app-body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-
-    gap: 6px;
     padding: 6px 4px;
 
     font-size: 0.75rem;
@@ -644,7 +556,7 @@ body.app-body {
   }
 }
 
-
+/* =======sidebar================ */
 /* ================= Footer ================= */
 .app-footer {
   background: #ffffff;
@@ -834,237 +746,148 @@ body.app-body {
 /* ========== Carousel ========== */
 
 /* ===== Weather Page Layout ===== */
+/* ===== 1. LAYOUT & THEME ===== */
 .weather-page {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 1rem;
+  max-width: 1000px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.weather-heading {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #1a3d1a;
+  margin-bottom: 2rem;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.weather-heading::before {
+  content: '';
+  width: 6px;
+  height: 32px;
+  background: #2e9b32;
+  border-radius: 10px;
+  display: inline-block;
+}
+
+/* ===== 2. WEATHER CARDS ===== */
+.weather-section {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(46, 155, 50, 0.1);
+  margin-bottom: 2rem;
+}
+
+.weather-card-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ===== 3. CURRENT WEATHER GRID ===== */
+.current-weather-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1.5rem;
 }
 
-/* ===== Heading ===== */
-.weather-heading {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #374151;
-  padding-left: 0.75rem;
-  border-left: 4px solid #4d7c0f; /* Agriculture green */
+.weather-stat {
+  padding: 1rem;
+  background: #f0fdf4;
+  border-radius: 16px;
+  border: 1px solid #dcfce7;
 }
 
-/* ===== Weather Sections ===== */
-.weather-section {
-  width: 100%;
-}
-
-/* ===== Weather Card ===== */
-.weather-card {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.75rem;
-  padding: 1.25rem;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
-}
-
-/* ===== Loading Text ===== */
-.weather-loading {
-  text-align: center;
-  font-size: 0.95rem;
+.stat-label {
+  display: block;
+  font-size: 0.85rem;
   color: #6b7280;
+  margin-bottom: 4px;
+  font-weight: 600;
 }
 
-/* ===== Current Weather Layout (for partials) ===== */
-.current-weather {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.current-weather .temperature {
-  font-size: 2rem;
+.stat-value {
+  font-size: 1.5rem;
   font-weight: 700;
-  color: #15803d;
-}
-
-/* ===== Forecast Grid ===== */
-.forecast-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 1rem;
-}
-
-.forecast-day {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.5rem;
-  padding: 0.75rem;
-  text-align: center;
-}
-
-.forecast-day .day {
-  font-weight: 600;
-  color: #374151;
-}
-
-.forecast-day .temp {
-  font-size: 1.2rem;
-  font-weight: 600;
   color: #166534;
 }
 
-.forecast-day .desc {
-  font-size: 0.85rem;
-  color: #6b7280;
+/* ===== 4. ADVISORY BOX ===== */
+.weather-advisory {
+  margin-top: 2rem;
+  background: #2e9b32;
+  color: white;
+  padding: 1.25rem;
+  border-radius: 16px;
+  font-size: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgba(46, 155, 50, 0.2);
 }
 
-/* ===== Responsive ===== */
-@media (max-width: 640px) {
-  .current-weather {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-/* ===== Forecast Grid ===== */
+/* ===== 5. FORECAST GRID ===== */
 .forecast-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 1.25rem;
-  margin-top: 1rem;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
 }
 
 .forecast-day {
   background: #ffffff;
-  border: 1px solid #f3f4f6;
-  border-radius: 1rem;
-  padding: 1.25rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 1.5rem 1rem;
   text-align: center;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
   transition: all 0.3s ease;
 }
 
 .forecast-day:hover {
+  border-color: #2e9b32;
   transform: translateY(-5px);
-  border-color: #bef264;
+  background: #f0fdf4;
 }
 
-.forecast-day .day {
+.forecast-date {
   font-size: 0.85rem;
   font-weight: 700;
   color: #6b7280;
   text-transform: uppercase;
 }
 
-.forecast-day .temp-max {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #166534;
-  margin: 0.5rem 0;
-}
-
-/* ===== Loading Animation ===== */
-.weather-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  color: #9ca3af;
-  padding: 2rem;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-.loading-pulse {
-  animation: pulse 1.5s infinite;
-}
-
-/* ===== Weather Card ===== */
-.weather-card {
-  background: #ffffff;
-  border-radius: 1rem;
-  padding: 1rem;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-/* ===== Card Title ===== */
-.weather-card-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #374151;
-}
-
-/* ===== Weather Text ===== */
-.weather-card p {
-  font-size: 0.95rem;
-  color: #1f2937;
-}
-
-/* ===== Advisory Box ===== */
-.weather-advisory {
-  margin-top: 0.5rem;
-  background: #dcfce7; /* green-100 */
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.85rem;
-  color: #166534;
-  border-left: 4px solid #16a34a;
-}
-/* ===== Forecast Card ===== */
-.forecast-card {
-  margin-top: 1rem;
-}
-
-/* ===== Forecast Grid ===== */
-.forecast-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
-}
-
-/* Medium screens and up */
-@media (min-width: 768px) {
-  .forecast-grid {
-    grid-template-columns: repeat(5, 1fr);
-  }
-}
-
-/* ===== Individual Day ===== */
-.forecast-day {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.75rem;
-  padding: 0.5rem;
-  text-align: center;
-  font-size: 0.85rem;
-}
-
-/* ===== Date ===== */
-.forecast-date {
-  font-weight: 600;
-  color: #374151;
-}
-
-/* ===== Temperature ===== */
 .forecast-temp {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.4rem;
+  font-weight: 800;
   color: #166534;
+  margin: 10px 0;
 }
 
-/* ===== Condition ===== */
 .forecast-condition {
-  color: #6b7280;
+  font-size: 0.85rem;
+  color: #4b5563;
+  font-weight: 500;
 }
 
+/* ===== 6. RESPONSIVE ===== */
+@media (max-width: 992px) {
+  .forecast-grid { grid-template-columns: repeat(3, 1fr); }
+}
 
+@media (max-width: 600px) {
+  .forecast-grid { grid-template-columns: repeat(2, 1fr); }
+  .weather-heading { font-size: 1.4rem; }
+}
 
+/* ==============market-rate========== */
 /* ===== Page Wrapper ===== */
 .market-wrapper {
   max-width: 100%;
@@ -1229,73 +1052,24 @@ body.app-body {
 /* =============notification===================== */
 
 
-/* ===== Home Gallery Section ===== */
-.home-gallery {
-  margin-top: 2rem;
+
+/* Map Styling */
+.map-section {
+  padding: 20px;
+  background: #f9f9f9;
 }
 
-/* ===== Grid Layout ===== */
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1rem;
-}
-
-/* ===== Image Wrapper ===== */
-.gallery-item {
-  position: relative;
+.map-wrapper {
+  border-radius: 30px;
   overflow: hidden;
-  border-radius: 0.75rem;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
-  background: #f9fafb;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
 }
 
-/* ===== Image ===== */
-.gallery-item img {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.3s ease;
-}
-
-/* ===== Hover Effect ===== */
-.gallery-item:hover img {
-  transform: scale(1.05);
-}
-
-/* ===== Empty State ===== */
-.no-gallery {
-  color: #6b7280;
-  font-size: 0.9rem;
-}
-
-/* ===== View More Button ===== */
-.gallery-more {
-  margin-top: 1rem;
-  text-align: right;
-}
-
-.gallery-btn {
-  background: #547558;
-  color: #ffffff;
-  padding: 0.45rem 1rem;
-  border-radius: 0.4rem;
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-
-.gallery-btn:hover {
-  background: #44604a;
-}
-
-
-
-/* ===== Layout ===== */
-.plots-container {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+/* Responsive Fix */
+@media (max-width: 600px) {
+  .gallery-grid-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ===== Add Plot ===== */
@@ -1325,7 +1099,7 @@ body.app-body {
   margin: auto;
   background: #fff;
   border-radius: 1rem;
-  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -1341,95 +1115,78 @@ body.app-body {
 .plot-title span {
   color: #111827;
 }
-
-/* ===== Crops ===== */
+/* --- 1. THE CONTAINER --- */
 .crop-scroll {
   display: flex;
-  gap: 1rem;
+  gap: 12px;
   overflow-x: auto;
+  padding: 10px 5px 20px 5px;
+  -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
   scroll-snap-type: x mandatory;
-  padding-bottom: 0.5rem;
 }
-
-.crop-card {
-  min-width: 70%;
-  display: flex;
-  gap: 1rem;
-  background: #eef2ff;
-  border-radius: 1rem;
-  padding: 1.25rem;
-  scroll-snap-align: start;
-}
-
-.crop-icon {
-  width: 112px;
-  height: 96px;
-  background: #dcfce7;
-  border-radius: 0.75rem;
-  font-size: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+/* --- 3. SCALED DOWN ELEMENTS (Updated) --- */
 .crop-info {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  justify-content: center; /* Vertically centers text relative to icon/buttons */
+  overflow: hidden;
 }
-
-.crop-name {
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.crop-meta {
-  display: flex;
-  gap: 2rem;
-  font-size: 0.85rem;
-}
-
-.label {
-  font-size: 0.7rem;
-  color: #6b7280;
-}
-
-/* ===== Buttons ===== */
-.crop-actions {
+.crop-actions{
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 5px;
+}
+.crop-actions button{
+  padding: 10px;
+  border: 1px solid rgb(83, 83, 83);
+}
+.crop-meta {
+  gap: 16px; /* Space between the Date group and Count group */
+  margin-top: 4px;
 }
 
-.btn {
-  padding: 0.6rem;
-  border-radius: 0.75rem;
-  border: 1px solid #e5e7eb;
-  background: #f3f4f6;
-  cursor: pointer;
+/* New: Stacks the label precisely over the value */
+.crop-meta > div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
 }
 
-.btn-gray:hover {
-  background: #e5e7eb;
+.label { 
+  font-size: 0.6rem; 
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  margin: 0;
+}
+.crop-name{
+  margin: 5px 0px;
+}
+.crop-meta p:not(.label) { 
+  font-size: 0.8rem; 
+  font-weight: 700;
+  margin: 0; 
+  color: #1e293b;
+  white-space: nowrap;
 }
 
-.btn-red {
-  background: #fee2e2;
-  color: #b91c1c;
+/* Keep card slim and aligned */
+.crop-card {
+  min-width: 310px;
+  width: 310px;
+  height: 100px; /* Fixed height to keep it low-profile */
+  flex-shrink: 0;
+  display: flex;
+  align-items: center; 
+  background: #f0fdf4;
+  border-radius: 16px;
+  padding: 10px 12px;
+  border: 1px solid #dcfce7;
+  gap: 12px;
 }
-
-.btn-red:hover {
-  background: #fecaca;
-}
-
-/* ===== Plot Info ===== */
-.plot-info {
-  border-top: 1px solid #e5e7eb;
-  padding-top: 0.75rem;
-  font-size: 0.85rem;
-}
-
 /* ===== Plot Actions ===== */
 .plot-actions {
   display: grid;
@@ -1469,6 +1226,8 @@ body.app-body {
 }
 
 
+
+/* ==========add plot============= */
 /* ===== Page Wrapper ===== */
 .add-plot-page {
   max-width: 420px;
@@ -1484,7 +1243,7 @@ body.app-body {
   gap: 0.75rem;
   padding: 1rem;
   background: #ffffff;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .back-btn {
@@ -1548,7 +1307,7 @@ body.app-body {
 }
 
 .extent-row select {
-  width: 80px;
+  width: 100px;
   background: #f3f4f6;
 }
 
@@ -1588,6 +1347,7 @@ body.app-body {
   margin: 0 auto;
   background: #f9fafb;
   min-height: 100vh;
+  border-radius: 3px;
 }
 
 /* ===== Info Card ===== */
@@ -1596,7 +1356,7 @@ body.app-body {
   border-radius: 0.75rem;
   padding: 1rem;
   font-size: 0.85rem;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -1864,11 +1624,13 @@ body.app-body {
   .profile-main-card {
     flex-direction: column;
   }
+
   .profile-sidebar {
     width: 100%;
     border-right: none;
     border-bottom: 1px solid #edf2f7;
   }
+
   .info-grid {
     grid-template-columns: 1fr;
   }

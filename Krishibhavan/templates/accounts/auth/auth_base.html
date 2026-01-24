@@ -32,12 +32,21 @@
 
                 <span>കൃഷിഭവൻ-നെടുംകുന്നം</span>
             </a>
-
+          
             {% block header_action %}{% endblock %}
         </header>
-
+        {% if messages %}
+        <div id="toast-container">
+          {% for message in messages %}
+          <div class="toast {{ message.tags }}">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
         <!-- Main Card -->
         <main class="auth-main">
+            
             <div class="auth-card">
                 {% block content %}{% endblock %}
             </div>

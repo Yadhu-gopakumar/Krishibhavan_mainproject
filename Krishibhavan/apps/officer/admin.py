@@ -1,8 +1,7 @@
-from .models import Notification,GalleryImage,CashMemo
+from .models import Notification,GalleryItem,CashMemo
 from django.utils.html import format_html
 from django.contrib import admin, messages
 from django.db import IntegrityError
-
 from django.utils.timezone import now
 
 
@@ -14,21 +13,45 @@ class NotificationAdmin(admin.ModelAdmin):
 
 
 
-@admin.register(GalleryImage)
-class GalleryImageAdmin(admin.ModelAdmin):
-    list_display = ("thumbnail", "title", "uploaded_at")
+@admin.register(GalleryItem)
+class GalleryItemAdmin(admin.ModelAdmin):
+    # Display the media type and the appropriate thumbnail in the list view
+    list_display = ("thumbnail", "title", "media_type", "uploaded_at")
+    list_filter = ("media_type", "uploaded_at")
     readonly_fields = ("thumbnail",)
+    
+    fieldsets = (
+        (None, {
+            'fields': ('title', 'media_type', 'thumbnail')
+        }),
+        ('Image Content', {
+            'fields': ('image',),
+            'classes': ('group-image',),
+        }),
+        ('Video Content', {
+            'fields': ('video_url',),
+            'classes': ('group-video',),
+        }),
+    )
 
     def thumbnail(self, obj):
-        if obj.image:
+        if obj.media_type == 'image' and obj.image:
             return format_html(
-                '<img src="{}" style="height:60px;border-radius:4px;" />',
+                '<img src="{}" style="height:60px; border-radius:8px; border: 1px solid #ddd;" />',
                 obj.image.url
             )
-        return "No Image"
+        elif obj.media_type == 'video' and obj.youtube_id:
+            return format_html(
+                '<img src="https://img.youtube.com/vi/{}/mqdefault.jpg" style="height:60px; border-radius:8px;" />',
+                obj.youtube_id
+            )
+        return "No Preview"
 
-    thumbnail.short_description = "Preview"
+    thumbnail.short_description = "Media Preview"
 
+    # 2. Add dynamic field toggling
+    class Media:
+        js = ('admin/js/gallery_admin.js',)
 
 def export_cashmemo_excel(modeladmin, request, queryset):
     wb = openpyxl.Workbook()

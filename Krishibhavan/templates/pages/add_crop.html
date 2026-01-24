@@ -81,5 +81,41 @@
   </form>
 
 </div>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const cropSelect = document.getElementById('crop_name');
+    const plantingDateInput = document.getElementById('planting_date');
+    const harvestDateInput = document.getElementById('harvest_date');
 
+    // Average growth duration in months for each crop
+    const growthPeriods = {
+      'black_pepper': 9,  // Approx 9 months to harvest
+      'coconut': 12,      // Yearly/Continuous (Setting 12 for initial harvest)
+      'rubber': 84,       // Rubber takes approx 7 years (84 months)
+      'banana': 10        // Approx 10-12 months
+    };
+
+    function calculateHarvestDate() {
+      const crop = cropSelect.value;
+      const plantingDateVal = plantingDateInput.value;
+
+      if (crop && plantingDateVal && growthPeriods[crop]) {
+        const plantingDate = new Date(plantingDateVal);
+        
+        // Add the months to the planting date
+        plantingDate.setMonth(plantingDate.getMonth() + growthPeriods[crop]);
+
+        // Format date to YYYY-MM-DD or a readable string
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        harvestDateInput.value = plantingDate.toLocaleDateString('en-IN', options);
+      } else {
+        harvestDateInput.value = "";
+      }
+    }
+
+    // Listen for changes on both inputs
+    cropSelect.addEventListener('change', calculateHarvestDate);
+    plantingDateInput.addEventListener('change', calculateHarvestDate);
+  });
+</script>
 {% endblock %}
