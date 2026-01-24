@@ -1,0 +1,95 @@
+/* Backdrop */
+.export-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  padding: 20px 24px;
+  width: 360px;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  z-index: 9999;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Title */
+.export-modal h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* Quick links */
+.export-modal a {
+  display: block;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  text-decoration: none;
+  border-radius: 6px;
+  background: #f0f7ff;
+  color: #2563eb;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+.export-modal a:hover {
+  background: #e0edff;
+}
+
+/* Divider */
+.export-modal hr {
+  margin: 14px 0;
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Form labels */
+.export-modal label {
+  display: block;
+  font-size: 13px;
+  margin: 6px 0 2px;
+  color: #374151;
+}
+
+/* Inputs */
+.export-modal input[type="date"] {
+  width: 95%;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+/* Export button */
+.export-modal button[type="submit"] {
+  margin-top: 12px;
+  width: 100%;
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.export-modal button[type="submit"]:hover {
+  background: #1d4ed8;
+}
+
+/* Close button */
+#closeExport {
+  margin-top: 10px;
+  width: 100%;
+  background: #ff6652;
+  border: 1px solid #d1d5db;
+  padding: 7px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#closeExport:hover {
+  background: #ff6652b4;
+}

@@ -86,3 +86,28 @@ class CashMemo(models.Model):
 
     def __str__(self):
         return f"{self.date} - {self.officer}"
+
+
+
+class Scheme(models.Model):
+    CASTE_CHOICES = [
+        ("general", "General"),
+        ("sc", "SC"),
+        ("st", "ST"),
+        ("obc", "OBC"),
+        ("all", "All Castes"),
+    ]
+
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+
+    castes = models.CharField(
+        max_length=100,
+        help_text="Comma-separated values like: general,sc or all"
+    )
+
+    document = models.FileField(upload_to="schemes/", blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title

@@ -1,8 +1,12 @@
-from .models import Notification,GalleryItem,CashMemo
+from .models import Notification,GalleryItem,CashMemo,Scheme
 from django.utils.html import format_html
 from django.contrib import admin, messages
 from django.db import IntegrityError
 from django.utils.timezone import now
+import openpyxl
+from django.http import HttpResponse
+from django.urls import path
+from django import forms
 
 
 @admin.register(Notification)
@@ -88,44 +92,56 @@ export_cashmemo_excel.short_description = "⬇ Export selected to Excel"
 
 @admin.register(CashMemo)
 class CashMemoAdmin(admin.ModelAdmin):
+    change_list_template = "admin/cashmemo_changelist.html"
 
-    # Show ONLY two fields in the form
     fields = ("opening_cash", "closing_cash")
 
-    list_display = (
-        "date",
-        "officer",
-        "opening_cash",
-        "closing_cash",
-        "balance_difference",
-    )
-
-    ordering = ("-date",)
-
-    # SHOW ONLY LOGGED-IN USER DATA
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        # if request.user.is_superuser:
-        #     return qs 
+        if request.user.is_superuser:
+            return qs
         return qs.filter(officer=request.user)
-
-    # AUTO SET officer & HANDLE DUPLICATE
-    def save_model(self, request, obj, form, change):
-        if not obj.pk:
-            obj.officer = request.user
-
-        try:
-            super().save_model(request, obj, form, change)
-        except IntegrityError:
-            messages.error(
-                request,
-                "Cash memo for today already exists. Please edit the existing record."
-            )
-
-    # DISABLE ADD IF TODAY EXISTS
     def has_add_permission(self, request):
         today = now().date()
         return not CashMemo.objects.filter(
             officer=request.user,
             date=today
         ).exists()
+
+    def save_model(self, request, obj, form, change):
+        if not obj.pk:               # ONLY on create
+            obj.officer = request.user
+        super().save_model(request, obj, form, change)
+
+    def has_change_permission(self, request, obj=None):
+        if obj and not request.user.is_superuser:
+            return obj.officer == request.user
+        return True
+
+class SchemeAdminForm(forms.ModelForm):
+    castes = forms.MultipleChoiceField(
+        choices=Scheme.CASTE_CHOICES,
+        widget=forms.CheckboxSelectMultiple,
+        required=True
+    )
+
+    class Meta:
+        model = Scheme
+        fields = "__all__"
+
+    def clean_castes(self):
+        castes = self.cleaned_data["castes"]
+
+        if "all" in castes and len(castes) > 1:
+            raise forms.ValidationError(
+                "If 'All Castes' is selected, do not select other castes."
+            )
+
+        # store as comma-separated string
+        return ",".join(castes)
+
+
+@admin.register(Scheme)
+class SchemeAdmin(admin.ModelAdmin):
+    form = SchemeAdminForm
+    list_display = ("title", "castes", "created_at")

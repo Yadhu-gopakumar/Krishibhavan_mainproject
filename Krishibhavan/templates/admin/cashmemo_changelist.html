@@ -1,0 +1,15 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block object-tools %}
+<div class="object-tools">
+    <a class="button" href="#" id="exportBtn">⬇ Export</a>
+</div>
+{{ block.super }}
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/export_modal.css' %}">
+<script src="{% static 'admin/js/export_modal.js' %}"></script>
+{% endblock %}
