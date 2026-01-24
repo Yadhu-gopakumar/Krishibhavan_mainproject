@@ -11,7 +11,7 @@ from django.contrib.auth.decorators import login_required
 from apps.accounts.models import FarmerProfile
 from django.template.loader import render_to_string
 
-from apps.officer.models import GalleryImage,Notification
+from apps.officer.models import GalleryItem,Notification
 
 
 WARD_LIST = [
@@ -39,11 +39,10 @@ LAND_TYPES = [
 
 # Create your views here.
 def farmer_home(request):
-    images = GalleryImage.objects.order_by('-uploaded_at')[:4]
+    images = GalleryItem.objects.filter(media_type='image').order_by('-uploaded_at')[:3]    
     return render(request, "pages/homepage.html", {
-        "images": images
+        "images": images 
     })
-
 
 
 def market_rates(request):
@@ -218,8 +217,6 @@ def add_plot(request):
     )
 
 
-def edit_plot(request, plot_id):
-    pass
 
 @require_http_methods(["POST", "DELETE"])
 def delete_plot(request, plot_id):
@@ -238,8 +235,6 @@ def delete_plot(request, plot_id):
     # Normal request
     return redirect("farmer:my-plots")
 
-def edit_crop(request, plot_id):
-    pass
 
 @require_http_methods(["POST", "DELETE"])
 def delete_crop(request, crop_id):
@@ -285,7 +280,7 @@ def edit_crop(request, crop_id):
                 {"error": str(e)}
             )
 
-    # ✅ GET → return PARTIAL ONLY
+    # GET → return PARTIAL ONLY
     return render(
         request,
         "partials/edit_crop_form.html",
@@ -328,7 +323,7 @@ def edit_plot(request, plot_id):
                 {"error": str(e)}
             )
 
-    # ✅ GET → return PARTIAL ONLY
+    # GET → return PARTIAL ONLY
     return render(
         request,
         "partials/edit_plot_form.html",
@@ -348,11 +343,12 @@ def schemes(request):
     )
 
 def gallery(request):
-    images = GalleryImage.objects.order_by("-uploaded_at")
+    items = GalleryItem.objects.all().order_by("-uploaded_at")
+    
     return render(
         request,
         "pages/gallery_view_page.html",
         {
-            "images": images
+            "images": items
         }
     )

@@ -34,19 +34,16 @@
         <div class="crop-icon">🌱</div>
 
         <div class="crop-info">
-          <div>
-            <p class="label">Crop Name</p>
-            <h2 class="crop-name">{{ crop.crop_name|title }}</h2>
-          </div>
-
+          <h3 class="crop-name">{{ crop.crop_name|title }}</h3>
+          
           <div class="crop-meta">
             <div>
-              <p class="label">Planting Date</p>
-              <p>{{ crop.planting_date|date:"d M Y" }}</p>
+              <p class="label">Date</p>
+              <p>{{ crop.planting_date|date:"d.m.y" }}</p>
             </div>
-
+            
             <div>
-              <p class="label">Plants</p>
+              <p class="label">Count</p>
               <p>{{ crop.number_of_plants }}</p>
             </div>
           </div>
@@ -82,12 +79,11 @@
     {% endif %}
 
     <!-- ===================== LAND INFO ===================== -->
-    <div class="plot-info">
-      <p><b>Type of land :</b> {{ plot.type_of_land }}</p>
-      <p><b>Total Extent :</b> {{ plot.area }} acre</p>
-      <p><b>Ward number :</b> {{ plot.ward_no }}</p>
-    </div>
-
+<div class="plot-info">
+  <p><b>Type of land</b> {{ plot.type_of_land }}</p>
+  <p><b>Total Extent</b> {{ plot.area }} acre</p>
+  <p><b>Ward number</b> {{ plot.ward_no }}</p>
+</div>
     <!-- ===================== ACTIONS ===================== -->
     <div class="plot-actions">
       <a href="{% url 'farmer:add-crop' plot.id %}" class="action-card">

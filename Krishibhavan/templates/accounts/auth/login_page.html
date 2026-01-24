@@ -21,10 +21,10 @@
   <div class="form-group">
     <label>4-Digit PIN</label>
     <div class="pin-grid">
-      <input maxlength="1" class="pin-input" oninput="moveNext(this,0)">
-      <input maxlength="1" class="pin-input" oninput="moveNext(this,1)">
-      <input maxlength="1" class="pin-input" oninput="moveNext(this,2)">
-      <input maxlength="1" class="pin-input" oninput="moveNext(this,3)">
+      <input type="password" autocomplete="off" maxlength="1" class="pin-input" oninput="moveNext(this,0)" >
+      <input type="password" autocomplete="off" maxlength="1" class="pin-input" oninput="moveNext(this,1)">
+      <input type="password" autocomplete="off" maxlength="1" class="pin-input" oninput="moveNext(this,2)">
+      <input type="password" autocomplete="off" maxlength="1" class="pin-input" oninput="moveNext(this,3)">
     </div>
     <input type="hidden" name="password" id="pinValue">
   </div>
