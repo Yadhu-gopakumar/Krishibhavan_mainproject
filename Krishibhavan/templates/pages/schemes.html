@@ -3,50 +3,20 @@
 {% block title %}Schemes{% endblock %}
 
 {% block content %}
-<h1 class="page-title">Government Schemes</h1>
 
+{% for scheme in schemes %}
 <div class="notification-card">
-  <p class="notification-title">PM-KISAN Scheme</p>
+  <p class="notification-title">{{ scheme.title }}</p>
 
   <div class="notification-body">
-    <p class="notification-text">
-      Pradhan Mantri Kisan Samman Nidhi (PM-KISAN) provides income support
-      of ₹6,000 per year to eligible farmer families in three equal instalments.
-    </p>
+    <p class="notification-text">{{ scheme.description }}</p>
 
-    <a href="#" class="download-btn">
-      ⬇ Download Guidelines
-    </a>
+    {% if scheme.document %}
+      <a href="{{ scheme.document.url }}" class="download-btn">
+        ⬇ Download
+      </a>
+    {% endif %}
   </div>
 </div>
-
-<div class="notification-card">
-  <p class="notification-title">Crop Insurance Scheme (PMFBY)</p>
-
-  <div class="notification-body">
-    <p class="notification-text">
-      Pradhan Mantri Fasal Bima Yojana offers insurance coverage and
-      financial support to farmers in case of crop loss due to natural calamities.
-    </p>
-
-    <a href="#" class="download-btn">
-      ⬇ Download PDF
-    </a>
-  </div>
-</div>
-
-<div class="notification-card">
-  <p class="notification-title">Soil Health Card Scheme</p>
-
-  <div class="notification-body">
-    <p class="notification-text">
-      This scheme helps farmers understand soil nutrient status and
-      provides recommendations to improve soil fertility and crop productivity.
-    </p>
-
-    <a href="#" class="download-btn">
-      ⬇ Download Details
-    </a>
-  </div>
-</div>
+{% endfor %}
 {% endblock %}
