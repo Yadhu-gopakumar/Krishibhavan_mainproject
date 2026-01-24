@@ -10,8 +10,8 @@ from weasyprint import HTML
 from django.contrib.auth.decorators import login_required
 from apps.accounts.models import FarmerProfile
 from django.template.loader import render_to_string
-
-from apps.officer.models import GalleryItem,Notification
+from django.db.models import Q
+from apps.officer.models import GalleryItem,Notification,Scheme
 
 
 WARD_LIST = [
@@ -336,11 +336,17 @@ def edit_plot(request, plot_id):
     
 
 def schemes(request):
-    
-    return render(
-        request,
-       "pages/schemes.html"
+    farmer_caste = request.user.farmerprofile.caste
+
+    schemes = Scheme.objects.filter(
+        Q(castes__icontains="all") |
+        Q(castes__icontains=farmer_caste)
     )
+
+    return render(request, "pages/schemes.html", {"schemes": schemes})
+
+
+
 
 def gallery(request):
     items = GalleryItem.objects.all().order_by("-uploaded_at")
