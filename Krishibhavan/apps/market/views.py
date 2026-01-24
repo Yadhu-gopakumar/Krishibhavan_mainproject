@@ -14,23 +14,18 @@ def kottayam_prices(request):
         "api-key": settings.MANDI_API_KEY,
         "format": "json",
         "limit": 50,
-        # "filters[state]": "Gujarat",
-        # "filters[district]": ""
+        "filters[state]": "Kerala",
+        "filters[market]": "Kottayam"
     }
+
 
     response = requests.get(API_URL, params=params)
     data = response.json()
 
-    # print(data)
-
-    print("TOTAL:", data.get("total"))
-    print("COUNT:", data.get("count"))
-    print("FIRST RECORD:", data.get("records")[:1])
-
-    records = data.get("records", [])
+    # print(data)   👈 DEBUG
 
     return render(
         request,
         "market/price_table.html",
-        {"prices": records}
+        {"prices": data.get("records", [])}
     )
