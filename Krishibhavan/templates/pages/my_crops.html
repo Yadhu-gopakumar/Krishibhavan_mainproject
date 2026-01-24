@@ -4,6 +4,11 @@
 
 {% block content %}
 
+<!-- MODAL BACKDROP -->
+<div id="modal" class="modal-backdrop hidden">
+  <!-- Modal content will be loaded here -->
+</div>
+
 <div id="plots-container" class="plots-container">
 
   <!-- Add Plot Button -->
@@ -55,7 +60,7 @@
             hx-get="{% url 'farmer:edit-crop' crop.id %}"
             hx-target="#modal"
             hx-swap="innerHTML"
-            hx-on="htmx:afterRequest:document.getElementById('modal').classList.remove('hidden')"
+            hx-on::after-request="document.getElementById('modal').classList.remove('hidden')"
             class="btn btn-gray">
             ✏ Edit
           </button>
@@ -79,11 +84,12 @@
     {% endif %}
 
     <!-- ===================== LAND INFO ===================== -->
-<div class="plot-info">
-  <p><b>Type of land</b> {{ plot.type_of_land }}</p>
-  <p><b>Total Extent</b> {{ plot.area }} acre</p>
-  <p><b>Ward number</b> {{ plot.ward_no }}</p>
-</div>
+    <div class="plot-info">
+      <p><b>Type of land</b> {{ plot.type_of_land }}</p>
+      <p><b>Total Extent</b> {{ plot.area }} acre</p>
+      <p><b>Ward number</b> {{ plot.ward_no }}</p>
+    </div>
+
     <!-- ===================== ACTIONS ===================== -->
     <div class="plot-actions">
       <a href="{% url 'farmer:add-crop' plot.id %}" class="action-card">
@@ -94,7 +100,7 @@
         hx-get="{% url 'farmer:edit-plot' plot.id %}"
         hx-target="#modal"
         hx-swap="innerHTML"
-        hx-on="htmx:afterRequest:document.getElementById('modal').classList.remove('hidden')"
+        hx-on::after-request="document.getElementById('modal').classList.remove('hidden')"
         class="action-card">
         ✏ <span>Edit Plot</span>
       </button>
@@ -113,6 +119,33 @@
   {% endfor %}
 
 </div>
+
+<style>
+  /* Modal Backdrop */
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop.hidden {
+    display: none;
+  }
+
+  /* Ensure modal content is centered and scrollable if needed */
+  .modal-backdrop > .modal-container {
+    margin: auto;
+  }
+</style>
 
 <script>
   document.body.addEventListener('htmx:configRequest', function (event) {
