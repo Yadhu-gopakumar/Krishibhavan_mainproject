@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.conf import settings
+import urllib.parse as urlparse
+from urllib.parse import urlparse, parse_qs
 
 
 class Notification(models.Model):
@@ -13,13 +15,50 @@ class Notification(models.Model):
         return self.title
 
 
-class GalleryImage(models.Model):
+class GalleryItem(models.Model):
+    MEDIA_CHOICES = [
+        ('image', 'Image'),
+        ('video', 'Video'),
+    ]
+
     title = models.CharField(max_length=150, blank=True)
-    image = models.ImageField(upload_to="gallery/")
+    media_type = models.CharField(max_length=10, choices=MEDIA_CHOICES, default='image')
+    
+    image = models.ImageField(upload_to="gallery/", blank=True, null=True)
+    
+    video_url = models.URLField(max_length=300, blank=True, null=True, help_text="Enter YouTube Video URL")
+    
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ['-uploaded_at']
+
     def __str__(self):
-        return self.title or "Gallery Image"
+        return self.title or f"{self.media_type.capitalize()} Item"
+
+    from urllib.parse import urlparse, parse_qs
+
+    @property
+    def youtube_id(self):
+        if not self.video_url:
+            return None
+
+        parsed = urlparse(self.video_url)
+
+        # youtube.com/watch?v=ID
+        if parsed.hostname in ("www.youtube.com", "youtube.com"):
+            if parsed.path == "/watch":
+                return parse_qs(parsed.query).get("v", [None])[0]
+
+            # youtube.com/embed/ID or /shorts/ID
+            if parsed.path.startswith(("/embed/", "/shorts/")):
+                return parsed.path.split("/")[2]
+
+        # youtu.be/ID
+        if parsed.hostname == "youtu.be":
+            return parsed.path.lstrip("/")
+
+        return None
 
 
 

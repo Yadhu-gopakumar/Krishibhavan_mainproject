@@ -60,16 +60,21 @@
             </select>
         </div>
 
-        <!-- Total Extent -->
         <div class="form-group">
-            <label>Total Extent Of Land (acre) <span class="required">*</span></label>
-
+            <label>Total Extent Of Land <span class="required">*</span></label>
             <div class="extent-row">
-                <input type="number" step="0.01" name="total_extent" required placeholder="Enter total land area">
-                <select disabled>
-                    <option>acre</option>
+                <input type="number" 
+                       step="0.01" 
+                       name="area" 
+                       id="id_area" 
+                       required 
+                       placeholder="0.00">
+                <select name="area_unit" class="unit-selector">
+                    <option value="acre">Acre</option>
+                    <option value="cent">Cent</option>
                 </select>
             </div>
+            <p class="helper-text">Enter the area and select the unit.</p>
         </div>
 
         <!-- Buttons -->
@@ -81,7 +86,7 @@
 
 
             <button type="submit" class="btn submit">
-                Preview
+                Save Plot
             </button>
         </div>
 

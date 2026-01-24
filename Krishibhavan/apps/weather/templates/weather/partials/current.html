@@ -1,12 +1,26 @@
 <div class="weather-card current-weather-card">
-  <h3 class="weather-card-title">🌦 Current Weather</h3>
+  <h3 class="weather-card-title">🌦 Current Status</h3>
 
-  <p><strong>Temperature:</strong> {{ temp }}°C</p>
-  <p><strong>Humidity:</strong> {{ humidity }}%</p>
-  <p><strong>Condition:</strong> {{ condition }}</p>
-  <p><strong>Wind:</strong> {{ wind }} m/s</p>
+  <div class="current-weather-details">
+    <div class="weather-stat">
+      <span class="stat-label">Temperature</span>
+      <span class="stat-value">{{ temp }}°C</span>
+    </div>
+    <div class="weather-stat">
+      <span class="stat-label">Humidity</span>
+      <span class="stat-value">{{ humidity }}%</span>
+    </div>
+    <div class="weather-stat">
+      <span class="stat-label">Conditions</span>
+      <span class="stat-value" style="font-size: 1.2rem;">{{ condition }}</span>
+    </div>
+    <div class="weather-stat">
+      <span class="stat-label">Wind Speed</span>
+      <span class="stat-value">{{ wind }} m/s</span>
+    </div>
+  </div>
 
   <div class="weather-advisory">
-    🌱 {{ advisory }}
+    <strong>🌱 Farm Advisory:</strong> {{ advisory }}
   </div>
 </div>
