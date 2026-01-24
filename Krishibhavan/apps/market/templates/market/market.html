@@ -1,0 +1,38 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block title %}Kottayam Market Prices{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/market.css' %}">
+<script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <button class="back-btn" onclick="history.back()">←</button>
+        <h1>Kottayam Mandi – Daily Market Price</h1>
+    </div>
+
+    <!-- Action -->
+    <div class="action-card">
+        <button
+            class="primary-btn"
+            hx-get="{% url 'market:kottayam_prices' %}"
+            hx-target="#price-table"
+            hx-trigger="click once"
+        >
+            Load Today's Prices
+        </button>
+    </div>
+
+    <!-- Table -->
+    <div id="price-table">
+        <!-- HTMX loads table here -->
+    </div>
+
+</div>
+
+{% endblock %}

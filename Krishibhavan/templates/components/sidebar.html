@@ -10,6 +10,35 @@
       </svg> Home
     </a>
     {% if request.user.is_authenticated %}
+<<<<<<< HEAD
+=======
+    <a {% if request.resolver_match.url_name != "my-crops" %} 
+      href="{% url 'farmer:my-crops' %}" {% endif %}
+      class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+       {% if request.resolver_match.url_name == 'my-crops' %}
+         bg-[#547558]/10 text-[#547558] font-semibold
+         pointer-events-none cursor-default
+       {% else %}
+         text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+       {% endif %}">
+      🚜 My Crops
+    </a> 
+
+
+<a {% if request.resolver_match.app_name != "market" %}
+   href="{% url 'market:market' %}"
+   {% endif %}
+   class="flex items-center gap-3 px-4 py-3 rounded-xl transition
+   {% if request.resolver_match.app_name == 'market' %}
+     bg-[#547558]/10 text-[#547558] font-semibold
+     pointer-events-none cursor-default
+   {% else %}
+     text-gray-700 hover:bg-[#547558]/10 hover:text-[#547558]
+   {% endif %}">
+  📈 Market Rates
+</a>
+
+>>>>>>> melbin-market-rate
     <a {% if request.resolver_match.url_name != "notifications" %} href="{% url 'farmer:notifications' %}" {% endif %}
       class="sidebar-link mobile-extra
        {% if request.resolver_match.url_name == 'notifications' %} active {% endif %}">
@@ -129,8 +158,8 @@
       <span>Weather</span>
     </a>
 
-    <a href="{% url 'farmer:marketrates' %}"
-      class="sidebar-link mobile-primary {% if request.resolver_match.url_name == 'marketrates' %}active{% endif %}">
+    <a href="{% url 'market:market' %}"
+      class="sidebar-link mobile-primary {% if request.resolver_match.url_name == 'market' %}active{% endif %}">
       <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
         <path d="m136-240-56-56 296-298 160 160 208-206H640v-80h240v240h-80v-104L536-320 376-480 136-240Z" />
       </svg>

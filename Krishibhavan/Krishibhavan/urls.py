@@ -11,6 +11,7 @@ urlpatterns = [
     path('', include('apps.farmer.urls')),
     path('accounts/', include('apps.accounts.urls')),
     path('', include('apps.weather.urls')),
+    path("market/", include('apps.market.urls')),
 ]
 if settings.DEBUG:
     urlpatterns += static(

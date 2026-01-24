@@ -18,6 +18,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
+MANDI_API_KEY = os.getenv("MANDI_API_KEY")
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -52,6 +54,7 @@ INSTALLED_APPS = [
     'apps.farmer.apps.FarmerConfig',
     'apps.weather.apps.WeatherConfig',
     'apps.officer.apps.OfficerConfig',
+    'apps.market.apps.MarketConfig',
 
 ]
 AUTH_USER_MODEL = "accounts.User"
