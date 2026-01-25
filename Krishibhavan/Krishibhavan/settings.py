@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     'apps.weather.apps.WeatherConfig',
     'apps.officer.apps.OfficerConfig',
     'apps.market.apps.MarketConfig',
+    'apps.ekart.apps.EkartConfig',
+
 
 ]
 AUTH_USER_MODEL = "accounts.User"
