@@ -89,34 +89,78 @@ def export_cashmemo_excel(modeladmin, request, queryset):
 
 export_cashmemo_excel.short_description = "⬇ Export selected to Excel"
 
-
 @admin.register(CashMemo)
 class CashMemoAdmin(admin.ModelAdmin):
     change_list_template = "admin/cashmemo_changelist.html"
-
     fields = ("opening_cash", "closing_cash")
 
+    # ✅ already correct
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         if request.user.is_superuser:
             return qs
         return qs.filter(officer=request.user)
-    def has_add_permission(self, request):
+
+    # 🔑 ADD THIS
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                "export/",
+                self.admin_site.admin_view(self.export_view),
+                name="cashmemo-export",
+            ),
+        ]
+        return custom_urls + urls
+
+    # 🔑 ADD THIS
+    def export_view(self, request):
+        # 🔒 THIS LINE ENSURES CURRENT USER ONLY
+        qs = self.get_queryset(request)
+
+        # date filters
+        preset = request.GET.get("preset")
         today = now().date()
-        return not CashMemo.objects.filter(
-            officer=request.user,
-            date=today
-        ).exists()
 
-    def save_model(self, request, obj, form, change):
-        if not obj.pk:               # ONLY on create
-            obj.officer = request.user
-        super().save_model(request, obj, form, change)
+        if preset == "last_month":
+            qs = qs.filter(date__year=today.year, date__month=today.month)
+        elif preset == "last_year":
+            qs = qs.filter(date__year=today.year)
 
-    def has_change_permission(self, request, obj=None):
-        if obj and not request.user.is_superuser:
-            return obj.officer == request.user
-        return True
+        from_date = request.GET.get("from")
+        to_date = request.GET.get("to")
+
+        if from_date and to_date:
+            qs = qs.filter(date__range=[from_date, to_date])
+
+        # Excel
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Cash Memo"
+
+        ws.append([
+            "Date",
+            "Officer",
+            "Opening Cash",
+            "Closing Cash",
+            "Difference"
+        ])
+
+        for obj in qs:
+            ws.append([
+                obj.date.strftime("%Y-%m-%d"),
+                obj.officer.username,
+                obj.opening_cash,
+                obj.closing_cash,
+                obj.balance_difference()
+            ])
+
+        response = HttpResponse(
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        response["Content-Disposition"] = "attachment; filename=cashmemo.xlsx"
+        wb.save(response)
+        return response
 
 class SchemeAdminForm(forms.ModelForm):
     castes = forms.MultipleChoiceField(
