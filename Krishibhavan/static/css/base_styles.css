@@ -476,7 +476,7 @@ body.app-body {
   color: #547558;
 }
 
-.sidebar-link.active {
+.sidebar-link.active ,.sidebar-link:target {
   background: rgba(84, 117, 88, 0.12);
   color: #547558;
   font-weight: 700;
@@ -655,6 +655,7 @@ body.app-body {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
 
 /* ================= Footer ================= */
 
