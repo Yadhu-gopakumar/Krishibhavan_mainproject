@@ -2,14 +2,16 @@
 {% load static %}
 
 {% block object-tools %}
-<div class="object-tools">
-    <a class="button" href="#" id="exportBtn">⬇ Export</a>
-</div>
-{{ block.super }}
+  {{ block.super }}
+  <li>
+    <a href="#" id="exportBtn" class="button export-btn">
+      ⬇ Export
+    </a>
+  </li>
 {% endblock %}
 
 {% block extrahead %}
-{{ block.super }}
-<link rel="stylesheet" href="{% static 'admin/css/export_modal.css' %}">
-<script src="{% static 'admin/js/export_modal.js' %}"></script>
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/export_modal.css' %}">
+  <script src="{% static 'admin/js/export_modal.js' %}"></script>
 {% endblock %}
