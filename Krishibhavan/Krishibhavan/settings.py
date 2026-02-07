@@ -149,7 +149,7 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
 
-AXES_FAILURE_LIMIT = 5
+AXES_FAILURE_LIMIT = 50
 AXES_COOLOFF_TIME = 0.01  # 30 minutes
 AXES_LOCKOUT_TEMPLATE = "axes/lockout.html"
 
