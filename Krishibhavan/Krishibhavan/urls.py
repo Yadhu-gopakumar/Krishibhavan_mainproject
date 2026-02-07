@@ -7,9 +7,11 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     # path('officer/',include('apps.officer.urls')),
-    path("officer/", admin.site.urls),  
-    path('', include('apps.farmer.urls')),
+    path("admin/", admin.site.urls), 
     path('accounts/', include('apps.accounts.urls')),
+
+    path("officer/", include('apps.officer.urls')),  
+    path('', include('apps.farmer.urls')),
     path('', include('apps.weather.urls')),
     path("market/", include('apps.market.urls')),
     path("ekart/", include('apps.ekart.urls')),
