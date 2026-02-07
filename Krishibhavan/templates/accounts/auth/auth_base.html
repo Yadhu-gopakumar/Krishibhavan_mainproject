@@ -10,8 +10,45 @@
 
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="{% static 'js/auth_language.js' %}"></script>
+    <script>
+        // Run this before the page even finishes loading
+        document.addEventListener("DOMContentLoaded", function() {
+            const savedLang = localStorage.getItem('preferredLang') || 'en';
+            switchLanguage(savedLang);
+        });
+    </script>
 </head>
+<style>
+    .language-switcher {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    display: flex;
+    background: white;
+    padding: 4px;
+    border-radius: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
 
+.lang-btn {
+    padding: 6px 16px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+    background: transparent;
+    color: #666;
+}
+
+.lang-btn.active {
+    background: #547558; /* Your agri-primary color */
+    color: white;
+}
+</style>
 <body>
 
     <div class="page">
@@ -45,7 +82,10 @@
         {% endif %}
         <!-- Main Card -->
         <main class="auth-main">
-
+            <div class="language-switcher">
+                <button id="lang-en" class="lang-btn active" onclick="switchLanguage('en')">English</button>
+                <button id="lang-ml" class="lang-btn" onclick="switchLanguage('ml')">മലയാളം</button>
+            </div>
             <div class="auth-card">
                 {% block content %}{% endblock %}
             </div>
@@ -86,7 +126,6 @@
         });
     </script>
     <script>
-        // 1. The Modern Toast Function
         const showToast = (message, type = "error") => {
             const container = document.getElementById("toast-container");
             const toast = document.createElement("div");
@@ -108,7 +147,6 @@
 
             container.appendChild(toast);
 
-            // Auto-remove logic
             setTimeout(() => {
                 toast.style.opacity = "0";
                 toast.style.transform = "translateY(-10px)";
@@ -117,16 +155,16 @@
             }, 4000);
         };
 
-        // 2. Listen for HTMX Events (Registration & Login)
+        //  Listen for HTMX Events (Registration & Login)
         document.body.addEventListener("registrationError", (e) => showToast(e.detail.value));
         document.body.addEventListener("loginError", (e) => showToast(e.detail.value));
 
-        // 3. Handle Initial Django Messages (Crucial Fix)
+        //  Handle Initial Django Messages (Crucial Fix)
         document.addEventListener("DOMContentLoaded", () => {
             const initialMessages = document.querySelectorAll(".js-django-msg");
             initialMessages.forEach(msg => {
                 showToast(msg.dataset.text, msg.dataset.tag);
-                msg.remove(); // Remove the "ghost" message immediately
+                msg.remove(); 
             });
         });
 
@@ -136,7 +174,7 @@
         document.querySelectorAll(".pin-input").forEach((input, index, inputs) => {
             // Handle typing numbers
             input.addEventListener("input", (e) => {
-                if (e.inputType === "deleteContentBackward") return; // Let keydown handle backspace
+                if (e.inputType === "deleteContentBackward") return; 
 
                 const val = input.value;
                 if (val.length === 1 && index < inputs.length - 1) {
@@ -159,6 +197,8 @@
             document.getElementById("pinValue").value = pin;
         }
     </script>
+
+
 </body>
 
 </html>
