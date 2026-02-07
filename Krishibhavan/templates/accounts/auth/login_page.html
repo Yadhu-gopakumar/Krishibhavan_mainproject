@@ -7,7 +7,100 @@
 {% endblock %}
 
 {% block content %}
-<form method="post" action="{% url 'accounts:login' %}">
+<style>
+  /* Reuse your successful loading styles */
+  .loading-text { display: none; }
+
+  .htmx-request#submit-btn {
+    background-color: #1b4332 !important;
+    cursor: wait;
+    opacity: 0.8;
+  }
+
+  .htmx-request .btn-text { display: none; }
+
+  .htmx-request .loading-text {
+    display: inline-block !important;
+    color: white;
+  }
+  /* Loading bar animation */
+/* Centered Minimal Modal */
+.modal-overlay {
+  position: fixed; /* Fixes it to the screen, not the form */
+  inset: 0;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px); /* Premium blur effect */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100000;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content-minimal {
+  background: #ffffff;
+  padding: 2.5rem;
+  border-radius: 20px;
+  text-align: center;
+  width: 100%;
+  max-width: 300px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.modal-content-minimal h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 0.5rem 0;
+}
+
+.modal-content-minimal p {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* Ultra Minimal Progress Bar */
+.loading-bar-container {
+    width: 60px; /* Short bar for minimal look */
+    height: 3px; 
+    background: #f3f4f6; 
+    border-radius: 10px; 
+    margin: 1.5rem auto 0;
+    overflow: hidden;
+}
+
+.loading-bar-progress {
+    width: 0%; 
+    height: 100%; 
+    background: #22c55e;
+    animation: progressFill 2s linear forwards;
+}
+
+@keyframes progressFill {
+    to { width: 100%; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+</style>
+<div id="loginSuccessModal" class="modal-overlay" style="display: none;">
+  <div class="modal-content-minimal">
+    <h3 id="welcome-title">Success</h3>
+    <p id="welcome-msg">Logging you in...</p>
+    
+    <div class="loading-bar-container">
+        <div class="loading-bar-progress"></div>
+    </div>
+  </div>
+</div>
+
+
+
+<form hx-post="{% url 'accounts:login' %}" hx-swap="none" hx-indicator="#submit-btn">
   {% csrf_token %}
 
   <h2>Welcome Back</h2>
@@ -15,21 +108,24 @@
 
   <div class="form-group">
     <label>Phone / Email</label>
-    <input type="text" name="identifier" required>
+    <input type="text" name="identifier" required autocomplete="username">
   </div>
 
   <div class="form-group">
     <label>4-Digit PIN</label>
     <div class="pin-grid">
-      <input type="password" autocomplete="off" maxlength="1" class="pin-input" oninput="moveNext(this,0)" >
-      <input type="password" autocomplete="off" maxlength="1" class="pin-input" oninput="moveNext(this,1)">
-      <input type="password" autocomplete="off" maxlength="1" class="pin-input" oninput="moveNext(this,2)">
-      <input type="password" autocomplete="off" maxlength="1" class="pin-input" oninput="moveNext(this,3)">
+      <input type="password" maxlength="1" class="pin-input" autocomplete="one-time-code" required>
+      <input type="password" maxlength="1" class="pin-input" required>
+      <input type="password" maxlength="1" class="pin-input" required>
+      <input type="password" maxlength="1" class="pin-input" required>
     </div>
     <input type="hidden" name="password" id="pinValue">
   </div>
 
-  <button class="btn-primary">Login</button>
+  <button type="submit" id="submit-btn" class="btn-primary" hx-disabled-elt="this">
+    <span class="btn-text">Login</span>
+    <span class="loading-text">Processing...</span>
+  </button>
 </form>
 
 <p class="switch-link">
@@ -40,16 +136,50 @@
 
 {% block scripts %}
 <script>
-  function moveNext(el, index) {
-    const boxes = document.querySelectorAll(".pin-input");
-    let pin = "";
+window.addEventListener('pageshow', function (event) {
+    const modal = document.getElementById("loginSuccessModal");
+    const submitBtn = document.getElementById("submit-btn");
+    const form = document.querySelector("form");
 
-    if (el.value && index < boxes.length - 1) {
-      boxes[index + 1].focus();
+    // If the page is being loaded from the browser cache (Back button)
+    if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+        
+        // 1. Hide the modal immediately
+        if (modal) {
+            modal.style.setProperty('display', 'none', 'important');
+        }
+
+        // 2. Show the submit button again
+        if (submitBtn) {
+            submitBtn.style.display = "block";
+        }
+
+        // 3. Reset the form fields for security
+        if (form) {
+            form.reset();
+            document.getElementById("pinValue").value = "";
+        }
     }
+});
 
-    boxes.forEach(b => pin += b.value);
-    document.getElementById("pinValue").value = pin;
-  }
+
+document.body.addEventListener("loginSuccess", function(evt) {
+    const data = evt.detail;
+    const modal = document.getElementById("loginSuccessModal");
+    const welcomeTitle = document.getElementById("welcome-title");
+    
+    // Update text
+    welcomeTitle.innerText = `Welcome, ${data.name}`;
+
+    // Show modal centered
+    modal.style.setProperty('display', 'flex', 'important');
+
+    // Remove the HTMX loading class manually just in case
+    document.getElementById("submit-btn").classList.remove("htmx-request");
+
+    setTimeout(function() {
+        window.location.href = data.url;
+    }, 800);
+});
 </script>
 {% endblock %}
