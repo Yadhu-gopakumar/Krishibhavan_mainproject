@@ -1234,7 +1234,6 @@ body.app-body {
   max-width: 420px;
   margin: 0 auto;
   background: #f9fafb;
-  min-height: 100vh;
 }
 
 /* ===== Header ===== */
