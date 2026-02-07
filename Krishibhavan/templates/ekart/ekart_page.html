@@ -216,25 +216,20 @@
 
 <div class="ekart-container">
 
-  <!-- HEADER -->
   <div class="ekart-header">
-    <h2>🌱 Planting Materials eKart</h2>
-    <p class="muted-text">Buy & sell seeds, saplings, and crops directly from farmers</p>
+    <h2 data-i18n="ekart_title">🌱 Planting Materials eKart</h2>
+    <p class="muted-text" data-i18n="ekart_sub">Buy & sell seeds, saplings, and crops directly from farmers</p>
 
     {% if request.user.is_authenticated %}
-    <a href="{% url 'ekart:add-ekart-item' %}" class="add-plot-btn">
+    <a href="{% url 'ekart:add-ekart-item' %}" class="add-plot-btn" data-i18n="add_item">
       ➕ Add Item
     </a>
     {% endif %}
   </div>
 
-  <!-- LISTINGS -->
   <div class="ekart-grid">
-
     {% for item in items %}
     <div class="ekart-card">
-
-      <!-- IMAGE -->
       <div class="ekart-image">
         {% if item.image %}
         <img src="{{ item.image.url }}" alt="{{ item.crop_name }}">
@@ -243,71 +238,56 @@
         {% endif %}
       </div>
 
-      <!-- DETAILS -->
       <div class="ekart-info">
         <h3>{{ item.crop_name|title }}</h3>
-
         <p class="price">₹ {{ item.price }}</p>
-
         <div class="ekart-meta">
-          <span>📍 {{ item.location }}</span>
-          <span>📦 {{ item.quantity }} {{ item.unit }}</span>
+          <span data-i18n="location_label">📍 {{ item.location }}</span>
+          <span data-i18n="quantity_label">📦 {{ item.quantity }} {{ item.unit }}</span>
         </div>
-
-        <p class="description">
-          {{ item.description|truncatechars:100 }}
-        </p>
+        <p class="description">{{ item.description|truncatechars:100 }}</p>
       </div>
 
-      <!-- CONTACT -->
       <div class="ekart-contact">
-
         {% if request.user.is_authenticated %}
-        <p><b>👤 Seller:</b> {{ item.user.get_full_name|default:item.user.username }}</p>
-        <p><b>📞 Phone:</b> {{ item.phone }}</p>
-        <a href="tel:{{ item.phone }}" class="btn btn-green">Call Seller</a>
+        <p><b data-i18n="seller">👤 Seller:</b> {{ item.user.get_full_name|default:item.user.username }}</p>
+        <p><b data-i18n="phone">📞 Phone:</b> {{ item.phone }}</p>
+        <a href="tel:{{ item.phone }}" class="btn btn-green" data-i18n="call_seller">Call Seller</a>
         {% else %}
-        <p class="login-note">
-          🔒 Login to view contact details
-        </p>
-        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-gray">
-          Login
-        </a>
+        <p class="login-note" data-i18n="login_to_view">🔒 Login to view contact details</p>
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-gray" data-i18n="login_btn">Login</a>
         {% endif %}
-
       </div>
+
       {% if request.user.is_authenticated and request.user == item.user %}
       <form method="post" action="{% url 'ekart:delete-ekart-item' item.id %}"
-        onsubmit="return confirm('Delete this item?');">
+        onsubmit="return confirm(globalTranslations[localStorage.getItem('preferredLang') || 'en'].confirm_delete);">
         {% csrf_token %}
-        <button type="submit" class="btn btn-red">
-          🗑 Delete
-        </button>
+        <button type="submit" class="btn btn-red" data-i18n="delete_btn">🗑 Delete</button>
       </form>
       {% endif %}
-
     </div>
     {% empty %}
-    <p class="muted-text">No items available right now.</p>
+    <p class="muted-text" data-i18n="no_items">No items available right now.</p>
     {% endfor %}
-
   </div>
+
   {% if items.has_other_pages %}
   <div class="pagination">
-
     {% if items.has_previous %}
-    <a href="?page={{ items.previous_page_number }}">« Prev</a>
+    <a href="?page={{ items.previous_page_number }}" data-i18n="prev">« Prev</a>
     {% endif %}
 
-    <span>Page {{ items.number }} of {{ items.paginator.num_pages }}</span>
+    <span>
+        <span data-i18n="page_info">Page</span> {{ items.number }} 
+        <span data-i18n="of">of</span> {{ items.paginator.num_pages }}
+    </span>
 
     {% if items.has_next %}
-    <a href="?page={{ items.next_page_number }}">Next »</a>
+    <a href="?page={{ items.next_page_number }}" data-i18n="next">Next »</a>
     {% endif %}
-
   </div>
   {% endif %}
-
 </div>
 
 {% endblock %}

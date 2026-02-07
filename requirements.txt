@@ -3,6 +3,7 @@ brotli==1.2.0
 certifi==2026.1.4
 cffi==2.0.0
 charset-normalizer==3.4.4
+cryptography==46.0.4
 cssselect2==0.8.0
 Django==6.0
 django-admin-interface==0.32.0
