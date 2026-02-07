@@ -190,7 +190,7 @@ STATICFILES_DIRS = [
 
 # STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
 
-
+ENCRYPTION_KEY = '73Y-Z5K8Cqltb3AHsFtKHBixNj4p8T0-bAlfvkRcGD0='
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT =os.path.join(BASE_DIR, 'media')

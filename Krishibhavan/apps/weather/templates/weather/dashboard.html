@@ -3,7 +3,7 @@
 {% block content %}
 <div class="weather-page">
 
-  <h2 class="weather-heading">
+  <h2 class="weather-heading" data-i18n="weather_title">
     Weather – Nedumkunnam Krishi Bhavan
   </h2>
 
@@ -12,7 +12,7 @@
        hx-get="{% url 'weather-current' %}"
        hx-trigger="load, every 10m"
        hx-swap="innerHTML">
-    <p class="weather-loading">Loading current weather...</p>
+    <p class="weather-loading" data-i18n="loading_weather">Loading current weather...</p>
   </div>
 
   <!-- 5 Day Forecast -->
@@ -20,7 +20,7 @@
        hx-get="{% url 'weather-forecast' %}"
        hx-trigger="load"
        hx-swap="innerHTML">
-    <p class="weather-loading">Loading forecast...</p>
+    <p class="weather-loading" data-i18n="loading_forecast">Loading forecast...</p>
   </div>
 
 </div>
