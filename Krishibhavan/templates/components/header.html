@@ -12,7 +12,7 @@
         </svg>
 
         <span class="brand-text">
-          കൃഷിഭവൻ-നെടുംകുന്നം
+          നെടുംകുന്നം-കൃഷിഭവൻ
         </span>
       </div>
     </a>
@@ -32,7 +32,7 @@
             <span class="profile-name">
               {{ request.user.first_name }} {{ request.user.last_name }}
             </span>
-            <span class="profile-role">( farmer )</span>
+            <span class="profile-role">( {{request.user.role}} )</span>
           </div>
         </summary>
 
