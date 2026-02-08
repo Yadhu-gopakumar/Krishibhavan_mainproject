@@ -1,0 +1,27 @@
+{% extends "officer/base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Dashboard</h1>
+
+    {% if mfa_enabled %}
+    <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+        <strong>✅ Security Active:</strong> Two-Factor Authentication is enabled on your account.
+    </div>
+
+    <h3>Manage Security</h3>
+    <ul>
+        <a href="{% url 'mfa_index' %}">Manage 2FA Settings</a>
+    </ul>
+    {% else %}
+    <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+        <strong>⚠️ Security Warning:</strong> Your account is not protected.
+        <a href="{% url 'mfa_activate_totp' %}" style="font-weight: bold; text-decoration: underline;">Setup
+            Authenticator Now</a>
+    </div>
+    {% endif %}
+
+    <hr>
+    <a href="{% url 'account_logout' %}">Logout</a>
+</div>
+{% endblock %}

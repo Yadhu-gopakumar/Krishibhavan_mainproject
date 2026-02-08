@@ -58,7 +58,7 @@
 
         <!-- Header -->
         <header class="auth-header">
-            <a href="{% url 'farmer:home' %}" class="header-brand js-logo-link" hx-boost="false">
+            <a href="{% if request.user.is_authenticated %}{% url 'officer:officer-home' %}{% else %}{% url 'farmer:home' %}{% endif %}" class="header-brand js-logo-link" hx-boost="false">
 
                 <!-- SVG kept same -->
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"

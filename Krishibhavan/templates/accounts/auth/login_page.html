@@ -115,8 +115,15 @@
   <p class="subtitle">Login to continue</p>
 
   <div class="form-group">
-    <label>Phone / Email</label>
-    <input type="text" name="identifier" required autocomplete="username">
+    <label>Phone</label>
+    <input type="text" name="identifier"
+     required 
+     inputmode="tel" 
+    pattern="[6-9][0-9]{9}" 
+    title="Please enter a valid 10-digit mobile number starting with 6-9"
+    autocomplete="tel"
+    id="phone-input"
+    >
   </div>
 
   <div class="form-group">
@@ -140,10 +147,28 @@
   Don’t have an account?
   <a href="{% url 'accounts:register' %}">Register</a>
 </p>
+<p class="switch-link" style="margin-top: 10px; border-top: 1px solid #eee; font-size: 0.85rem;">
+  Are you a officer? 
+  <a href="{% url 'accounts:officer_login' %}" style="color: #48752C; font-weight: 600;">Officer Login</a>
+</p>
 {% endblock %}
 
 {% block scripts %}
+
 <script>
+document.getElementById('phone-input').addEventListener('input', function (e) {
+    this.value = this.value.replace(/\D/g, '');
+    
+    if (this.value.length > 10) {
+        this.value = this.value.slice(0, 10);
+    }
+
+    // NEW: Auto-focus the first PIN input when 10 digits are reached
+    if (this.value.length === 10) {
+        const firstPin = document.querySelector('.pin-input');
+        if (firstPin) firstPin.focus();
+    }
+});
   window.addEventListener('pageshow', function (event) {
     const modal = document.getElementById("loginSuccessModal");
     const submitBtn = document.getElementById("submit-btn");

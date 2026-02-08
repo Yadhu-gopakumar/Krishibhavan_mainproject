@@ -38,6 +38,14 @@ OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 # Application definition
 
 INSTALLED_APPS = [
+    # Project apps
+    'apps.accounts.apps.AccountsConfig',
+    'apps.farmer.apps.FarmerConfig',
+    'apps.weather.apps.WeatherConfig',
+    'apps.officer.apps.OfficerConfig',
+    'apps.market.apps.MarketConfig',
+    'apps.ekart.apps.EkartConfig',
+
 
     "admin_interface",
     "colorfield",
@@ -49,18 +57,15 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # Project apps
-    'apps.accounts.apps.AccountsConfig',
-    'apps.farmer.apps.FarmerConfig',
-    'apps.weather.apps.WeatherConfig',
-    'apps.officer.apps.OfficerConfig',
-    'apps.market.apps.MarketConfig',
-    'apps.ekart.apps.EkartConfig',
 
+    'allauth',
+    'allauth.account',
+    'allauth.mfa',  # The engine for 2FA
 
+   
 ]
 AUTH_USER_MODEL = "accounts.User"
-
+SITE_ID = 1
 
 X_FRAME_OPTIONS = "SAMEORIGIN"
 SILENCED_SYSTEM_CHECKS = ["security.W019"]
@@ -72,12 +77,46 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'Krishibhavan.urls'
 
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
 
 
+
+MFA_SUPPORTED_TYPES = ['totp']
+MFA_TOTP_ISSUER = "nk-krishibhavan"
+# ACCOUNT_ADAPTER = 'apps.accounts.adapters.MyRoleBasedAdapter'
+# settings.py
+ACCOUNT_ALLOW_ASYNC_UNAUTHENTICATED_ACCESS = True # Helpful for HTMX flows
+ACCOUNT_ALLOW_REGISTRATION = False
+# settings.py
+LOGIN_REDIRECT_URL = "accounts.account_redirect_view"
+LOGIN_URL = '/accounts/login/'
+# If you don't want officers to have to click a link in an email to login:
+ACCOUNT_EMAIL_VERIFICATION = "none" 
+
+# Ensure this is the correct path to your adapter
+ACCOUNT_ADAPTER = 'apps.accounts.adapters.AccountAdapter'
+ACCOUNT_AUTHENTICATED_LOGIN_REDIRECTS = True
+# settings.py
+ACCOUNT_EMAIL_REQUIRED = True
+
+# This is the key: if you aren't sending verification emails, 
+# Allauth needs to be told to trust the email provided.
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+# Allauth settings
+# ACCOUNT_AUTHENTICATION_METHOD = "email"
+# ACCOUNT_EMAIL_REQUIRED = True
+# ACCOUNT_USERNAME_REQUIRED = False
+# ACCOUNT_USER_MODEL_USERNAME_FIELD = "username" # Your custom User model field
+
+# Important: This prevents allauth from hijacking your Farmer login URLs
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -149,7 +188,7 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
 
-AXES_FAILURE_LIMIT = 50
+AXES_FAILURE_LIMIT = 500
 AXES_COOLOFF_TIME = 0.01  # 30 minutes
 AXES_LOCKOUT_TEMPLATE = "axes/lockout.html"
 

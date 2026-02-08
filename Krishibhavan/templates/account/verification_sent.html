@@ -1,0 +1,24 @@
+{% extends "accounts/auth/auth_base.html" %}
+
+{% block content %}
+<div style="text-align: center; padding: 1rem;">
+    <div style="background: #ecfdf5; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+    </div>
+
+    <h2 style="color: #1b4332; margin-bottom: 0.5rem;">Check your email</h2>
+    <p style="color: #64748b; line-height: 1.6; margin-bottom: 2rem;">
+        We have sent a verification link to your official email address. Please click the link to unlock Two-Factor Authentication.
+    </p>
+
+    <div style="background: #f8fafc; padding: 1rem; border-radius: 12px; border: 1px dashed #e2e8f0;">
+        <p style="font-size: 0.85rem; color: #64748b; margin: 0;">
+            Didn't receive it? Check your spam folder or 
+            <a href="{% url 'account_email' %}" style="color: #1b4332; font-weight: 600;">try again</a>.
+        </p>
+    </div>
+</div>
+{% endblock %}

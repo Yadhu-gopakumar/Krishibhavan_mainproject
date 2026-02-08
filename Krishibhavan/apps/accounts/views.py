@@ -17,14 +17,18 @@ from django.db.models import Sum
 import json
 from .utils import encrypt_data,decrypt_data
 
-def login_view(request):
-    def htmx_error(msg):
-          response = HttpResponse(status=200) 
-          response["HX-Trigger"] = json.dumps({"registrationError": msg})
-          return response
 
+
+import json
+from django.shortcuts import render
+from django.urls import reverse
+from django.http import HttpResponse
+from django.contrib.auth import authenticate, login
+
+def login_view(request):
     if request.method == "POST":
-        identifier = request.POST.get("identifier", "").strip()
+        # In your system, phone number is stored in the 'username' field
+        phone = request.POST.get("identifier", "").strip()
         pin = request.POST.get("password", "").strip()
 
         def htmx_error(msg):
@@ -32,48 +36,142 @@ def login_view(request):
             response["HX-Trigger"] = json.dumps({"loginError": msg})
             return response
 
-        if not identifier or len(pin) != 4:
-            return htmx_error("Please enter a valid identifier and 4-digit PIN")
+        # 1. Basic Validation
+        if not phone or len(pin) != 4:
+            return htmx_error("Please enter a valid phone number and 4-digit PIN")
 
+        # 2. Fetch User by Phone (username) and Verify Role
         try:
-            user = User.objects.get(email=identifier) if "@" in identifier else User.objects.get(username=identifier)
+            user = User.objects.get(username=phone)
+            
+            # Reject if the user exists but is an officer
+            if hasattr(user, 'role') and user.role != "farmer":
+                return htmx_error("This login is for Farmers only. Officers please use the Officer Portal.")
+                
         except User.DoesNotExist:
-            return htmx_error("Invalid credentials")
+            return htmx_error("No account found with this phone number")
 
-        # Specific check for Farmers (using your business logic)
-        if "@" in identifier and user.role == "farmer":
-            return htmx_error("Farmers must login using phone number")
-
-        auth_user = authenticate(request, username=user.username, password=pin)
+        # 3. Authentication
+        auth_user = authenticate(request, username=phone, password=pin)
 
         if auth_user:
             login(request, auth_user)
-        
 
-            # Determine Greeting based on Role
-            # Determine the target URL based on role
-            if auth_user.role in ["officer", "sub_officer"]:
-                target_url = reverse("officer:officer-home")
-                role_display = "Officer"
-            else:
-                target_url = reverse("farmer:home")
-                role_display = auth_user.first_name
-
-            # SUCCESS: Return a trigger with the URL and name
+            # SUCCESS: Redirect to farmer home
             response = HttpResponse(status=200)
             response["HX-Trigger"] = json.dumps({
                 "loginSuccess": {
-                    "url": target_url,
-                    "name": role_display
+                    "url": reverse("farmer:home"),
+                    "name": auth_user.first_name or "Farmer"
                 }
             })
             return response
         
-        return htmx_error("Invalid PIN")
+        return htmx_error("Incorrect PIN")
 
     return render(request, "accounts/auth/login_page.html")
+# def login_view(request):
+#     def htmx_error(msg):
+#           response = HttpResponse(status=200) 
+#           response["HX-Trigger"] = json.dumps({"registrationError": msg})
+#           return response
 
+#     if request.method == "POST":
+#         identifier = request.POST.get("identifier", "").strip()
+#         pin = request.POST.get("password", "").strip()
 
+#         def htmx_error(msg):
+#             response = HttpResponse(status=200)
+#             response["HX-Trigger"] = json.dumps({"loginError": msg})
+#             return response
+
+#         if not identifier or len(pin) != 4:
+#             return htmx_error("Please enter a valid identifier and 4-digit PIN")
+
+#         try:
+#             user = User.objects.get(email=identifier) if "@" in identifier else User.objects.get(username=identifier)
+#         except User.DoesNotExist:
+#             return htmx_error("Invalid credentials")
+
+#         # Specific check for Farmers (using your business logic)
+#         if "@" in identifier and user.role == "farmer":
+#             return htmx_error("Farmers must login using phone number")
+
+#         auth_user = authenticate(request, username=user.username, password=pin)
+
+#         if auth_user:
+#             login(request, auth_user)
+        
+
+#             # Determine Greeting based on Role
+#             # Determine the target URL based on role
+#             if auth_user.role in ["officer", "sub_officer"]:
+#                 target_url = reverse("officer:officer-home")
+#                 role_display = "Officer"
+#             else:
+#                 target_url = reverse("farmer:home")
+#                 role_display = auth_user.first_name
+
+#             # SUCCESS: Return a trigger with the URL and name
+#             response = HttpResponse(status=200)
+#             response["HX-Trigger"] = json.dumps({
+#                 "loginSuccess": {
+#                     "url": target_url,
+#                     "name": role_display
+#                 }
+#             })
+#             return response
+        
+#         return htmx_error("Invalid PIN")
+
+#     return render(request, "accounts/auth/login_page.html")
+
+from allauth.account.views import LoginView
+from django.urls import reverse_lazy
+
+# apps/accounts/views.py
+import json
+from allauth.account.views import LoginView
+from django.urls import reverse_lazy
+from django.http import HttpResponse
+from django.utils.encoding import force_str
+
+class OfficerLoginView(LoginView):
+    template_name = "accounts/auth/officer_login.html"
+    
+    def get_success_url(self):
+        # Force the URL to a real string immediately
+        return str(reverse_lazy("officer:officer-home"))
+
+    def form_valid(self, form):
+        # This handles the actual login logic
+        response = super().form_valid(form)
+        
+        if self.request.headers.get("HX-Request"):
+            # Prepare data for your JS "Success" modal
+            # force_str ensures the proxy object is converted to a string
+            success_data = {
+                "loginSuccess": {
+                    "url": self.get_success_url(),
+                    "name": force_str(self.request.user.first_name) or "Officer"
+                }
+            }
+            
+            htmx_response = HttpResponse(status=200)
+            htmx_response["HX-Trigger"] = json.dumps(success_data)
+            return htmx_response
+            
+        return response
+
+from django.shortcuts import redirect
+
+def account_redirect_view(request):
+    if request.user.role in ["officer", "sub_officer"]:
+        return redirect("officer:officer-home")
+    return redirect("farmer:home")
+
+# In your urls.py, you would use:
+# path('officer/login/', views.OfficerLoginView.as_view(), name='officer_login'),
 from django.db import transaction
 from django.db import transaction
 import re

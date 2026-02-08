@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block head_title %}Krishibhavan{% endblock %}</title>
+
+    <!-- Global auth styles -->
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body style="background:#f8fafc; min-height:100vh; display:flex; align-items:center; justify-content:center;">
+
+    <main style="width:100%; padding:2rem;">
+        {% block messages %}
+            {% if messages %}
+                <div style="max-width:520px;margin:0 auto 1rem;">
+                    {% for message in messages %}
+                        <div style="background:#ecfeff;color:#155e75;padding:10px;border-radius:8px;margin-bottom:6px;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endblock %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_body %}{% endblock %}
+</body>
+</html>
