@@ -1,0 +1,11 @@
+{% extends "mfa/totp/base.html" %}
+{% block content %}
+    <h2>Deactivate Authenticator App</h2>
+    <p>Are you sure you want to remove 2FA? This will make your account less secure.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" style="background: red; color: white;">Yes, Deactivate</button>
+        <a href="{% url 'dashboard' %}">Cancel</a>
+    </form>
+{% endblock %}

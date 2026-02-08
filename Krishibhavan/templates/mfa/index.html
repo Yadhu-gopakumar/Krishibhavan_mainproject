@@ -1,0 +1,116 @@
+{% extends "accounts/auth/auth_base.html" %}
+
+{% block head_title %}Two-Factor Authentication | Krishibhavan{% endblock %}
+
+{% block content %}
+<style>
+    .mfa-container {
+        max-width: 500px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .shield-icon {
+        background: #f0fdf4;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+
+    .status-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        text-align: left;
+    }
+
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .status-off { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
+    .status-on { background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.1); }
+
+    .btn-setup {
+        display: block;
+        background: #1b4332;
+        color: white;
+        text-decoration: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .btn-setup:hover { background: #2d6a4f; }
+
+    .alert-warning {
+        background: #fff7ed;
+        border-left: 4px solid #f97316;
+        padding: 1rem;
+        color: #9a3412;
+        font-size: 0.9rem;
+        text-align: left;
+        margin-bottom: 1.5rem;
+        border-radius: 8px;
+    }
+</style>
+
+<div class="mfa-container">
+    <div class="shield-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1b4332" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+    </div>
+
+    <h2>Security Verification</h2>
+    <p style="color: #64748b; margin-bottom: 2rem;">Manage your two-factor authentication settings.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert-warning">
+                <strong>Requirement:</strong> {{ message }}
+                <br>
+                <small><a href="{% url 'account_email' %}" style="color: #c2410c; font-weight: 700;">Verify Email Now →</a></small>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="status-card">
+        {% if authenticators.totp %}
+            <div class="status-indicator status-on"></div>
+            <div>
+                <strong style="color: #1e293b; display: block;">Authenticator App: Active</strong>
+                <span style="color: #64748b; font-size: 0.85rem;">Your account is secured with 2FA.</span>
+            </div>
+        {% else %}
+            <div class="status-indicator status-off"></div>
+            <div>
+                <strong style="color: #1e293b; display: block;">Authenticator App: Inactive</strong>
+                <span style="color: #64748b; font-size: 0.85rem;">Enhanced security is currently disabled.</span>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if not authenticators.totp %}
+        <a href="{% url 'mfa_activate_totp' %}" class="btn-setup">
+            Setup Authenticator App
+        </a>
+    {% else %}
+        <a href="{% url 'mfa_deactivate_totp' %}" style="color: #ef4444; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+            Deactivate Authenticator
+        </a>
+    {% endif %}
+</div>
+{% endblock %}

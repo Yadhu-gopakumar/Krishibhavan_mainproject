@@ -9,6 +9,8 @@ urlpatterns = [
     # path('officer/',include('apps.officer.urls')),
     path("admin/", admin.site.urls), 
     path('accounts/', include('apps.accounts.urls')),
+    path('account/', include('allauth.urls')),      # This provides 'account_signup' and others
+    path('account/mfa/', include('allauth.mfa.urls')),
 
     path("officer/", include('apps.officer.urls')),  
     path('', include('apps.farmer.urls')),
