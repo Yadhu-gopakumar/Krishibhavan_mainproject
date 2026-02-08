@@ -1,0 +1,215 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block head_title %}Officer Portal{% endblock %}</title>
+    
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <style>
+        :root {
+            --agri-primary: #1b4332;
+            --agri-accent: #4ade80;
+            --sidebar-width: 260px;
+            --bottom-nav-height: 70px;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Desktop Sidebar */
+        .app-sidebar {
+            width: var(--sidebar-width);
+            background: var(--agri-primary);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1rem 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            gap: 12px;
+            transition: 0.3s;
+        }
+
+        .sidebar-link svg { fill: rgba(255,255,255,0.7); }
+
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(255,255,255,0.1);
+            color: var(--agri-accent);
+        }
+        
+        .sidebar-link.active svg { fill: var(--agri-accent); }
+
+        /* Main Wrapper */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .app-sidebar {
+                top: auto;
+                bottom: 0;
+                width: 100%;
+                height: var(--bottom-nav-height);
+                flex-direction: row;
+                border-top: 1px solid #e2e8f0;
+                background: white; /* Bottom nav usually looks better white on mobile */
+            }
+
+            .sidebar-header { display: none; }
+
+            .sidebar-nav {
+                flex-direction: row;
+                justify-content: space-around;
+                width: 100%;
+                padding: 0;
+            }
+
+            .sidebar-link {
+                flex-direction: column;
+                padding: 8px 0;
+                font-size: 10px;
+                color: #64748b;
+                gap: 4px;
+                flex: 1;
+            }
+
+            .sidebar-link svg { fill: #64748b; }
+            
+            .sidebar-link.active {
+                background: transparent;
+                color: var(--agri-primary);
+            }
+            .sidebar-link.active svg { fill: var(--agri-primary); }
+
+            .main-wrapper {
+                margin-left: 0;
+                padding-bottom: var(--bottom-nav-height);
+            }
+
+            .mobile-only { display: flex; }
+            .desktop-only { display: none; }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-only { display: none; }
+        }
+
+        /* More Menu Sheet */
+        .more-menu {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            transition: 0.3s;
+            display: flex;
+            align-items: flex-end;
+        }
+        .more-menu.show { bottom: 0; }
+        
+        .more-sheet {
+            background: white;
+            width: 100%;
+            border-radius: 20px 20px 0 0;
+            padding: 2rem 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="app-sidebar">
+        <div class="sidebar-header">
+            <span>Krishibhavan Officer</span>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="{% url 'officer:officer-home' %}" class="sidebar-link {% if request.resolver_match.url_name == 'officer-home' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Z"/></svg>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#" class="sidebar-link">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q65 0 123 19t107 53l-58 59q-38-23-82-35.5T480-797q-131 0-222.5 91.5T166-483q0 131 91.5 222.5T480-169q131 0 222.5-91.5T794-483q0-13 1.5-26t4.5-26l64 22q-9 66-9 113 0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm-60-240L260-480l57-57 103 103 400-400 57 57-457 457Z"/></svg>
+                <span>Approvals</span>
+            </a>
+
+            <a href="{% url 'mfa_index' %}" class="sidebar-link">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z"/></svg>
+                <span>Security</span>
+            </a>
+
+            <a href="#" class="sidebar-link mobile-only" onclick="toggleMoreMenu(event)">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M240-400q-33 0-56.5-23.5T160-480q33 0 56.5-23.5T240-560q33 0 56.5 23.5T320-480q33 0-56.5 23.5T240-400Z"/></svg>
+                <span>More</span>
+            </a>
+
+            <div class="desktop-only" style="margin-top: auto;">
+                <a href="{% url 'account_logout' %}" class="sidebar-link" style="color: #f87171;">
+                    <svg fill="#f87171" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <div id="more-menu" class="more-menu">
+        <div class="more-sheet">
+            <h3 style="margin-top:0">Account Options</h3>
+            <hr>
+            <a href="{% url 'account_logout' %}" style="color:red; text-decoration:none; display:block; padding: 1rem 0;">Logout</a>
+            <button onclick="toggleMoreMenu()" style="width:100%; padding:10px; margin-top:10px;">Close</button>
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        <main class="content-area">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        let menuOpen = false;
+        function toggleMoreMenu(e) {
+            if(e) e.preventDefault();
+            const menu = document.getElementById('more-menu');
+            menuOpen = !menuOpen;
+            menu.classList.toggle('show', menuOpen);
+        }
+    </script>
+</body>
+</html>
