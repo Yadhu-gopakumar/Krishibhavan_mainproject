@@ -10,9 +10,10 @@ urlpatterns = [
     path("admin/", admin.site.urls), 
     path('accounts/', include('apps.accounts.urls')),
     path('account/', include('allauth.urls')),      # This provides 'account_signup' and others
+    path("officer/", include('apps.officer.urls')),  
+
     path('account/mfa/', include('allauth.mfa.urls')),
 
-    path("officer/", include('apps.officer.urls')),  
     path('', include('apps.farmer.urls')),
     path('', include('apps.weather.urls')),
     path("market/", include('apps.market.urls')),

@@ -102,10 +102,14 @@ LOGIN_URL = '/accounts/login/'
 ACCOUNT_EMAIL_VERIFICATION = "none" 
 
 # Ensure this is the correct path to your adapter
-ACCOUNT_ADAPTER = 'apps.accounts.adapters.AccountAdapter'
+# ACCOUNT_ADAPTER = 'apps.accounts.adapters.AccountAdapter'
+ACCOUNT_ADAPTER = "apps.accounts.adapters.AccountAdapter"
+MFA_ADAPTER = "apps.accounts.adapters.MyMFAAdapter"
+
 ACCOUNT_AUTHENTICATED_LOGIN_REDIRECTS = True
 # settings.py
-ACCOUNT_EMAIL_REQUIRED = True
+# ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*']
 
 # This is the key: if you aren't sending verification emails, 
 # Allauth needs to be told to trust the email provided.

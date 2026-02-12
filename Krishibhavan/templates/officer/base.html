@@ -1,198 +1,326 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{% block head_title %}Officer Portal{% endblock %}</title>
-    
+
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
-    
+
     <style>
         :root {
-            --agri-primary: #1b4332;
-            --agri-accent: #4ade80;
             --sidebar-width: 260px;
-            --bottom-nav-height: 70px;
+            --bottom-nav-height: 72px;
+            --agri-primary: #132a13;
+            --agri-accent: #6dff99;
+            --bg-body: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --transition: 250ms cubic-bezier(0.4, 0, 0.2, 1);
         }
-
+    
         body {
             margin: 0;
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
         }
-
-        /* Desktop Sidebar */
+    
+        /* --- Desktop Sidebar --- */
         .app-sidebar {
             width: var(--sidebar-width);
             background: var(--agri-primary);
             color: white;
             position: fixed;
-            top: 0;
-            left: 0;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
+            top: 0; left: 0; height: 100vh;
+            display: flex; flex-direction: column;
             z-index: 1000;
+            box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
         }
-
+    
         .sidebar-header {
-            padding: 1.5rem;
+            padding: 1.75rem 1.5rem;
             font-weight: 700;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 1.15rem;
+            background: rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-
+    
         .sidebar-nav {
             flex: 1;
-            padding: 1rem 0;
+            padding: 1.25rem 0.75rem;
             display: flex;
             flex-direction: column;
+            gap: 4px;
         }
-
+    
         .sidebar-link {
             display: flex;
             align-items: center;
-            padding: 12px 20px;
-            color: rgba(255,255,255,0.7);
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.7);
             text-decoration: none;
-            gap: 12px;
-            transition: 0.3s;
+            gap: 14px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: var(--transition);
         }
-
-        .sidebar-link svg { fill: rgba(255,255,255,0.7); }
-
-        .sidebar-link:hover, .sidebar-link.active {
-            background: rgba(255,255,255,0.1);
-            color: var(--agri-accent);
+    
+        .sidebar-link svg { fill: currentColor; width: 22px; height: 22px; }
+        .sidebar-link:hover { background: rgba(255, 255, 255, 0.05); color: white; }
+        .sidebar-link.active { background: rgba(109, 255, 153, 0.15); color: var(--agri-accent); }
+    
+        /* --- Main Wrapper --- */
+        .main-wrapper { margin-left: var(--sidebar-width); min-height: 100vh; }
+        .content-area { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+    
+        /* --- Mobile More Menu (Bottom Sheet) --- */
+        .more-menu {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0);
+            z-index: 2000;
+            visibility: hidden;
+            display: flex;
+            align-items: flex-end;
+            transition: background 0.3s ease, visibility 0.3s;
         }
-        
-        .sidebar-link.active svg { fill: var(--agri-accent); }
-
-        /* Main Wrapper */
-        .main-wrapper {
-            margin-left: var(--sidebar-width);
-            min-height: 100vh;
-            padding-bottom: 2rem;
+    
+        .more-menu.show { visibility: visible; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); }
+    
+        .more-sheet {
+            width: 100%;
+            background: white;
+            border-radius: 24px 24px 0 0;
+            padding: 1rem 1rem 2rem;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-
-        /* Mobile Adjustments */
+    
+        .more-menu.show .more-sheet { transform: translateY(0); }
+    
+        .sheet-handle { width: 40px; height: 4px; background: #e2e8f0; border-radius: 10px; margin: 0 auto 1rem; }
+    
+        /* Grid layout for mobile icons */
+        .sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+    
+        .sheet-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 8px;
+            text-decoration: none;
+            color: #475569;
+            border-radius: 16px;
+            transition: background 0.2s;
+            gap: 8px;
+        }
+    
+        .sheet-item svg { width: 28px; height: 28px; fill: #64748b; transition: 0.2s; }
+        .sheet-item span { font-size: 12px; font-weight: 600; text-align: center; }
+        .sheet-item:active { background: #f1f5f9; }
+        .sheet-item.active { color: var(--agri-primary); }
+        .sheet-item.active svg { fill: var(--agri-primary); }
+        .sheet-item.logout { color: #ef4444; }
+        .sheet-item.logout svg { fill: #ef4444; }
+    
+        .sheet-close {
+            width: 100%;
+            margin-top: 1rem;
+            padding: 14px;
+            border: none;
+            background: #f1f5f9;
+            border-radius: 12px;
+            color: #64748b;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    
+        /* --- Mobile Adjustments --- */
         @media (max-width: 768px) {
             .app-sidebar {
-                top: auto;
-                bottom: 0;
-                width: 100%;
-                height: var(--bottom-nav-height);
-                flex-direction: row;
-                border-top: 1px solid #e2e8f0;
-                background: white; /* Bottom nav usually looks better white on mobile */
+                top: auto; bottom: 0; width: 100%; height: var(--bottom-nav-height);
+                flex-direction: row; background: white; border-top: 1px solid #e2e8f0;
             }
-
-            .sidebar-header { display: none; }
-
-            .sidebar-nav {
-                flex-direction: row;
-                justify-content: space-around;
-                width: 100%;
-                padding: 0;
-            }
-
+    
+            .sidebar-header, .desktop-only { display: none; }
+    
+            .sidebar-nav { flex-direction: row; padding: 0; }
+    
             .sidebar-link {
-                flex-direction: column;
-                padding: 8px 0;
-                font-size: 10px;
-                color: #64748b;
-                gap: 4px;
-                flex: 1;
+                flex-direction: column; flex: 1; padding: 10px 0; font-size: 10px;
+                color: var(--text-muted); gap: 4px; border-radius: 0;
             }
-
-            .sidebar-link svg { fill: #64748b; }
-            
+    
+            .sidebar-link svg { fill: var(--text-muted); width: 24px; height: 24px; }
+    
             .sidebar-link.active {
-                background: transparent;
+                background: transparent !important;
                 color: var(--agri-primary);
             }
+    
             .sidebar-link.active svg { fill: var(--agri-primary); }
-
-            .main-wrapper {
-                margin-left: 0;
-                padding-bottom: var(--bottom-nav-height);
-            }
-
-            .mobile-only { display: flex; }
-            .desktop-only { display: none; }
+    
+            .main-wrapper { margin-left: 0; padding-bottom: var(--bottom-nav-height); }
+            .content-area { padding: 1rem; }
         }
-
+    
         @media (min-width: 769px) {
             .mobile-only { display: none; }
         }
-
-        /* More Menu Sheet */
-        .more-menu {
-            position: fixed;
-            bottom: -100%;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 2000;
-            transition: 0.3s;
-            display: flex;
-            align-items: flex-end;
-        }
-        .more-menu.show { bottom: 0; }
-        
-        .more-sheet {
-            background: white;
-            width: 100%;
-            border-radius: 20px 20px 0 0;
-            padding: 2rem 1rem;
-        }
     </style>
 </head>
+
 <body>
 
     <aside class="app-sidebar">
         <div class="sidebar-header">
             <span>Krishibhavan Officer</span>
         </div>
-        
+
         <nav class="sidebar-nav">
-            <a href="{% url 'officer:officer-home' %}" class="sidebar-link {% if request.resolver_match.url_name == 'officer-home' %}active{% endif %}">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Z"/></svg>
+            <a href="{% url 'officer:officer-home' %}"
+                class="sidebar-link {% if request.resolver_match.url_name == 'officer-home' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">
+                    <path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Z" />
+                </svg>
                 <span>Dashboard</span>
             </a>
 
-            <a href="#" class="sidebar-link">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q65 0 123 19t107 53l-58 59q-38-23-82-35.5T480-797q-131 0-222.5 91.5T166-483q0 131 91.5 222.5T480-169q131 0 222.5-91.5T794-483q0-13 1.5-26t4.5-26l64 22q-9 66-9 113 0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm-60-240L260-480l57-57 103 103 400-400 57 57-457 457Z"/></svg>
-                <span>Approvals</span>
+            <a href="{% url 'officer:farmer-list' %}"
+                class="sidebar-link {% if request.resolver_match.url_name == 'farmer-list' %}active{% endif %}">
+
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">
+                    <path
+                        d="M480-480q-66 0-113-47.5T320-640q0-66 47.5-113t112.5-47q66 0 113 47.5T640-640q0 66-47.5 113T480-480ZM160-160v-32q0-34 17.5-62.5T224-298q62-31 126-46.5T480-360q66 0 130 15.5T736-298q29 15 46.5 43.5T800-192v32H160Z" />
+                </svg>
+                <span>Farmers</span>
             </a>
 
-            <a href="{% url 'mfa_index' %}" class="sidebar-link">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z"/></svg>
-                <span>Security</span>
+            <a href="{% url 'officer:work-diary' %}"
+                class="sidebar-link {% if request.resolver_match.url_name == 'work-diary' %}active{% endif %}">
+
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">
+                    <path
+                        d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm80-80h400v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Z" />
+                </svg>
+                <span>Work Diary</span>
             </a>
+
+            <div class="desktop-only">
+                <a href="{% url 'officer:group-list' %}"
+                    class="sidebar-link {% if request.resolver_match.url_name == 'group-list' %}active{% endif %}">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3">
+                        <path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z"/></svg>
+                    <span>Groups</span>
+                </a>
+                <a href="{% url 'officer:crop-list' %}" 
+                    class="sidebar-link {% if request.resolver_match.url_name == 'crop-list' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3">
+                        <path d="M440-120v-319q-64 0-123-24.5T213-533q-45-45-69-104t-24-123v-80h80q63 0 122 24.5T426-746q31 31 51.5 68t31.5 79q5-7 11-13.5t13-13.5q45-45 104-69.5T760-720h80v80q0 64-24.5 123T746-413q-45 45-103.5 69T520-320v200h-80Zm0-400q0-48-18.5-91.5T369-689q-34-34-77.5-52.5T200-760q0 48 18 92t52 78q34 34 78 52t92 18Zm80 120q48 0 91.5-18t77.5-52q34-34 52.5-78t18.5-92q-48 0-92 18.5T590-569q-34 34-52 77.5T520-400Zm0 0Zm-80-120Z"/></svg>         
+                               <span>Crops</span>
+                </a>
+                <a href="{% url 'officer:scheme-list' %}"
+                    class="sidebar-link {% if request.resolver_match.url_name == 'scheme-list' %}active{% endif %}">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">
+                        <path
+                            d="M200-120v-560h560v560H200Zm80-80h400v-400H280v400Zm160-120 120-160-90-120-120 160 90 120Z" />
+                    </svg>
+                    <span>Schemes</span>
+                </a>
+                <a href="{% url 'officer:notification-list' %}"
+                    class="sidebar-link {% if request.resolver_match.url_name == 'notification-list' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">
+                        <path
+                            d="M160-200v-80h80v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q80 20 130 84.5T720-560v280h80v80H160Zm320-300Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-280h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Z" />
+                    </svg>
+                    <span>Notifications</span>
+                </a>
+                <a href="{% url 'mfa_index' %}"
+                    class="sidebar-link {% if request.path|slice:':12' == '/account/mfa' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">
+                        <path
+                            d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z" />
+                    </svg>
+                    <span>Security</span>
+                </a>
+            </div>
 
             <a href="#" class="sidebar-link mobile-only" onclick="toggleMoreMenu(event)">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M240-400q-33 0-56.5-23.5T160-480q33 0 56.5-23.5T240-560q33 0 56.5 23.5T320-480q33 0-56.5 23.5T240-400Z"/></svg>
-                <span>More</span>
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+                    fill="#e3e3e3">
+                    <path
+                        d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z" />
+                </svg> <span>More</span>
             </a>
 
             <div class="desktop-only" style="margin-top: auto;">
-                <a href="{% url 'account_logout' %}" class="sidebar-link" style="color: #f87171;">
-                    <svg fill="#f87171" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
+                <a href="{% url 'account_logout' %}" class="sidebar-link" style="color: #fca5a5;">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">
+                        <path
+                            d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z" />
+                    </svg>
                     <span>Logout</span>
                 </a>
             </div>
         </nav>
     </aside>
 
-    <div id="more-menu" class="more-menu">
-        <div class="more-sheet">
-            <h3 style="margin-top:0">Account Options</h3>
-            <hr>
-            <a href="{% url 'account_logout' %}" style="color:red; text-decoration:none; display:block; padding: 1rem 0;">Logout</a>
-            <button onclick="toggleMoreMenu()" style="width:100%; padding:10px; margin-top:10px;">Close</button>
+    <div id="more-menu" class="more-menu" onclick="toggleMoreMenu()">
+        <div class="more-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+    
+            <div class="sheet-grid">
+                <a href="{% url 'officer:scheme-list' %}" class="sheet-item {% if request.resolver_match.url_name == 'scheme-list' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M200-120v-560h560v560H200Zm80-80h400v-400H280v400Zm160-120 120-160-90-120-120 160 90 120Z" /></svg>
+                    <span>Schemes</span>
+                </a>
+    
+                <a href="{% url 'officer:notification-list' %}" class="sheet-item {% if request.resolver_match.url_name == 'notification-list' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M160-200v-80h80v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q80 20 130 84.5T720-560v280h80v80H160Zm320-300Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-280h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Z" /></svg>
+                    <span>Notifications</span>
+                </a>
+    
+                <a href="{% url 'officer:group-list' %}" class="sheet-item {% if request.resolver_match.url_name == 'group-list' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z"/></svg>                  
+                      <span>Groups</span>
+                </a>
+    
+                <a href="{% url 'officer:crop-list' %}" class="sheet-item {% if request.resolver_match.url_name == 'crop-list' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M440-120v-319q-64 0-123-24.5T213-533q-45-45-69-104t-24-123v-80h80q63 0 122 24.5T426-746q31 31 51.5 68t31.5 79q5-7 11-13.5t13-13.5q45-45 104-69.5T760-720h80v80q0 64-24.5 123T746-413q-45 45-103.5 69T520-320v200h-80Zm0-400q0-48-18.5-91.5T369-689q-34-34-77.5-52.5T200-760q0 48 18 92t52 78q34 34 78 52t92 18Zm80 120q48 0 91.5-18t77.5-52q34-34 52.5-78t18.5-92q-48 0-92 18.5T590-569q-34 34-52 77.5T520-400Zm0 0Zm-80-120Z"/></svg>         
+                               <span>Crops</span>
+                </a>
+    
+                <a href="{% url 'mfa_index' %}" class="sheet-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z" /></svg>
+                    <span>Security</span>
+                </a>
+    
+                <a href="#" class="sheet-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Z" /></svg>
+                    <span>Profile</span>
+                </a>
+            </div>
+    
+            <hr style="opacity: 0.1; margin: 15px 0;">
+    
+            <a href="{% url 'account_logout' %}" class="sheet-item logout">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z" /></svg>
+                <span>Logout</span>
+            </a>
+    
+            <button class="sheet-close" onclick="toggleMoreMenu()">Close</button>
         </div>
     </div>
 
@@ -205,11 +333,20 @@
     <script>
         let menuOpen = false;
         function toggleMoreMenu(e) {
-            if(e) e.preventDefault();
+            if (e) e.preventDefault();
             const menu = document.getElementById('more-menu');
             menuOpen = !menuOpen;
             menu.classList.toggle('show', menuOpen);
+
+            // Toggle body scroll to prevent layout jumping
+            document.body.style.overflow = menuOpen ? 'hidden' : '';
         }
+
+        // Close menu if user hits ESC key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && menuOpen) toggleMoreMenu();
+        });
     </script>
 </body>
+
 </html>

@@ -10,20 +10,15 @@ import json
 from .models import FarmerProfile
 from django.db import transaction
 from django.contrib.messages import get_messages
-import re
 from apps.farmer.models import FarmerPlot
-User = get_user_model()
 from django.db.models import Sum
-import json
 from .utils import encrypt_data,decrypt_data
+from allauth.account.views import LoginView
+from django.urls import reverse_lazy
+from django.utils.encoding import force_str
+import re
 
-
-
-import json
-from django.shortcuts import render
-from django.urls import reverse
-from django.http import HttpResponse
-from django.contrib.auth import authenticate, login
+User = get_user_model()
 
 def login_view(request):
     if request.method == "POST":
@@ -70,71 +65,8 @@ def login_view(request):
         return htmx_error("Incorrect PIN")
 
     return render(request, "accounts/auth/login_page.html")
-# def login_view(request):
-#     def htmx_error(msg):
-#           response = HttpResponse(status=200) 
-#           response["HX-Trigger"] = json.dumps({"registrationError": msg})
-#           return response
 
-#     if request.method == "POST":
-#         identifier = request.POST.get("identifier", "").strip()
-#         pin = request.POST.get("password", "").strip()
 
-#         def htmx_error(msg):
-#             response = HttpResponse(status=200)
-#             response["HX-Trigger"] = json.dumps({"loginError": msg})
-#             return response
-
-#         if not identifier or len(pin) != 4:
-#             return htmx_error("Please enter a valid identifier and 4-digit PIN")
-
-#         try:
-#             user = User.objects.get(email=identifier) if "@" in identifier else User.objects.get(username=identifier)
-#         except User.DoesNotExist:
-#             return htmx_error("Invalid credentials")
-
-#         # Specific check for Farmers (using your business logic)
-#         if "@" in identifier and user.role == "farmer":
-#             return htmx_error("Farmers must login using phone number")
-
-#         auth_user = authenticate(request, username=user.username, password=pin)
-
-#         if auth_user:
-#             login(request, auth_user)
-        
-
-#             # Determine Greeting based on Role
-#             # Determine the target URL based on role
-#             if auth_user.role in ["officer", "sub_officer"]:
-#                 target_url = reverse("officer:officer-home")
-#                 role_display = "Officer"
-#             else:
-#                 target_url = reverse("farmer:home")
-#                 role_display = auth_user.first_name
-
-#             # SUCCESS: Return a trigger with the URL and name
-#             response = HttpResponse(status=200)
-#             response["HX-Trigger"] = json.dumps({
-#                 "loginSuccess": {
-#                     "url": target_url,
-#                     "name": role_display
-#                 }
-#             })
-#             return response
-        
-#         return htmx_error("Invalid PIN")
-
-#     return render(request, "accounts/auth/login_page.html")
-
-from allauth.account.views import LoginView
-from django.urls import reverse_lazy
-
-# apps/accounts/views.py
-import json
-from allauth.account.views import LoginView
-from django.urls import reverse_lazy
-from django.http import HttpResponse
-from django.utils.encoding import force_str
 
 class OfficerLoginView(LoginView):
     template_name = "accounts/auth/officer_login.html"
@@ -148,7 +80,7 @@ class OfficerLoginView(LoginView):
         response = super().form_valid(form)
         
         if self.request.headers.get("HX-Request"):
-            # Prepare data for your JS "Success" modal
+            # Prepare data for JS "Success" modal
             # force_str ensures the proxy object is converted to a string
             success_data = {
                 "loginSuccess": {
@@ -163,20 +95,11 @@ class OfficerLoginView(LoginView):
             
         return response
 
-from django.shortcuts import redirect
 
 def account_redirect_view(request):
     if request.user.role in ["officer", "sub_officer"]:
         return redirect("officer:officer-home")
     return redirect("farmer:home")
-
-# In your urls.py, you would use:
-# path('officer/login/', views.OfficerLoginView.as_view(), name='officer_login'),
-from django.db import transaction
-from django.db import transaction
-import re
-import json
-from django.http import HttpResponse
 
 def register_view(request):
     if request.method == "POST":
@@ -193,7 +116,7 @@ def register_view(request):
         # 2. Extract Common Data
         email = data.get("email", "").strip()
         first_name = data.get("first_name", "").strip() 
-        last_name = data.get("last_name", "").strip() # Secretary Name for groups
+        last_name = data.get("last_name", "").strip() 
         phone = data.get("phone", "").strip()
         pin = data.get("password", "")
         confirm_pin = data.get("password1", "")
