@@ -1,0 +1,28 @@
+{% extends "officer/base.html" %}
+{% block content %}
+
+<div style="padding:2rem;">
+    <h2>Cash Memos</h2>
+
+    <table border="1" width="100%" cellpadding="8">
+        <tr>
+            <th>Farmer</th>
+            <th>Amount</th>
+            <th>Status</th>
+        </tr>
+
+        {% for memo in memos %}
+        <tr>
+            <td>{{ memo.farmer.name }}</td>
+            <td>{{ memo.amount }}</td>
+            <td>Approved</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">No records found.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}
