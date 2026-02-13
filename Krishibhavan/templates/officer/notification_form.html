@@ -1,0 +1,64 @@
+{% extends "officer/base.html" %}
+
+{% block content %}
+<style>
+    .form-card {
+        background: white;
+        max-width: 700px;
+        margin: 2rem auto;
+        padding: 2.5rem;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label {
+        display: block;
+        font-weight: 700;
+        color: #132a13;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    .btn-save {
+        background: #132a13;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        width: 70%;
+        transition: 0.2s;
+    }
+    .btn-save:hover { background: #0a1a0a; }
+</style>
+
+<div class="form-card">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="margin:0; font-size: 1.5rem; color: #132a13;">Create Notification</h1>
+        <p style="color: #64748b;">This notification will be visible to all users for 30 days.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+                <p style="color: #ef4444; font-size: 0.8rem; margin-top: 4px;">{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn-save">Publish Notification</button>
+            <a href="{% url 'officer:notification-list' %}" class="btn-setup" 
+               style="background: #f1f5f9; color: #475569; text-decoration: none; text-align: center; flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 600;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
