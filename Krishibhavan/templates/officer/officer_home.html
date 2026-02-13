@@ -1,0 +1,108 @@
+{% extends "officer/base.html" %}
+
+{% block content %}
+<style>
+    .dashboard-header {
+        padding: 2rem 1.5rem;
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 2rem;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+    }
+
+    .alert-card {
+        background: #fff5f5;
+        border-left: 4px solid #f87171;
+        padding: 1.25rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .alert-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #991b1b;
+    }
+
+    .btn-setup {
+        background: #b91c1c;
+        color: white;
+        padding: 0.6rem 1.2rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .btn-setup:hover { background: #991b1b; }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        transition: transform 0.2s;
+    }
+
+    .stat-card:hover { transform: translateY(-2px); }
+
+    .stat-label { color: #64748b; font-size: 0.875rem; font-weight: 500; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; color: #1e293b; margin-top: 0.5rem; }
+</style>
+
+<div class="dashboard-header">
+    <div class="container">
+        <h1 style="margin:0; font-size: 1.75rem; color: #1e293b;">Officer Dashboard</h1>
+        <p style="margin: 0.5rem 0 0; color: #64748b;">Welcome back, {{ user.get_full_name|default:user.username }}</p>
+    </div>
+</div>
+
+<div class="container">
+    {% if not mfa_enabled %}
+    <div class="alert-card">
+        <div class="alert-content">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <div>
+                <strong style="display:block">Security Action Required</strong>
+                <span style="font-size: 0.9rem; opacity: 0.9;">Protect your account with Two-Factor Authentication.</span>
+            </div>
+        </div>
+        <a href="{% url 'mfa_activate_totp' %}" class="btn-setup">Setup Now</a>
+    </div>
+    {% endif %}
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Pending Approvals</div>
+            <div class="stat-value">12</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active Farmers</div>
+            <div class="stat-value">148</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Visits Scheduled</div>
+            <div class="stat-value">4</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "officer/base.html" %}
+{% block content %}
+
+<div style="padding:2rem;">
+    <h2>Work Diary</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        <textarea name="description" rows="4" style="width:100%;" required></textarea>
+        <button type="submit">Add Entry</button>
+    </form>
+
+    <hr>
+
+    {% for entry in entries %}
+        <div style="margin-bottom:10px;">
+            <strong>{{ entry.created_at }}</strong>
+            <p>{{ entry.description }}</p>
+        </div>
+    {% empty %}
+        <p>No entries yet.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

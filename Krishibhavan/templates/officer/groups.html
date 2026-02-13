@@ -1,0 +1,27 @@
+{% extends "officer/base.html" %}
+
+{% block content %}
+<div class="page-header" style="background: white; padding: 1.5rem; border-radius: 16px; margin-bottom: 2rem; border: 1px solid #e2e8f0;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+        <div>
+            <h1 style="margin:0; font-size: 1.5rem;">Farmer Groups</h1>
+            <p style="color: #64748b;">Manage and monitor registered agricultural groups</p>
+        </div>
+        <a id="export-btn" href="#" class="btn-setup" style="background: #132a13; display: flex; align-items: center; gap: 8px; color:white; padding: 10px 16px; border-radius: 8px; text-decoration: none;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Export Groups
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+        <input type="text" name="search" class="search-input" placeholder="Search by group name, phone or address..." 
+               hx-get="{% url 'officer:group-list' %}" 
+               hx-trigger="keyup changed delay:500ms" 
+               hx-target="#group-results">
+    </div>
+</div>
+
+<div id="group-results">
+    {% include "officer/partials/group_table.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "accounts/auth/auth_base.html" %}
+
+{% block content %}
+<style>
+    /* Disable button and change cursor during HTMX request */
+    #osubmit-btn.htmx-request {
+        opacity: 0.6;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+</style>
+<div class="auth-card-content">
+    <div class="auth-header-section" style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="color: #1b4332; margin-bottom: 0.5rem;">Officer Portal</h2>
+        <p class="subtitle" style="color: #64748b;">Secure access for Krishibhavan Staff</p>
+    </div>
+
+    {% if form.errors %}
+    <div class="error-container" style="background: #fef2f2; border: 1px solid #fee2e2; color: #991b1b; padding: 12px 16px; border-radius: 12px; margin-bottom: 1.5rem; font-size: 0.9rem; display: flex; align-items: flex-start; gap: 10px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <div>
+            <strong style="display: block; margin-bottom: 2px;">Login failed</strong>
+            {{ form.non_field_errors.0|default:"Please check your credentials and try again." }}
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'accounts:officer_login' %}" hx-indicator="#submit-btn">
+        {% csrf_token %}
+        
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #374151;">Official Email</label>
+            <input type="text" name="login" required 
+                   placeholder="e.g. name@kerala.gov.in"
+                   style="width: 100%; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 1rem; transition: border-color 0.2s;"
+                   onfocus="this.style.borderColor='#22c55e'">
+        </div>
+      
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #374151;">Password</label>
+            <div style="position: relative;">
+                <input type="password" name="password" required 
+                       placeholder="••••••••"
+                       style="width: 100%; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 1rem; transition: border-color 0.2s;"
+                       onfocus="this.style.borderColor='#22c55e'">
+            </div>
+        </div>
+      
+        <button type="submit" id="osubmit-btn" class="btn-primary" 
+                style="width: 100%; background: #1b4332; color: white; padding: 14px; border-radius: 12px; border: none; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s;">
+            <span class="btn-text">Sign In</span>
+        </button>
+    </form>
+
+    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #f1f5f9; text-align: center;">
+        <p class="switch-link" style="font-size: 0.9rem; color: #64748b;">
+            Are you a Farmer? 
+            <a href="{% url 'accounts:login' %}" style="color: #48752C; font-weight: 600; text-decoration: none;">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
