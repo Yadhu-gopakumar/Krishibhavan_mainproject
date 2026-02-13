@@ -1,6 +1,7 @@
 {% extends "components/base.html" %}
 
 {% block content %}
+<<<<<<< Updated upstream
 <div class="max-w-6xl mx-auto p-4 space-y-6">
 
   <h2 class="text-xl font-semibold text-gray-700">
@@ -21,7 +22,62 @@
     hx-trigger="load"
     hx-swap="innerHTML">
     Loading forecast...
+=======
+<div class="weather-page">
+  <h2 class="weather-heading">Weather – Nedumkunnam Krishi Bhavan</h2>
+
+  <div class="weather-grid">
+      <div class="weather-card" 
+           hx-get="{% url 'weather-current' %}" 
+           hx-trigger="load" hx-swap="innerHTML">
+           Loading weather...
+      </div>
+
+      <div class="weather-card recommendation-card"
+           hx-get="{% url 'weather-recommendation' %}"
+           hx-trigger="load" hx-swap="innerHTML">
+           Analyzing soil & climate data...
+      </div>
   </div>
 
+  <div class="weather-card chart-card">
+    <h3>Temp & Rainfall Trends (Last 30 Days)</h3>
+    <canvas id="weatherChart"></canvas>
+  </div>
+
+  <div class="weather-card"
+       hx-get="{% url 'weather-forecast' %}"
+       hx-trigger="load" hx-swap="innerHTML">
+       Loading forecast...
+>>>>>>> Stashed changes
+  </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Fetch data and render chart
+  fetch("{% url 'weather-chart-data' %}")
+    .then(response => response.json())
+    .then(data => {
+      const ctx = document.getElementById('weatherChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: 'Temperature (°C)',
+            data: data.temps,
+            borderColor: '#ff6384',
+            tension: 0.4
+          }, {
+            label: 'Rainfall (mm)',
+            data: data.rains,
+            borderColor: '#36a2eb',
+            borderDash: [5, 5],
+            tension: 0.4
+          }]
+        }
+      });
+    });
+</script>
 {% endblock %}
