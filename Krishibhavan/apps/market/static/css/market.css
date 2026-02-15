@@ -6,49 +6,54 @@
     min-height: 100vh;
 }
 
-/* Header */
+/* Header Container */
 .page-header {
     display: flex;
     align-items: center;
-    gap: 12px;
     padding: 16px;
     background: white;
     box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    /* Pushes the date picker to the far right automatically */
+    justify-content: space-between; 
 }
 
-.page-header h1 {
+/* --- FIX: Aligns Button and Title Side-by-Side --- */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left h1 {
     font-size: 18px;
     font-weight: 600;
+    margin: 0;
 }
 
 .back-btn {
     background: none;
     border: none;
-    font-size: 20px;
+    font-size: 22px;
     cursor: pointer;
+    padding: 0;
+    color: #333;
 }
 
-/* Action card */
-.action-card {
-    padding: 16px;
+/* Date Picker (Right Side) */
+.filter-card {
+    /* No margin needed if using justify-content: space-between on parent */
+    display: flex;
+    align-items: center;
 }
 
-.primary-btn {
-    width: 100%;
-    padding: 14px;
-    background: #2f855a;
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    cursor: pointer;
+.date-input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
 }
 
-.primary-btn:hover {
-    background: #276749;
-}
-
-/* Table */
+/* Table Styles */
 .table-card {
     margin: 16px;
     background: white;
@@ -60,6 +65,7 @@
 table {
     width: 100%;
     border-collapse: collapse;
+    white-space: nowrap;
 }
 
 thead {
@@ -74,6 +80,24 @@ th, td {
 
 th {
     font-weight: 600;
+    color: #4a5568;
+    vertical-align: bottom;
+}
+
+/* Unit Text (₹/Quintal) */
+th small {
+    display: block;
+    font-size: 11px;
+    color: #718096;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+/* Highlight Modal Price */
+.price-highlight {
+    font-weight: 700;
+    color: #2f855a;
+    background-color: #f0fff4;
 }
 
 tbody tr:nth-child(even) {
@@ -84,4 +108,13 @@ tbody tr:nth-child(even) {
     text-align: center;
     padding: 20px;
     color: #666;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 600px) {
+    .page-header {
+        flex-direction: row; /* Keep row even on mobile */
+        flex-wrap: wrap;     /* Allow wrapping if title is very long */
+        gap: 10px;
+    }
 }
