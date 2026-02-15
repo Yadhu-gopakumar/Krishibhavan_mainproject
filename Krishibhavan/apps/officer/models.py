@@ -1,3 +1,113 @@
 from django.db import models
+from django.contrib.auth.models import User
+from django.conf import settings
+import urllib.parse as urlparse
+from urllib.parse import urlparse, parse_qs
 
-# Create your models here.
+
+class Notification(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    pdf = models.FileField(upload_to="notifications/pdfs/", blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+
+class GalleryItem(models.Model):
+    MEDIA_CHOICES = [
+        ('image', 'Image'),
+        ('video', 'Video'),
+    ]
+
+    title = models.CharField(max_length=150, blank=True)
+    media_type = models.CharField(max_length=10, choices=MEDIA_CHOICES, default='image')
+    
+    image = models.ImageField(upload_to="gallery/", blank=True, null=True)
+    
+    video_url = models.URLField(max_length=300, blank=True, null=True, help_text="Enter YouTube Video URL")
+    
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-uploaded_at']
+
+    def __str__(self):
+        return self.title or f"{self.media_type.capitalize()} Item"
+
+    from urllib.parse import urlparse, parse_qs
+
+    @property
+    def youtube_id(self):
+        if not self.video_url:
+            return None
+
+        parsed = urlparse(self.video_url)
+
+        # youtube.com/watch?v=ID
+        if parsed.hostname in ("www.youtube.com", "youtube.com"):
+            if parsed.path == "/watch":
+                return parse_qs(parsed.query).get("v", [None])[0]
+
+            # youtube.com/embed/ID or /shorts/ID
+            if parsed.path.startswith(("/embed/", "/shorts/")):
+                return parsed.path.split("/")[2]
+
+        # youtu.be/ID
+        if parsed.hostname == "youtu.be":
+            return parsed.path.lstrip("/")
+
+        return None
+
+
+
+class CashMemo(models.Model):
+    officer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        editable=False  
+    )
+    date = models.DateField(auto_now_add=True)
+
+    opening_cash = models.DecimalField(max_digits=10, decimal_places=2)
+    closing_cash = models.DecimalField(
+        max_digits=10, decimal_places=2,
+        blank=True, null=True
+    )
+
+    class Meta:
+        unique_together = ("officer", "date")
+
+    def balance_difference(self):
+        if self.closing_cash is not None:
+            return self.closing_cash - self.opening_cash
+        return None
+
+    def __str__(self):
+        return f"{self.date} - {self.officer}"
+
+
+
+class Scheme(models.Model):
+    CASTE_CHOICES = [
+        ("general", "General"),
+        ("sc", "SC"),
+        ("st", "ST"),
+        ("obc", "OBC"),
+        ("all", "All Castes"),
+    ]
+
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+
+    castes = models.CharField(
+        max_length=100,
+        help_text="Comma-separated values like: general,sc or all"
+    )
+
+    document = models.FileField(upload_to="schemes/", blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title

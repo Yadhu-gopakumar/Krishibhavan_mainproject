@@ -18,6 +18,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
+MANDI_API_KEY = os.getenv("MANDI_API_KEY")
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -28,7 +30,7 @@ SECRET_KEY = 'django-insecure-gulxa+xulmob(6&2#6s^l$n5#iigjemem_i#_cvh3q-ryj@vk3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
@@ -36,6 +38,14 @@ OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 # Application definition
 
 INSTALLED_APPS = [
+    # Project apps
+    'apps.accounts.apps.AccountsConfig',
+    'apps.farmer.apps.FarmerConfig',
+    'apps.weather.apps.WeatherConfig',
+    'apps.officer.apps.OfficerConfig',
+    'apps.market.apps.MarketConfig',
+    'apps.ekart.apps.EkartConfig',
+
 
     "admin_interface",
     "colorfield",
@@ -47,13 +57,15 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # Project apps
-    'apps.accounts.apps.AccountsConfig',
-    'apps.farmer.apps.FarmerConfig',
-    'apps.weather.apps.WeatherConfig',
+
+    'allauth',
+    'allauth.account',
+    'allauth.mfa',  # The engine for 2FA
+
+   
 ]
 AUTH_USER_MODEL = "accounts.User"
-
+SITE_ID = 1
 
 X_FRAME_OPTIONS = "SAMEORIGIN"
 SILENCED_SYSTEM_CHECKS = ["security.W019"]
@@ -65,12 +77,50 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'Krishibhavan.urls'
 
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
 
 
+
+MFA_SUPPORTED_TYPES = ['totp']
+MFA_TOTP_ISSUER = "nk-krishibhavan"
+# ACCOUNT_ADAPTER = 'apps.accounts.adapters.MyRoleBasedAdapter'
+# settings.py
+ACCOUNT_ALLOW_ASYNC_UNAUTHENTICATED_ACCESS = True # Helpful for HTMX flows
+ACCOUNT_ALLOW_REGISTRATION = False
+# settings.py
+LOGIN_REDIRECT_URL = "accounts.account_redirect_view"
+LOGIN_URL = '/accounts/login/'
+# If you don't want officers to have to click a link in an email to login:
+ACCOUNT_EMAIL_VERIFICATION = "none" 
+
+# Ensure this is the correct path to your adapter
+# ACCOUNT_ADAPTER = 'apps.accounts.adapters.AccountAdapter'
+ACCOUNT_ADAPTER = "apps.accounts.adapters.AccountAdapter"
+MFA_ADAPTER = "apps.accounts.adapters.MyMFAAdapter"
+
+ACCOUNT_AUTHENTICATED_LOGIN_REDIRECTS = True
+# settings.py
+# ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*']
+
+# This is the key: if you aren't sending verification emails, 
+# Allauth needs to be told to trust the email provided.
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+# Allauth settings
+# ACCOUNT_AUTHENTICATION_METHOD = "email"
+# ACCOUNT_EMAIL_REQUIRED = True
+# ACCOUNT_USERNAME_REQUIRED = False
+# ACCOUNT_USER_MODEL_USERNAME_FIELD = "username" # Your custom User model field
+
+# Important: This prevents allauth from hijacking your Farmer login URLs
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -142,7 +192,7 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
 
-AXES_FAILURE_LIMIT = 5
+AXES_FAILURE_LIMIT = 500
 AXES_COOLOFF_TIME = 0.01  # 30 minutes
 AXES_LOCKOUT_TEMPLATE = "axes/lockout.html"
 
@@ -167,8 +217,23 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+
+# STATIC_URL = '/static/'
+
+# STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+STATIC_URL = '/static/'
+
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+
+# production
+# STATIC_URL = '/static/'
+# STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+# STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+
+ENCRYPTION_KEY = '73Y-Z5K8Cqltb3AHsFtKHBixNj4p8T0-bAlfvkRcGD0='
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
-STATICFILES_DIRS = [BASE_DIR / 'static']    
+MEDIA_ROOT =os.path.join(BASE_DIR, 'media')

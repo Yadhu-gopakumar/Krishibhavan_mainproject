@@ -1,0 +1,22 @@
+{% extends "components/base.html" %}
+
+{% block title %}Schemes{% endblock %}
+
+{% block content %}
+
+{% for scheme in schemes %}
+<div class="notification-card">
+  <p class="notification-title">{{ scheme.title }}</p>
+
+  <div class="notification-body">
+    <p class="notification-text">{{ scheme.description }}</p>
+
+    {% if scheme.document %}
+      <a href="{{ scheme.document.url }}" class="download-btn">
+        ⬇ Download
+      </a>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

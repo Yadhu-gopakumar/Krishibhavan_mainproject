@@ -10,8 +10,8 @@ from weasyprint import HTML
 from django.contrib.auth.decorators import login_required
 from apps.accounts.models import FarmerProfile
 from django.template.loader import render_to_string
-
-
+from django.db.models import Q
+from apps.officer.models import GalleryItem,Notification,Scheme
 
 
 WARD_LIST = [
@@ -39,17 +39,29 @@ LAND_TYPES = [
 
 # Create your views here.
 def farmer_home(request):
+    images = GalleryItem.objects.filter(media_type='image').order_by('-uploaded_at')[:3]    
+    return render(request, "pages/homepage.html", {
+        "images": images 
+    })
 
-
-    return render(request,"pages/homepage.html")
 
 def market_rates(request):
     time.sleep(1.5)  # ⏳ delay in seconds
     return render(request, "pages/market_rates.html")
 
+
 def notifications(request):
-    time.sleep(1.5)  # ⏳ delay in seconds
-    return render(request, "pages/notifications.html")
+
+    notifications = Notification.objects.order_by("-created_at")
+
+    return render(
+        request,
+        "pages/notifications.html",
+        {
+            "notifications": notifications
+        }
+    )
+
 
 
 @login_required
@@ -205,8 +217,6 @@ def add_plot(request):
     )
 
 
-def edit_plot(request, plot_id):
-    pass
 
 @require_http_methods(["POST", "DELETE"])
 def delete_plot(request, plot_id):
@@ -225,8 +235,6 @@ def delete_plot(request, plot_id):
     # Normal request
     return redirect("farmer:my-plots")
 
-def edit_crop(request, plot_id):
-    pass
 
 @require_http_methods(["POST", "DELETE"])
 def delete_crop(request, crop_id):
@@ -272,7 +280,7 @@ def edit_crop(request, crop_id):
                 {"error": str(e)}
             )
 
-    # ✅ GET → return PARTIAL ONLY
+    # GET → return PARTIAL ONLY
     return render(
         request,
         "partials/edit_crop_form.html",
@@ -315,7 +323,7 @@ def edit_plot(request, plot_id):
                 {"error": str(e)}
             )
 
-    # ✅ GET → return PARTIAL ONLY
+    # GET → return PARTIAL ONLY
     return render(
         request,
         "partials/edit_plot_form.html",
@@ -327,3 +335,26 @@ def edit_plot(request, plot_id):
     )
     
 
+def schemes(request):
+    farmer_caste = request.user.farmerprofile.caste
+
+    schemes = Scheme.objects.filter(
+        Q(castes__icontains="all") |
+        Q(castes__icontains=farmer_caste)
+    )
+
+    return render(request, "pages/schemes.html", {"schemes": schemes})
+
+
+
+
+def gallery(request):
+    items = GalleryItem.objects.all().order_by("-uploaded_at")
+    
+    return render(
+        request,
+        "pages/gallery_view_page.html",
+        {
+            "images": items
+        }
+    )
