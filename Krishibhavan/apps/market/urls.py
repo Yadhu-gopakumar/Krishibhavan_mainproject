@@ -5,5 +5,5 @@ app_name = "market"
 
 urlpatterns = [
     path("market/", views.market_page, name="market"),
-    path("market/kottayam-prices/", views.kottayam_prices, name="kottayam_prices"),
+    path("market/prices-table/", views.market_prices_table, name="prices_table"),
 ]
