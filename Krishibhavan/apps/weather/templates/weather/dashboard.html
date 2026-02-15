@@ -2,26 +2,59 @@
 
 {% block content %}
 <div class="weather-page">
+  <h2 class="weather-heading">Weather – Nedumkunnam Krishi Bhavan</h2>
 
-  <h2 class="weather-heading" data-i18n="weather_title">
-    Weather – Nedumkunnam Krishi Bhavan
-  </h2>
+  <div class="weather-grid">
+      <div class="weather-card" 
+           hx-get="{% url 'weather-current' %}" 
+           hx-trigger="load" hx-swap="innerHTML">
+           Loading weather...
+      </div>
 
-  <!-- Current Weather (Auto Refresh) -->
-  <div class="weather-section weather-card"
-       hx-get="{% url 'weather-current' %}"
-       hx-trigger="load, every 10m"
-       hx-swap="innerHTML">
-    <p class="weather-loading" data-i18n="loading_weather">Loading current weather...</p>
+      <div class="weather-card recommendation-card"
+           hx-get="{% url 'weather-recommendation' %}"
+           hx-trigger="load" hx-swap="innerHTML">
+           Analyzing soil & climate data...
+      </div>
   </div>
 
-  <!-- 5 Day Forecast -->
-  <div class="weather-section weather-card"
+  <div class="weather-card chart-card">
+    <h3>Temp & Rainfall Trends (Last 30 Days)</h3>
+    <canvas id="weatherChart"></canvas>
+  </div>
+
+  <div class="weather-card"
        hx-get="{% url 'weather-forecast' %}"
-       hx-trigger="load"
-       hx-swap="innerHTML">
-    <p class="weather-loading" data-i18n="loading_forecast">Loading forecast...</p>
+       hx-trigger="load" hx-swap="innerHTML">
+       Loading forecast...
   </div>
-
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Fetch data and render chart
+  fetch("{% url 'weather-chart-data' %}")
+    .then(response => response.json())
+    .then(data => {
+      const ctx = document.getElementById('weatherChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: 'Temperature (°C)',
+            data: data.temps,
+            borderColor: '#ff6384',
+            tension: 0.4
+          }, {
+            label: 'Rainfall (mm)',
+            data: data.rains,
+            borderColor: '#36a2eb',
+            borderDash: [5, 5],
+            tension: 0.4
+          }]
+        }
+      });
+    });
+</script>
 {% endblock %}
