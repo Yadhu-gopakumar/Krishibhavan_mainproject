@@ -8,13 +8,12 @@ from datetime import datetime
 from django.conf import settings
 from .models import WeatherHistory
 
-<<<<<<< Updated upstream
-API_KEY = os.getenv("OPENWEATHER_API_KEY")
 
-=======
+# API_KEY = os.getenv("OPENWEATHER_API_KEY")
+
 # API Config
 API_KEY = "14e359998245563168f1dd4567bc06b7"
->>>>>>> Stashed changes
+
 LAT = 9.5600
 LON = 76.6020
 
