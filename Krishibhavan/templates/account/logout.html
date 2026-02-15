@@ -1,0 +1,114 @@
+{% extends "officer/base.html" %}
+{% load static %}
+
+{% block head_title %}Sign Out | Krishibhavan{% endblock %}
+
+{% block content %}
+<style>
+    .logout-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 70vh;
+        padding: 1.5rem;
+    }
+
+    .logout-card {
+        background: white;
+        max-width: 400px;
+        width: 100%;
+        padding: 2.5rem 2rem;
+        border-radius: 24px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        text-align: center;
+    }
+
+    .logout-icon-circle {
+        background: #fff1f2;
+        width: 72px;
+        height: 72px;
+        border-radius: 20px; /* Squircle for a more modern look */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        transform: rotate(-5deg);
+    }
+
+    .btn-logout-confirm {
+        width: 100%;
+        background: #ef4444;
+        color: white;
+        padding: 14px;
+        border-radius: 12px;
+        border: none;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        margin-bottom: 12px;
+        transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn-logout-confirm:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+    }
+
+    .btn-logout-confirm:active {
+        transform: translateY(0);
+    }
+
+    .btn-logout-cancel {
+        display: block;
+        padding: 14px;
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 600;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        transition: background 0.2s;
+    }
+
+    .btn-logout-cancel:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+
+    @media (max-width: 768px) {
+        .logout-wrapper {
+            min-height: 60vh;
+        }
+        .logout-card {
+            border: none;
+            box-shadow: none;
+            background: transparent;
+        }
+    }
+</style>
+
+<div class="logout-wrapper">
+    <div class="logout-card">
+        <div class="logout-icon-circle">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+        </div>
+
+        <h2 style="color: #132a13; margin: 0 0 0.5rem 0; font-size: 1.5rem;">Sign Out?</h2>
+        <p style="color: #64748b; margin-bottom: 2rem; line-height: 1.5;">You are about to end your session. You'll need to sign in again to access the officer portal.</p>
+
+        <form method="post" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            {% if redirect_field_value %}
+            <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}"/>
+            {% endif %}
+            <button type="submit" class="btn-logout-confirm">Yes, Sign Out</button>
+            <a href="javascript:history.back()" class="btn-logout-cancel">Go Back</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

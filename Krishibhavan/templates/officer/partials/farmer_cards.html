@@ -1,0 +1,164 @@
+<style>
+    /* Table Container & Layout */
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .table-header {
+        display: grid;
+        grid-template-columns: 2fr 1.5fr 1fr 1fr 2fr 1fr;
+        padding: 14px 20px;
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+        font-weight: 700;
+        color: #64748b;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .farmer-row {
+        display: grid;
+        grid-template-columns: 2fr 1.5fr 1fr 1fr 2fr 1fr;
+        padding: 14px 20px;
+        border-bottom: 1px solid #d1d1d1;
+        align-items: center;
+        transition: background 0.2s;
+        animation: fadeIn 0.3s ease-in; /* Smooth entrance for HTMX swap */
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .farmer-row:hover { background: #f9fafb; }
+    .farmer-row:last-child { border: none; }
+
+    .cell-name { font-weight: 600; color: #1e293b; font-size: 0.95rem; }
+    .cell-data { color: #475569; font-size: 0.9rem; }
+    
+    .badge-caste {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    /* Pagination Styling */
+    .paginator-btn {
+        background: white;
+        border: 1px solid #e2e8f0;
+        padding: 8px 16px;
+        border-radius: 8px;
+        color: #1e293b;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+    }
+    .paginator-btn:hover { 
+        background: #f8fafc; 
+        border-color: #cbd5e1;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* Responsive Mobile UI */
+    @media (max-width: 992px) {
+        .table-header { display: none; }
+        .farmer-row {
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 16px;
+        }
+        .cell-mobile-label { 
+            display: block; 
+            font-size: 0.65rem; 
+            color: #94a3b8; 
+            text-transform: uppercase; 
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+    }
+    
+    @media (min-width: 993px) {
+        .cell-mobile-label { display: none; }
+    }
+</style>
+
+<div class="table-container">
+    <div class="table-header">
+        <span>Farmer Name</span>
+        <span>Phone</span>
+        <span>Age</span>
+        <span>Caste</span>
+        <span>Location</span>
+        <span>Area</span>
+    </div>
+
+    {% for farmer in farmers %}
+    <div class="farmer-row">
+        <div class="cell-name">
+            <span class="cell-mobile-label">Name</span>
+            {{ farmer.user.get_full_name|default:farmer.user.username }}
+        </div>
+        <div class="cell-data">
+            <span class="cell-mobile-label">Phone</span>
+            {{ farmer.phone }}
+        </div>
+        <div class="cell-data">
+            <span class="cell-mobile-label">Age</span>
+            {{ farmer.age|default:"-" }}
+        </div>
+        <div>
+            <span class="cell-mobile-label">Caste</span>
+            <span class="badge-caste">{{ farmer.caste|default:"General" }}</span>
+        </div>
+        <div class="cell-data">
+            <span class="cell-mobile-label">Address</span>
+            {{ farmer.address|truncatechars:30 }}
+        </div>
+        <div class="cell-name" style="color: #166534;">
+            <span class="cell-mobile-label">Area</span>
+            {{ farmer.land_area }} <small>Acres</small>
+        </div>
+    </div>
+    {% empty %}
+    <div style="text-align: center; padding: 4rem; color: #94a3b8; background: white;">
+        <p>No farmers found matching your criteria.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if farmers.has_other_pages %}
+<div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 10px; align-items: center; padding-bottom: 1rem;">
+    {% if farmers.has_previous %}
+    <button class="paginator-btn" 
+            hx-get="{% url 'officer:farmer-list' %}?page={{ farmers.previous_page_number }}" 
+            hx-include="[name='search'], [name='age'], [name='caste']" 
+            hx-target="#farmer-results">
+        &laquo; Previous
+    </button>
+    {% endif %}
+
+    <span style="font-size: 0.85rem; color: #64748b; font-weight: 600; background: #f1f5f9; padding: 6px 12px; border-radius: 20px;">
+        Page {{ farmers.number }} / {{ farmers.paginator.num_pages }}
+    </span>
+
+    {% if farmers.has_next %}
+    <button class="paginator-btn" 
+            hx-get="{% url 'officer:farmer-list' %}?page={{ farmers.next_page_number }}" 
+            hx-include="[name='search'], [name='age'], [name='caste']" 
+            hx-target="#farmer-results">
+        Next &raquo;
+    </button>
+    {% endif %}
+</div>
+{% endif %}

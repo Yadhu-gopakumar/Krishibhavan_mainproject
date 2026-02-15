@@ -1,0 +1,35 @@
+<div class="table-card">
+    <div class="table-responsive">
+        {% if prices %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Commodity</th>
+                    <th>Variety</th>
+                    <th>Min Price <br><small>(₹/Quintal)</small></th>
+                    <th>Max Price <br><small>(₹/Quintal)</small></th>
+                    <th>Modal Price <br><small>(₹/Quintal)</small></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in prices %}
+                <tr>
+                    <td>{{ item.commodity }}</td>
+                    <td>{{ item.variety }}</td>
+                    <td>{{ item.min_price }}</td>
+                    <td>{{ item.max_price }}</td>
+                    <td class="price-highlight">{{ item.modal_price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            {% if is_empty %}
+            <div class="no-data">
+                <p>No market data found for this date.</p>
+                <small>Try selecting a previous date.</small>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>

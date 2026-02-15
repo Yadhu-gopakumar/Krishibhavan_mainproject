@@ -1,50 +1,65 @@
-<footer class="bg-white border-t border-gray-200">
-    <div class="max-w-7xl mx-auto px-6 py-8">
-  
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-  
-        <!-- Brand -->
-        <div>
-          <h2 class="text-lg font-semibold text-gray-900">
-            NK-Krishibhavan
-          </h2>
-          <p class="mt-2 text-sm text-gray-600">
-            Supporting farmers with trusted resources and services.
-          </p>
-        </div>
-  
-        <!-- Links -->
-        <div>
-          <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide">
-            Quick Links
-          </h3>
-          <ul class="mt-4 space-y-2 text-sm">
-            <li><a href="/" class="text-gray-600 hover:text-gray-900">Home</a></li>
-            <li><a href="/about" class="text-gray-600 hover:text-gray-900">About</a></li>
-            <li><a href="/services" class="text-gray-600 hover:text-gray-900">Services</a></li>
-            <li><a href="/contact" class="text-gray-600 hover:text-gray-900">Contact</a></li>
-          </ul>
-        </div>
-  
-        <!-- Contact -->
-        <div>
-          <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide">
-            Contact
-          </h3>
-          <ul class="mt-4 space-y-2 text-sm text-gray-600">
-            <li>📍 Kerala, India</li>
-            <li>📞 +91 98765 43210</li>
-            <li>✉️ support@krishibhavan.in</li>
-          </ul>
-        </div>
-  
+<footer class="app-footer">
+  <div class="footer-container">
+
+    <div class="footer-grid">
+
+      <!-- Brand -->
+      <div class="footer-brand">
+        <h2>NK-Krishibhavan</h2>
+        <p>
+          Supporting farmers with trusted resources and services.
+        </p>
       </div>
-  
-      <!-- Bottom -->
-      <div class="mt-8 border-t pt-4 text-center text-sm text-gray-500">
-        © {% now "Y" %} NK-Krishibhavan. All rights reserved.
+
+      <!-- Links -->
+      <div class="footer-links">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/services">Services</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
       </div>
-  
+
+      <!-- Contact -->
+      <div class="footer-contact" id="footer-contact">
+        <h3>Contact</h3>
+        <ul>
+          <li><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+              fill="#314D1C">
+              <path
+                d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z" />
+            </svg> Kerala, India</li>
+          <li>
+            <a href="tel:+919876543210" style=" display: flex;align-items: center;justify-content: space-between;gap:3px">
+              <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+                fill="#314D1C">
+                <path
+                  d="M798-120q-125 0-247-54.5T329-329Q229-429 174.5-551T120-798q0-18 12-30t30-12h162q14 0 25 9.5t13 22.5l26 140q2 16-1 27t-11 19l-97 98q20 37 47.5 71.5T387-386q31 31 65 57.5t72 48.5l94-94q9-9 23.5-13.5T670-390l138 28q14 4 23 14.5t9 23.5v162q0 18-12 30t-30 12ZM241-600l66-66-17-94h-89q5 41 14 81t26 79Zm358 358q39 17 79.5 27t81.5 13v-88l-94-19-67 67ZM241-600Zm358 358Z" />
+              </svg> +91 08765 40010
+            </a>
+          </li>
+          <li>
+            <a href="mailto:nedumkunnamkb@gmail.com?subject=Krishi%20Bhavan%20Enquiry" class="footer-mail" style=" display: flex;align-items: center;justify-content: space-between;gap: 3px;">
+              <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+                fill="#314D1C">
+                <path
+                  d="m480-920 362 216q18 11 28 30t10 40v434q0 33-23.5 56.5T800-120H160q-33 0-56.5-23.5T80-200v-434q0-21 10-40t28-30l362-216Zm0 466 312-186-312-186-312 186 312 186Zm0 94L160-552v352h640v-352L480-360Zm0 160h320-640 320Z" />
+              </svg>
+              nedumkunnamkb@gmail.com
+            </a>
+          </li>
+
+        </ul>
+      </div>
+
     </div>
-  </footer>
-  
+
+    <!-- Bottom -->
+    <div class="footer-bottom">
+      © {% now "Y" %} NK-Krishibhavan. All rights reserved.
+    </div>
+
+  </div>
+</footer>

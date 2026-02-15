@@ -1,0 +1,27 @@
+{% extends "allauth/layouts/base.html" %}
+
+{% block head_title %}Security Verification{% endblock %}
+
+{% block content %}
+
+<h2 style="text-align:center;">🔐 Two-Factor Authentication</h2>
+
+<p style="text-align:center; color:#64748b;">
+Enter the 6-digit code from your authenticator app.
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.code }}
+    <button type="submit">Verify</button>
+</form>
+
+<form method="post" action="{% url 'account_logout' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'account_login' %}">
+    <button type="submit" style="background:#dc2626;">
+        Cancel
+    </button>
+</form>
+
+{% endblock %}

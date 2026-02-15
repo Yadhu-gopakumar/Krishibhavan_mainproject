@@ -1,0 +1,77 @@
+{% extends "officer/base.html" %}
+
+{% block head_title %}
+Two-Factor Authentication
+{% endblock %}
+
+{% block content %}
+<style>
+    .mfa-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 2rem;
+        font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .mfa-card {
+        background: #fff;
+        border: 1px solid #e1e4e8;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+
+    .status-active { background: #e6ffed; color: #22863a; }
+    .status-inactive { background: #ffeef0; color: #cb2431; }
+
+    .btn {
+        text-decoration: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: opacity 0.2s;
+    }
+
+    .btn-activate { background: #2f81f7; color: white; }
+    .btn-deactivate { background: #f6f8fa; color: #d73a49; border: 1px solid #d1d5da; }
+    .btn:hover { opacity: 0.8; }
+</style>
+
+<div class="mfa-container">
+    <h1 style="margin-bottom: 0.5rem;">Security Settings</h1>
+    <p style="color: #586069; margin-bottom: 2rem;">
+        Add an extra layer of security to your account by enabling Two-Factor Authentication (2FA).
+    </p>
+
+    <div class="mfa-card">
+        <div>
+            <h3 style="margin: 0;">Authenticator App</h3>
+            {% if authenticators.totp %}
+                <span class="status-badge status-active">Active ✅</span>
+            {% else %}
+                <span class="status-badge status-inactive">Not Active ⚠️</span>
+            {% endif %}
+        </div>
+
+        <div>
+            {% if authenticators.totp %}
+                <a href="{% url 'mfa_deactivate_totp' %}" class="btn btn-deactivate">Deactivate</a>
+            {% else %}
+                <a href="{% url 'mfa_activate_totp' %}" class="btn btn-activate">Activate Now</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

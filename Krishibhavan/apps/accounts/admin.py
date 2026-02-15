@@ -1,7 +1,5 @@
 from django.contrib import admin
 from .models import User, FarmerProfile
-
-
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
     list_display = ("username", "role", "is_staff", "is_active")
@@ -11,23 +9,23 @@ class UserAdmin(admin.ModelAdmin):
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
 
-        # Hide admin-level fields for farmers
         if obj and obj.role == "farmer":
             for field in ["is_staff", "is_superuser", "groups", "user_permissions"]:
-                if field in form.base_fields:
-                    form.base_fields.pop(field)
+                form.base_fields.pop(field, None)
 
         return form
 
-    # Permissions
     def has_view_permission(self, request, obj=None):
-        return request.user.is_superuser or request.user.role == "officer"
-
+        return request.user.is_staff
+    
     def has_change_permission(self, request, obj=None):
-        return request.user.is_superuser or request.user.role == "officer"
-
+        return request.user.is_staff
+    
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser
+
+
+
 @admin.register(FarmerProfile)
 class FarmerProfileAdmin(admin.ModelAdmin):
     list_display = (
@@ -54,9 +52,9 @@ class FarmerProfileAdmin(admin.ModelAdmin):
 
     ordering = ("user__first_name",)
 
-    list_per_page = 20   # ✅ pagination: 20 records per page
+    list_per_page = 20   #  pagination: 20 records per page
 
-    # ✅ Show First Name + Last Name instead of username
+    #  Show First Name + Last Name instead of username
     def farmer_name(self, obj):
         first = obj.user.first_name or ""
         last = obj.user.last_name or ""

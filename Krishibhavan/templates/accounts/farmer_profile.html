@@ -1,112 +1,124 @@
 {% extends "components/base.html" %}
 
-{% block title %}Market Rates{% endblock %}
+{% block title %}Profile | {{ user.get_role_display }}{% endblock %}
 
 {% block content %}
-<div class="overflow-x-auto rounded-lg ">
+<div class="profile-view-wrapper">
+  <div class="profile-view-header">
+    <h1
+      data-i18n="{% if user.role == 'group' %}prof_title_group{% elif user.role == 'citizen' %}prof_title_citizen{% else %}prof_title_farmer{% endif %}">
+      {% if user.role == 'group' %}Group Profile{% elif user.role == 'citizen' %}Citizen Profile{% else %}Farmer
+      Profile{% endif %}
+    </h1>
+    <p data-i18n="prof_subtitle">Manage your account information and registration details</p>
+  </div>
+  <div class="profile-main-card">
+    <div class="profile-sidebar">
+      <div class="profile-avatar">
+        {{ user.first_name|slice:":1"|upper }}
+      </div>
+      <div class="profile-identity">
+        <h2>{{ user.first_name }} {% if user.role != 'group' %}{{ user.last_name }}{% endif %}</h2>
 
-    <div class="max-w-4xl mx-auto px-4 py-8">
+        <span class="badge-{{ user.role }}">
+          {{ user.get_role_display }}
+        </span>
+      </div>
+      <div class="profile-meta">
+        <p><span data-i18n="member_since">Member since</span> {{ user.date_joined|date:"M Y" }}</p>
+      </div>
 
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-bold text-[#547558]">
-                Farmer Profile
-            </h1>
-        
-        </div>
-
-        <!-- Profile Card -->
-        <div class="bg-white rounded-2xl shadow-lg p-6">
-
-            <!-- Top Info -->
-            <div class="flex items-center gap-4 mb-6">
-                <div class="w-16 h-16 rounded-full bg-[#547558]/10
-                        flex items-center justify-center
-                        text-[#547558] font-bold text-2xl">
-                    {{ user.first_name|slice:":1"|upper }}
-                </div>
-
-                <div>
-                    <h2 class="text-xl font-semibold">
-                        {{ user.first_name }} {{ user.last_name }}
-                    </h2>
-                    <p class="text-sm text-gray-500">
-                        Registered Farmer
-                    </p>
-                </div>
-            </div>
-
-            <!-- Profile Details -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-
-                <!-- Phone -->
-                <div>
-                    <p class="text-sm text-gray-500">Phone Number</p>
-                    <p class="font-medium">{{ user.username }}</p>
-                </div>
-                <!-- email -->
-                <div>
-                    <p class="text-sm text-gray-500">Email</p>
-                    <p class="font-medium">{{ user.email }}</p>
-                </div>
-                <!-- age -->
-                <div>
-                    <p class="text-sm text-gray-500">Age</p>
-                    <p class="font-medium">{{ profile_data.age }}</p>
-                </div>
-                <!-- Caste -->
-                <div>
-                    <p class="text-sm text-gray-500">Caste Category</p>
-                    <p class="font-medium">{{ profile_data.caste }}</p>
-                </div>
-
-                <!-- Village -->
-                <div>
-                    <p class="text-sm text-gray-500">Address</p>
-                    <p class="font-medium">{{ profile_data.address }}</p>
-                </div>
-
-                <!-- Panchayat -->
-                <div>
-                    <p class="text-sm text-gray-500">House number</p>
-                    <p class="font-medium">{{ profile_data.house_number }}</p>
-                </div>
-
-                <!-- Land Area -->
-                <div>
-                    <p class="text-sm text-gray-500">Land Area</p>
-                    <p class="font-medium">{{ profile_data.land_area }} acres</p>
-                </div>
-
-                <!-- Registered Date -->
-                <div>
-                    <p class="text-sm text-gray-500">Registered On</p>
-                    <p class="font-medium">
-                        {{ user.date_joined|date:"d M Y" }}
-                    </p>
-                </div>
-
-            </div>
-
-            <!-- Actions -->
-            <div class="mt-8 flex gap-3">
-                <a href="{% url 'accounts:edit-profile' %}" hx-boost="false" class="px-5 py-2 rounded-xl
-                      bg-[#547558] text-white font-medium
-                      hover:bg-[#46664a] transition">
-                    Edit Profile
-                </a>
-
-                <a href="{% url 'accounts:logout' %}" class="px-5 py-2 rounded-xl
-                      border border-red-500 text-red-600
-                      hover:bg-red-50 transition">
-                    Logout
-                </a>
-            </div>
-
-        </div>
+      <div class="profile-actions">
+        <a href="{% url 'accounts:edit-profile' %}" data-i18n="edit_btn" hx-boost="false" class="btn-primary">
+          Edit Profile
+        </a>
+        <a href="{% url 'accounts:logout' %}" data-i18n="logout_btn" class="btn-outline-danger">
+          Logout
+        </a>
+      </div>
     </div>
 
+    <div class="profile-content">
 
+      <div class="info-group">
+        <h3 data-i18n="personal_details">Personal Details</h3>
+        <div class="info-grid">
+          <div class="detail-item">
+            <label data-i18n="{% if user.role == 'group' %}group_name{% else %}full_name{% endif %}">
+              {% if user.role == 'group' %}Group Name{% else %}Full Name{% endif %}
+            </label>
+            <p>{{ user.first_name }} {{ user.last_name }}</p>
+          </div>
+
+          {% if user.role == 'farmer' %}
+          <div class="detail-item">
+            <label data-i18n="age">Age</label>
+            <p>{{ profile_data.age }} Years</p>
+          </div>
+
+          <div class="detail-item">
+            <label data-i18n="caste">Caste Category</label>
+            <p>{{ profile_data.caste }}</p>
+          </div>
+
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="info-group">
+        <h3 data-i18n="contact_address">Contact & Address</h3>
+        <div class="info-grid">
+          <div class="detail-item">
+            <label data-i18n="phone">Phone Number</label>
+            <p>{{ user.username }}</p>
+          </div>
+          
+          <div class="detail-item">
+            <label data-i18n="email">Email Address</label>
+            <p>{{ user.email|default:"Not provided" }}</p>
+          </div>
+      
+          {% if profile_data %}
+          <div class="detail-item full-width">
+            <label data-i18n="{% if user.role == 'group' %}address_office{% else %}address_perm{% endif %}">
+              {% if user.role == 'group' %}Group Office Address{% else %}Permanent Address{% endif %}
+            </label>
+            <p> 
+              {% if profile_data.house_number %}{{ profile_data.house_number }},{% endif %} 
+              {{ profile_data.address }}
+            </p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if user.role == 'farmer' or user.role == 'group' %}
+
+      <div class="bank-card">
+        <h3 data-i18n="bank_info_title">Bank Account Details</h3>
+        <p>
+          <strong data-i18n="bank">Bank</strong>: {{ profile_data.bank_name }}
+        </p>
+        <p>
+          <strong data-i18n="acc_no">IFSC</strong>: {{ decrypted_ifsc }}
+        </p>
+        <p>
+          <strong data-i18n="acc_no">Account Number</strong>: {{ masked_account }}
+        </p>
+      </div>
+
+      <div class="info-group highlight">
+        <h3 data-i18n="land_info">Land Information</h3>
+        <div class="info-grid">
+          <div class="detail-item">
+            <label data-i18n="total_land">Total Land Area</label>
+            <p class="land-value"> {{ total_area }} <span data-i18n="cents">cents</span></p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
 </div>
-
 {% endblock %}
