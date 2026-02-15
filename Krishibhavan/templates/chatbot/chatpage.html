@@ -1,0 +1,677 @@
+{% extends "components/base.html" %}
+
+{% block title %}Chat | Krishi Muthassan{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #2d6a4f;
+        --deep-green: #1b4332;
+        --accent-lime: #95d5b2;
+        --soft-bg: #f8faf9;
+        --white: #ffffff;
+        --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+        background-color: var(--soft-bg);
+        background-image: radial-gradient(#d8e2dc 1px, transparent 1px);
+        background-size: 20px 20px;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .chat-container {
+        max-width: 70vw;
+        margin: -1rem auto;
+        height: 80vh;
+        background: var(--white);
+        border-radius: 24px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    /* Header Styling */
+    .chat-header {
+        padding: 1.25rem 1.5rem;
+        background: var(--primary-green);
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .avatar-circle {
+        width: 45px;
+        height: 45px;
+        background: var(--accent-lime);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header-info h6 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .status-tag {
+        font-size: 0.75rem;
+        opacity: 0.9;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        background: #4ade80;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    /* Message Area */
+    #chat-window {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        background: #fdfdfd;
+    }
+
+    .msg-group {
+        display: flex;
+        flex-direction: column;
+        max-width: 80%;
+    }
+
+    .msg-group.user {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+    .msg-group.bot {
+        align-self: flex-start;
+        align-items: flex-start;
+    }
+
+    .msg {
+        padding: 12px 16px;
+        border-radius: 18px;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        position: relative;
+    }
+
+    .bot .msg {
+        background: #f1f3f2;
+        color: var(--deep-green);
+        border-bottom-left-radius: 4px;
+    }
+
+    .user .msg {
+        background: var(--primary-green);
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+
+    .msg-time {
+        font-size: 0.7rem;
+        color: #888;
+        margin-top: 4px;
+        margin-left: 5px;
+    }
+
+    /* Input Area */
+    .input-section {
+        padding: 1.25rem;
+        background: white;
+        border-top: 1px solid #eee;
+    }
+
+    .input-wrapper:focus-within {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1);
+        background: white;
+    }
+
+
+    .chat-input:focus {
+        border: none !important;
+    }
+
+
+
+    .input-wrapper {
+        background: #f8faf9;
+        border-radius: 30px;
+        padding: 5px 10px 5px 15px;
+        /* Balanced padding */
+        display: flex;
+        align-items: center;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s;
+        gap: 10px;
+        /* Space between elements */
+    }
+
+    .input-wrapper:focus-within {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1);
+        background: white;
+    }
+
+    /* Fixed the flex logic here */
+    .chat-input {
+        flex: 1;
+        /* This makes the input take up all available middle space */
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 10px 0;
+        font-size: 15px;
+        outline: none;
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        color: #64748b;
+        padding: 8px;
+        cursor: pointer;
+        transition: color 0.2s;
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        /* Prevents the icon from being squeezed */
+    }
+
+    .action-btn:hover {
+        color: var(--primary-green);
+    }
+
+    .btn-send {
+        background: var(--primary-green);
+        color: white;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        /* Circle looks better for Send buttons */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s, background 0.2s;
+        border: none;
+        flex-shrink: 0;
+    }
+
+    .btn-send:hover {
+        background: var(--deep-green);
+        transform: scale(1.05);
+    }
+
+    .language-switcher,
+    .app-footer {
+        display: none !important;
+    }
+
+    /* Animations */
+    @keyframes pulse {
+        0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+        }
+
+        70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 6px rgba(74, 222, 128, 0);
+        }
+
+        100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+        }
+    }
+
+    /* Scrollbar */
+    #chat-window::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #chat-window::-webkit-scrollbar-thumb {
+        background: #e2e8f0;
+        border-radius: 10px;
+    }
+
+    @media (max-width: 768px) {
+        .chat-container {
+            max-width: 98vw;
+        }
+    }
+
+    .typing-indicator {
+        display: none;
+        align-self: flex-start;
+        background: #f1f3f2;
+        padding: 8px 15px;
+        border-radius: 15px;
+        font-style: italic;
+        font-size: 0.8rem;
+        color: var(--primary-green);
+    }
+
+    /* HTMX class added automatically during request */
+    .htmx-request .typing-indicator {
+        display: block;
+    }
+
+
+    .suggestions-container {
+        padding: 8px 15px;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+        /* Hide scrollbar for clean look */
+    }
+
+    .sugg-chip {
+        background: #e8f5e9;
+        border: 1px solid var(--accent-lime);
+        color: var(--deep-green);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .sugg-chip:hover {
+        background: var(--primary-green);
+        color: white;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="avatar-circle">👨‍🌾</div>
+            <div class="header-info">
+                <h6>കൃഷി മുത്തശ്ശൻ</h6>
+                <div class="status-tag">
+                    <span class="status-dot"></span>
+                    Online • നെടുംകുന്നം കൃഷിഭവൻ
+                </div>
+            </div>
+        </div>
+
+
+        <div id="chat-window">
+            {% for msg in messages %}
+            <div class="msg-group {% if msg.role == 'user' %}user{% else %}bot{% endif %}">
+                <div class="msg">
+                    {% if msg.role == "bot" %}
+                    {{ msg.message|safe }}
+                    {% else %}
+                    {{ msg.message }}
+                    {% endif %}
+                </div>
+                <span class="msg-time">
+                    {{ msg.created_at|time:"H:i" }}
+                </span>
+            </div>
+            {% endfor %}
+
+            <div class="typing-indicator">
+                <span>👨‍🌾 കൃഷി മുത്തശ്ശൻ മറുപടി ചിന്തിക്കുന്നു...</span>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <form id="chat-form" hx-post="{% url 'chatbot:chat_home' %}" hx-target="#chat-window" hx-swap="beforeend"
+                hx-indicator=".typing-indicator" hx-on::after-request="this.reset(); scrollBottom();" class="m-0"
+                autocomplete="off">
+                {% csrf_token %}
+
+
+                <div id="quick-suggestions" class="suggestions-container">
+
+                    <button type="button" class="sugg-chip" onclick="sendQuickMessage('കാലാവസ്ഥ എങ്ങനെ?')">
+                        🌤️ കാലാവസ്ഥ
+                    </button>
+
+                    <button type="button" class="sugg-chip" onclick="startDiagnosis()">
+                        🐛 രോഗനിർണയം
+                    </button>
+
+                    <button type="button" class="sugg-chip" onclick="sendQuickMessage('വളം ചേർക്കേണ്ട വിധം?')">
+                        🌱 വള നിർദ്ദേശം
+                    </button>
+
+                    <button type="button" class="sugg-chip" onclick="sendQuickMessage('അറിയിപ്പുകൾ?')">
+                        📢 അറിയിപ്പുകൾ
+                    </button>
+
+                </div>
+
+                <div class="input-wrapper">
+                    <!-- <label for="imageUpload" class="action-btn" title="Upload plant photo">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+                            fill="#000000">
+                            <path
+                                d="M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l74-80h240l74 80h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Zm0-80h640v-480H638l-73-80H395l-73 80H160v480Zm320-240Z" />
+                        </svg>
+                        <input type="file" id="imageUpload" hidden accept="image/*" name="image">
+                    </label> -->
+
+                    <input type="text" id="user-input" class="chat-input"
+                        placeholder="നിങ്ങളുടെ കൃഷി സംശയങ്ങൾ ചോദിക്കൂ..." spellcheck="false" name="message" required
+                        pattern=".*\S.*" title="ദയവായി ഒരു സന്ദേശം ടൈപ്പ് ചെയ്യുക">
+
+                    <button type="submit" class="btn-send">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+                            fill="#e3e3e3">
+                            <path
+                                d="M120-160v-640l760 320-760 320Zm80-120 474-200-474-200v140l240 60-240 60v140Zm0 0v-400 400Z" />
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+
+
+    const farmerCrops = {{ farmer_crops | safe }};
+
+    let diagnosisData = {};
+
+    let diagnosisActive = false;
+
+    const featureLabels = {
+        "Uniform_Yellow": "പൂർണ്ണമായും മഞ്ഞ",
+        "Vein_Yellow": "ഞരമ്പുകൾക്കിടയിൽ മഞ്ഞനിറം",
+        "Brown_Edges": "തവിട്ട് അരികുകൾ",
+
+        "Circular": "വൃത്താകൃതിയിലുള്ളവ",
+        "Irregular": "ക്രമരഹിതമായവ",
+        "Yellow_Halo": "മഞ്ഞ വലയത്തോടു കൂടിയവ",
+        "Water_Soaked": "വെള്ളം നനഞ്ഞതുപോലെ",
+
+        "Curling": "ചുരുളുന്നു",
+        "Mosaic": "മൊസൈക്",
+        "Wilting": "വാടുന്നു",
+
+        "Powder": "വെള്ളപ്പൊടി രൂപത്തിൽ",
+        "Rust": "തുരുമ്പ് പിടിച്ചപോലെ",
+        "Sticky": "ഒട്ടിപ്പിടിക്കുന്നു"
+    };
+    function disableTextInput() {
+        const input = document.getElementById("user-input");
+        const sendBtn = document.querySelector(".btn-send");
+
+        input.disabled = true;
+        input.placeholder = "ദയവായി ബട്ടണുകൾ ഉപയോഗിക്കുക 🌾";
+        sendBtn.disabled = true;
+    }
+
+    function enableTextInput() {
+        const input = document.getElementById("user-input");
+        const sendBtn = document.querySelector(".btn-send");
+
+        input.disabled = false;
+        input.placeholder = "നിങ്ങളുടെ കൃഷി സംശയങ്ങൾ ചോദിക്കൂ...";
+        sendBtn.disabled = false;
+    }
+
+    function addBotMessage(html) {
+        const chatWindow = document.getElementById("chat-window");
+
+        const msg = document.createElement("div");
+        msg.className = "msg-group bot";
+        msg.innerHTML = `
+        <div class="msg">${html}</div>
+        <span class="msg-time">${new Date().toLocaleTimeString()}</span>
+    `;
+        chatWindow.appendChild(msg);
+        scrollBottom();
+    }
+
+    function addUserMessage(text) {
+        const chatWindow = document.getElementById("chat-window");
+
+        const msg = document.createElement("div");
+        msg.className = "msg-group user";
+        msg.innerHTML = `
+        <div class="msg">${text}</div>
+        <span class="msg-time">${new Date().toLocaleTimeString()}</span>
+    `;
+        chatWindow.appendChild(msg);
+        scrollBottom();
+    }
+
+    function startDiagnosis() {
+        diagnosisData = {};
+        diagnosisActive = true;
+
+        disableTextInput();
+
+        let cropButtons = farmerCrops.map(crop =>
+            `<button class="sugg-chip" onclick="selectCrop('${crop}')">${crop}</button>`
+        ).join(" ");
+
+        addBotMessage(`
+        🌾 ദയവായി നിങ്ങളുടെ വിള തിരഞ്ഞെടുക്കുക:<br><br>
+        ${cropButtons}
+    `);
+    }
+
+    function selectCrop(crop) {
+        diagnosisData = {};
+        diagnosisData["Crop_" + crop] = 1;
+
+        addUserMessage(`🌾 ${crop}`);
+
+        askColor();
+    }
+    function askColor() {
+        addBotMessage(`
+        🍃 ഇലയുടെ നിറം മാറിയിട്ടുണ്ടോ?<br><br>
+        <button class="sugg-chip" onclick="answerColor(1)">ഉണ്ട്</button>
+        <button class="sugg-chip" onclick="answerColor(0)">ഇല്ല</button>
+    `);
+    }
+
+
+
+    function answerColor(val) {
+        diagnosisData["Color"] = val;
+
+        addUserMessage(val ? "ഉണ്ട്" : "ഇല്ല");
+
+        if (val === 1) {
+            addBotMessage(`
+            നിറം എങ്ങനെ?<br><br>
+            <button class="sugg-chip" onclick="setColorType('Uniform_Yellow')">പൂർണ്ണമായും മഞ്ഞ</button>
+            <button class="sugg-chip" onclick="setColorType('Vein_Yellow')">ഞരമ്പുകൾക്കിടയിൽ മഞ്ഞനിറം</button>
+            <button class="sugg-chip" onclick="setColorType('Brown_Edges')">തവിട്ട് നിറത്തിലുള്ള അരികുകൾ</button>
+        `);
+        } else {
+            diagnosisData["Uniform_Yellow"] = 0;
+            diagnosisData["Vein_Yellow"] = 0;
+            diagnosisData["Brown_Edges"] = 0;
+            askSpots();
+        }
+    }
+    function setColorType(type) {
+
+        diagnosisData["Uniform_Yellow"] = 0;
+        diagnosisData["Vein_Yellow"] = 0;
+        diagnosisData["Brown_Edges"] = 0;
+
+        diagnosisData[type] = 1;
+
+        addUserMessage(featureLabels[type]);
+
+        askSpots();
+    }
+    function askSpots() {
+        addBotMessage(`
+        🔵 ഇലയിൽ പാടുകൾ കാണുന്നുണ്ടോ?<br><br>
+        <button class="sugg-chip" onclick="answerSpots(1)">ഉണ്ട്</button>
+        <button class="sugg-chip" onclick="answerSpots(0)">ഇല്ല</button>
+    `);
+    }
+
+
+    function answerSpots(val) {
+        diagnosisData["Spots"] = val;
+
+        addUserMessage(val ? "ഉണ്ട്" : "ഇല്ല");
+
+        if (val === 1) {
+            addBotMessage(`
+            പാടുകളുടെ സ്വഭാവം?<br><br>
+            <button class="sugg-chip" onclick="setSpotType('Circular')">വൃത്താകൃതിയിലുള്ളവ</button>
+            <button class="sugg-chip" onclick="setSpotType('Irregular')">ക്രമരഹിതമായവ</button>
+            <button class="sugg-chip" onclick="setSpotType('Yellow_Halo')">മഞ്ഞ വലയത്തോടു കൂടിയവ</button>
+            <button class="sugg-chip" onclick="setSpotType('Water_Soaked')">വെള്ളം നനഞ്ഞതുപോലെ</button>
+        `);
+        } else {
+            diagnosisData["Circular"] = 0;
+            diagnosisData["Irregular"] = 0;
+            diagnosisData["Yellow_Halo"] = 0;
+            diagnosisData["Water_Soaked"] = 0;
+            askShape();
+        }
+    }
+    function setSpotType(type) {
+
+        diagnosisData["Circular"] = 0;
+        diagnosisData["Irregular"] = 0;
+        diagnosisData["Yellow_Halo"] = 0;
+        diagnosisData["Water_Soaked"] = 0;
+
+        diagnosisData[type] = 1;
+
+        addUserMessage(featureLabels[type]);
+        askShape();
+    }
+    function askShape() {
+        addBotMessage(`
+        🌪 ഇല വളയുന്നുണ്ടോ?<br><br>
+        <button class="sugg-chip" onclick="answerShape('Curling')">ചുരുളുന്നു</button>
+        <button class="sugg-chip" onclick="answerShape('Mosaic')">മൊസൈക് (ചിത്രവിചിത്രം)</button>
+        <button class="sugg-chip" onclick="answerShape('Wilting')">വാടുന്നു</button>
+        <button class="sugg-chip" onclick="answerShape('None')">ഒന്നുമില്ല</button>
+    `);
+    }
+    function answerShape(type) {
+
+        diagnosisData["Curling"] = 0;
+        diagnosisData["Mosaic"] = 0;
+        diagnosisData["Wilting"] = 0;
+
+        if (type !== "None") {
+            diagnosisData[type] = 1;
+        }
+
+        addUserMessage(featureLabels[type]);
+        askSurface();
+    }
+    function askSurface() {
+        addBotMessage(`
+        ❄ ഇലയുടെ ഉപരിതലത്തിൽ എന്തെങ്കിലും കാണുന്നുണ്ടോ?<br><br>
+        <button class="sugg-chip" onclick="answerSurface('Powder')">വെള്ളപ്പൊടി രൂപത്തിൽ</button>
+        <button class="sugg-chip" onclick="answerSurface('Rust')">തുരുമ്പ് പിടിച്ചപോലെ</button>
+        <button class="sugg-chip" onclick="answerSurface('Sticky')">ഒട്ടിപ്പിടിക്കുന്നത്</button>
+        <button class="sugg-chip" onclick="answerSurface('None')">ഒന്നുമില്ല</button>
+    `);
+    }
+    function answerSurface(type) {
+
+        diagnosisData["Powder"] = 0;
+        diagnosisData["Rust"] = 0;
+        diagnosisData["Sticky"] = 0;
+
+        if (type !== "None") {
+            diagnosisData[type] = 1;
+        }
+
+        addUserMessage(featureLabels[type]);
+
+        sendToServer();
+    }
+
+    function sendToServer() {
+
+        fetch("{% url 'chatbot:predict_api' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify(diagnosisData)
+        })
+            .then(response => response.json())
+            .then(data => {
+
+                addBotMessage(`
+                    🌿 രോഗം: <b>${data.disease}</b><br>
+                    📊 ആത്മവിശ്വാസം: ${data.confidence}%<br>
+                    🧪 വിഭാഗം: ${data.category}<br>
+                    ⚠ ഗുരുതരം: ${data.severity}<br><br>
+
+                    💊 നടപടി: ${data.action}<br>
+                    🛡 മുൻകരുതൽ: ${data.precaution}<br><br>
+
+                    🌱 ജൈവ പരിഹാരം: ${data.organic_solution}<br>
+                    🧴 രാസപരിഹാരം: ${data.chemical_solution}
+                    `);
+
+
+                diagnosisData = {};
+            })
+            .catch(error => {
+                console.error(error);
+                addBotMessage("⚠️ Server error. Please try again.");
+            });
+        diagnosisData = {};
+        diagnosisActive = false;
+
+        enableTextInput();   // 🔥 important
+    }
+    function sendQuickMessage(text) {
+
+        if (diagnosisActive) {
+            addBotMessage("⚠️ ദയവായി നിലവിലെ രോഗനിർണയം പൂർത്തിയാക്കുക 🌾");
+            return;
+        }
+
+        const input = document.getElementById('user-input');
+        const form = document.getElementById('chat-form');
+
+        input.value = text;
+        htmx.trigger(form, 'submit');
+    }
+
+    function scrollBottom() {
+        const chatWindow = document.getElementById('chat-window');
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    window.onload = scrollBottom;
+
+</script>
+{% endblock %}
