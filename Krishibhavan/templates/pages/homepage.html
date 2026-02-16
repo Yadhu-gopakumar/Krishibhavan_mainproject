@@ -1,5 +1,9 @@
 {% extends "components/base.html" %}
+
 {% load static %}
+
+{% load i18n %}
+
 
 {% block content %}
 <style>
@@ -124,7 +128,7 @@
   .header-scrolled {
     background-color: #16a34a !important;
     /* Green Background */
-    padding: 12px 5% !important;
+    padding: 10px 5% !important;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
     /* Shadow appears */
   }
@@ -386,7 +390,7 @@
 
 <section id="about" style="padding: 60px 8%; background: white;">
   <div style="max-width: 900px; margin: 0 auto; text-align: center;">
-    <h2 style="color: #2e9b32; font-size: 2.5rem; margin-bottom: 30px;">ഞങ്ങളെക്കുറിച്ച്</h2>
+    <h2 style="color: #2e9b32; font-size: 2rem; margin-bottom: 30px;">ഞങ്ങളെക്കുറിച്ച്</h2>
     <p style="font-size: 1.2rem; color: #666; line-height: 2;">
       സംസ്ഥാന സർക്കാരിന്റെ നിയന്ത്രണത്തിലുള്ള കാർഷികവികസന സംവിധാനമാണ് നെടുംകുന്നം കൃഷിഭവൻ.
       നല്ലയിനം വിത്തുകൾ, വളം, കാർഷികോപകരണങ്ങൾ തുടങ്ങിയവ കൃഷിക്കാർക്ക് ലഭ്യമാക്കുക എന്നതാണ് ഞങ്ങളുടെ ലക്ഷ്യം.
@@ -396,7 +400,7 @@
 
 <section id="gallery-section" class="home-gallery-container" style="padding: 60px 8%;">
   <div class="section-header">
-    <h2 class="section-title">Our <span>Gallery</span></h2>
+    <h2 class="section-title">{% trans "Our Gallery" %}</h2>
     <p class="section-subtitle">നെടുംകുന്നം കൃഷിഭവനിലെ പ്രധാന പ്രവർത്തനങ്ങളും കാഴ്ചകളും.</p>
   </div>
 
@@ -420,7 +424,7 @@
 
   <div class="gallery-footer">
     <a href="{% url 'farmer:gallery' %}" class="gallery-btn">
-      View All Photos
+      {% trans "Gallery" %}
       <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor">
         <path d="m600-200-57-56 184-184H80v-80h647L544-704l57-56 280 280-280 280Z" />
       </svg>

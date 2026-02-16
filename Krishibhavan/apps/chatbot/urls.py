@@ -4,5 +4,5 @@ from . import views
 app_name="chatbot"
 urlpatterns = [
     path('', views.chat_home, name='chat_home'),
-    path("predict/", views.predict_api, name="predict_api"), 
+    path("predict/", views.predict_api_view, name="predict_api"), 
 ]

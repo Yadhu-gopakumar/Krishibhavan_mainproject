@@ -1,32 +1,28 @@
 {% extends "components/base.html" %}
+{% load i18n %}
 
 {% block content %}
 <div class="weather-page">
-  <h2 class="weather-heading">Weather – Nedumkunnam Krishi Bhavan</h2>
+  <h2 class="weather-heading">{% trans "Weather – Nedumkunnam Krishi Bhavan" %}</h2>
 
   <div class="weather-grid">
-      <div class="weather-card" 
-           hx-get="{% url 'weather-current' %}" 
-           hx-trigger="load" hx-swap="innerHTML">
-           Loading weather...
-      </div>
+    <div class="weather-card" hx-get="{% url 'weather-current' %}" hx-trigger="load" hx-swap="innerHTML">
+      {% trans "Loading weather..." %}
+    </div>
 
-      <div class="weather-card recommendation-card"
-           hx-get="{% url 'weather-recommendation' %}"
-           hx-trigger="load" hx-swap="innerHTML">
-           Analyzing soil & climate data...
-      </div>
+    <div class="weather-card recommendation-card" hx-get="{% url 'weather-recommendation' %}" hx-trigger="load"
+      hx-swap="innerHTML">
+      {% trans "Analyzing soil & climate data..." %}
+    </div>
   </div>
 
   <div class="weather-card chart-card">
-    <h3>Temp & Rainfall Trends (Last 30 Days)</h3>
+    <h3>{% trans "Temp & Rainfall Trends (Last 30 Days)" %}</h3>
     <canvas id="weatherChart"></canvas>
   </div>
 
-  <div class="weather-card"
-       hx-get="{% url 'weather-forecast' %}"
-       hx-trigger="load" hx-swap="innerHTML">
-       Loading forecast...
+  <div class="weather-card" hx-get="{% url 'weather-forecast' %}" hx-trigger="load" hx-swap="innerHTML">
+    {% trans "Loading forecast..." %}
   </div>
 </div>
 

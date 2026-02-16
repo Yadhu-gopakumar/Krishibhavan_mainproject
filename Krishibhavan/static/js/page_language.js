@@ -124,7 +124,8 @@ const globalTranslations = {
         'house_no': 'House Number',
         'age': 'Age',
         'success_update': 'Profile updated successfully',
-        'error_update': 'Update failed'
+        'error_update': 'Update failed',
+        'chatbot':'Krishi Muthassan'
     },
     'ml': {
         'nav_home': 'ഹോം',
@@ -247,7 +248,8 @@ const globalTranslations = {
         'house_no': 'വീട്ടു നമ്പർ',
         'age': 'പ്രായം',
         'success_update': 'പ്രൊഫൈൽ വിജയകരമായി പുതുക്കി',
-        'error_update': 'പുതുക്കാൻ സാധിച്ചില്ല'
+        'error_update': 'പുതുക്കാൻ സാധിച്ചില്ല',
+        'chatbot':'കൃഷി മുത്തശ്ശൻ'
     }
 };
 // Inside static/js/language-engine.js or a script tag
@@ -274,11 +276,11 @@ function switchLanguage(lang) {
 
     // 3. Dynamic logic for Welcome text (if it exists on page)
     const welcomeEl = document.getElementById('user-welcome-text');
-    if (welcomeEl) {
+    if (welcomeEl && t.welcome_user) {
         const userName = welcomeEl.getAttribute('data-user-name');
         welcomeEl.innerText = `${t.welcome_user}, ${userName}`;
-    }
-
+      }
+      
     // 4. Persistence
     localStorage.setItem('preferredLang', lang);
     document.documentElement.lang = lang;

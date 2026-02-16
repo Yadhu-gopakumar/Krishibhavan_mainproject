@@ -1,0 +1,202 @@
+{% load static %}
+{% load i18n %}
+{% get_current_language as language %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}NK-Krishibhavan{% endblock %}</title>
+
+  <script>
+    (function () {
+      const lang = localStorage.getItem("preferredLang") || "ml";
+      document.documentElement.setAttribute("data-lang", lang);
+    })();
+  </script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/base_styles.css' %}">
+
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+
+
+
+  <script src="{% static 'js/page_language.js' %}"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      try {
+        const savedLang = localStorage.getItem("preferredLang") || "ml";
+        if (typeof switchLanguage === "function") {
+          switchLanguage(savedLang);
+        }
+      } catch (e) {
+        console.error("Language switch failed:", e);
+      } finally {
+        // ✅ ALWAYS show page
+        document.documentElement.setAttribute("data-lang", "ready");
+      }
+    });
+  </script>
+  
+  <style>
+    html[data-lang] body {
+      visibility: hidden;
+    }
+
+    html[data-lang="ready"] body {
+      visibility: visible;
+    }
+
+    .language-switcher {
+      position: fixed;
+      bottom: 5rem;
+      right: 1rem;
+      display: flex;
+      background: white;
+      padding: 4px;
+      border-radius: 30px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+    }
+
+    .lang-btn {
+      padding: 6px 16px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s ease;
+      background: transparent;
+      color: #666;
+    }
+
+    .lang-btn.active {
+      background: #547558;
+      /* Your agri-primary color */
+      color: white;
+    }
+
+    .lang-pending {
+      visibility: hidden;
+    }
+  </style>
+</head>
+
+<body class="app-body lang-pending">
+
+  {% include "components/header.html" %}
+
+  <div class="app-layout">
+
+    {% include "components/sidebar.html" %}
+
+    <main class="main-content">
+      <div class="language-switcher">
+        <button id="lang-en" class="lang-btn active" onclick="switchLanguage('en')">English</button>
+        <button id="lang-ml" class="lang-btn" onclick="switchLanguage('ml')">മലയാളം</button>
+      </div>
+
+
+      <form action="{% url 'set_language' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="/{{ language }}/">
+        <select name="language" onchange="this.form.submit()">
+          <option value="ml">മലയാളം</option>
+          <option value="en">English</option>
+        </select>
+      </form>
+      
+      
+      
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+
+  {% include "components/footer.html" %}
+
+  <!-- HTMX Loader -->
+  <div id="htmx-loader">
+    <div class="loader-spinner"></div>
+  </div>
+  <!-- Global Loader -->
+  <div id="page-loader" class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading…</p>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const savedLang = localStorage.getItem("preferredLang") || "en";
+
+      if (typeof switchLanguage === "function") {
+        switchLanguage(savedLang);
+      }
+
+      // ✅ Reveal page AFTER language applied
+      document.body.classList.remove("lang-pending");
+    });
+  </script>
+
+  <script>
+    document.body.addEventListener("htmx:beforeRequest", (e) => {
+      // 🚫 Skip loader for chat form
+      if (e.target.closest("[data-no-loader]")) return;
+
+      document.getElementById("htmx-loader")?.classList.add("show");
+    });
+
+    document.body.addEventListener("htmx:afterRequest", (e) => {
+      document.getElementById("htmx-loader")?.classList.remove("show");
+    });
+
+    document.body.addEventListener("htmx:responseError", (e) => {
+      document.getElementById("htmx-loader")?.classList.remove("show");
+    });
+  </script>
+
+  <script>
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("[data-no-loader]")) return;
+
+      const link = e.target.closest("a");
+      if (!link) return;
+
+      if (link.hasAttribute("hx-get") || link.hasAttribute("hx-post")) return;
+
+      const href = link.getAttribute("href");
+      if (
+        !href ||
+        href === "#" ||
+        href.startsWith("#") ||
+        href.startsWith("javascript") ||
+        link.target === "_blank" ||
+        link.hasAttribute("download")
+      ) return;
+
+      document.getElementById("page-loader")?.classList.add("show");
+    });
+
+    window.addEventListener("pageshow", () => {
+      document.getElementById("page-loader")?.classList.remove("show");
+      document.getElementById("htmx-loader")?.classList.remove("show");
+    });
+    window.addEventListener("popstate", function () {
+      const loader = document.getElementById("page-loader");
+      if (loader) {
+        loader.style.display = "none";
+      }
+    });
+
+  </script>
+</body>
+
+</html>

@@ -4,11 +4,11 @@ import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-model = joblib.load(os.path.join(BASE_DIR, "ml-models/crop_disease_model.pkl"))
-encoder = joblib.load(os.path.join(BASE_DIR, "ml-models/disease_encoder.pkl"))
-model_columns = joblib.load(os.path.join(BASE_DIR, "ml-models/model_columns.pkl"))
+model = joblib.load(os.path.join(BASE_DIR, "ml-models/crop-disease-model.pkl"))
+encoder = joblib.load(os.path.join(BASE_DIR, "ml-models/disease-encoder.pkl"))
+model_columns = joblib.load(os.path.join(BASE_DIR, "ml-models/model-columns.pkl"))
 
-from .disease_info import DISEASE_SOLUTIONS
+from .disease_informations import DISEASE_SOLUTIONS
 
 def predict_disease(input_dict):
     df = pd.DataFrame([input_dict])
