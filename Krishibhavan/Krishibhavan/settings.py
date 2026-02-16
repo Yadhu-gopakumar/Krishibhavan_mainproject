@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     'apps.officer.apps.OfficerConfig',
     'apps.market.apps.MarketConfig',
     'apps.ekart.apps.EkartConfig',
+    'apps.chatbot.apps.ChatbotConfig',
+
 
 
     "admin_interface",
@@ -72,6 +74,7 @@ SILENCED_SYSTEM_CHECKS = ["security.W019"]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -134,6 +137,10 @@ TEMPLATES = [
             ],
         },
     },
+]
+
+LOCALE_PATHS = [
+    BASE_DIR / "locale",
 ]
 
 WSGI_APPLICATION = 'Krishibhavan.wsgi.application'
@@ -209,7 +216,15 @@ LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
 
+LANGUAGE_CODE = "ml"
+
+LANGUAGES = [
+    ("ml", "Malayalam"),
+    ("en", "English"),
+]
+
 USE_I18N = True
+
 
 USE_TZ = True
 

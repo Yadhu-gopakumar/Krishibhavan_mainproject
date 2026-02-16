@@ -338,11 +338,11 @@
         </div>
 
         <div class="input-section">
-            <form id="chat-form" hx-post="{% url 'chatbot:chat_home' %}" hx-target="#chat-window" hx-swap="beforeend"
-                hx-indicator=".typing-indicator" hx-on::after-request="this.reset(); scrollBottom();" class="m-0"
-                autocomplete="off">
-                {% csrf_token %}
+            <form id="chat-form" data-no-loader hx-post="{% url 'chatbot:chat_home' %}" hx-target="#chat-window"
+                hx-swap="beforeend" hx-indicator=".typing-indicator"
+                hx-on::after-request="this.reset(); scrollBottom();" class="m-0" autocomplete="off">
 
+                {% csrf_token %}
 
                 <div id="quick-suggestions" class="suggestions-container">
 

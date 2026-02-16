@@ -1,9 +1,10 @@
 {% extends "accounts/auth/auth_base.html" %}
+{% load i18n %}
 
 {% block title %}Register{% endblock %}
 
 {% block header_action %}
-<a href="{% url 'accounts:login' %}" class="btn-outline green">Login</a>
+<a href="{% url 'accounts:login' %}" class="btn-outline green">{% trans "Login" %}</a>
 {% endblock %}
 {% block content %}
 
@@ -186,13 +187,25 @@
   .conditional-field .form-group {
     margin: 1rem auto;
   }
-  /* Styling for the instruction text */
-.text-left { text-align: left; }
-.space-y-4 > * + * { margin-top: 1rem; }
-.leading-relaxed { line-height: 1.625; }
-.border-l-4 { border-left-width: 4px; }
 
-/* Existing modal styles will handle the overlay and centering */
+  /* Styling for the instruction text */
+  .text-left {
+    text-align: left;
+  }
+
+  .space-y-4>*+* {
+    margin-top: 1rem;
+  }
+
+  .leading-relaxed {
+    line-height: 1.625;
+  }
+
+  .border-l-4 {
+    border-left-width: 4px;
+  }
+
+  /* Existing modal styles will handle the overlay and centering */
 </style>
 
 <div id="instructionModal" class="modal-overlay" style="display: flex;">
@@ -205,13 +218,13 @@
       </svg>
     </div>
     <h3 class="text-xl font-bold mb-4">രജിസ്ട്രേഷൻ സഹായി</h3>
-    
+
     <div class="text-left space-y-4 text-gray-700 text-sm leading-relaxed">
       <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
         <strong class="text-green-800">1. കർഷകൻ / ഗ്രൂപ്പ് (Farmer/Group):</strong>
         <p>നെടുംകുന്നം കൃഷിഭവന് കീഴിലുള്ള കർഷകർ അല്ലെങ്കിൽ സ്വയം സഹായ ഗ്രൂപ്പുകൾ (SHG) ഈ ഓപ്ഷൻ തിരഞ്ഞെടുക്കുക.</p>
       </div>
-      
+
       <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
         <strong class="text-blue-800">2. സാധാരണ പൗരൻ (Citizen):</strong>
         <p>കൃഷിഭവൻ പരിധിക്ക് പുറത്തുള്ളവർ അല്ലെങ്കിൽ മറ്റ് ആവശ്യങ്ങൾക്കായി ലോഗിൻ ചെയ്യുന്നവർ Citizen തിരഞ്ഞെടുക്കുക.</p>
@@ -230,54 +243,62 @@
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
     </div>
-    <h3>Success</h3>
-    <p>Registration complete.</p>
-    <button onclick="goToLogin()" class="btn-goto">Continue to Login</button>
+    <h3>{% trans "Success" %}</h3>
+    <p>{% trans "Registration complete." %}</p>
+    <button onclick="goToLogin()" class="btn-goto">{% trans "Continue to Login" %}</button>
   </div>
 </div>
 
 
 <div class="role-tabs">
-  <button type="button" class="role-tab active" onclick="setRole('farmer', this)">Farmer</button>
-  <button type="button" class="role-tab" onclick="setRole('citizen', this)">Citizen</button>
-  <button type="button" class="role-tab" onclick="setRole('group', this)">Group/SHG</button>
+  <button type="button" class="role-tab active" onclick="setRole('farmer', this)">
+    {% trans "Farmer" %}
+  </button>
+  <button type="button" class="role-tab" onclick="setRole('citizen', this)">
+    {% trans "Citizen" %}
+  </button>
+  <button type="button" class="role-tab" onclick="setRole('group', this)">
+    {% trans "Group / SHG" %}
+  </button>
 </div>
 
 <form hx-post="{% url 'accounts:register' %}" hx-swap="none">
   {% csrf_token %}
   <input type="hidden" name="user_role" id="userRole" value="farmer">
 
-  <h2 id="formTitle" data-i18n="formTitle">Create Account</h2>
-  <p class="subtitle" id="formSubtitle">Individual Farmer Registration</p>
+  <h2 id="formTitle">{% trans "Create Account" %}</h2>
+  <p class="subtitle" id="formSubtitle">{% trans "Individual Farmer Registration" %}</p>
 
   <div class="form-group">
-    <label>Email</label>
+    <label>{% trans "Email" %}</label>
     <input type="email" name="email" required>
   </div>
 
   <div class="form-group">
-    <label id="nameLabel">First Name</label>
+    <label id="nameLabel">{% trans "First Name" %}</label>
     <input name="first_name" required>
   </div>
 
   <div class="form-group" id="lastNameSection">
-    <label id="lastnameLabel">Last Name <span style="color: #888; font-weight: 400;">(Optional)</span></label>
+    <label id="lastnameLabel">
+      {% trans "Last Name" %} <span style="color:#888;">(Optional)</span>
+    </label>
     <input name="last_name">
   </div>
 
   <div class="form-group">
-    <label>Phone Number</label>
+    <label>{% trans "Phone" %}</label>
     <input type="text" name="phone" pattern="[0-9]{10}" title="Please enter 10 digits" required>
   </div>
   <div id="farmerOnlyFields" class="conditional-field">
 
     <div class="form-group" id="addressSection">
-      <label>Address</label>
+      <label>{% trans "Address" %}</label>
       <textarea name="address" rows="2" required></textarea>
     </div>
 
     <div class="form-group" id="houseNumSection">
-      <label id="houseNumLabel">House Number</label>
+      <label>{% trans "House Number" %}</label>
       <input name="house_number" id="house_number" required>
     </div>
 
@@ -286,26 +307,26 @@
       <input type="number" step="0.01" name="landarea" required>
     </div> -->
     <div class="form-group">
-      <label data-i18n="bank">Bank Name</label>
+      <label>{% trans "Bank" %}</label>
       <input name="bank_name" required>
-  </div>
-  <div class="grid grid-cols-2 gap-4">
+    </div>
+    <div class="grid grid-cols-2 gap-4">
       <div class="form-group">
-          <label data-i18n="branch">Branch</label>
-          <input name="branch" required>
+        <label>{% trans "Branch" %}</label>
+        <input name="branch" required>
       </div>
       <div class="form-group">
-          <label data-i18n="ifsc">IFSC Code</label>
-          <input name="ifsc" required>
+        <label>{% trans "IFSC Code" %}</label>
+        <input name="ifsc" required>
       </div>
-  </div>
-  <div class="form-group">
-      <label data-i18n="acc_no">Account Number</label>
-      <input type="text" name="account_no" required> 
-      </div>
+    </div>
+    <div class="form-group">
+      <label>{% trans "Account Number" %}</label>
+      <input type="text" name="account_no" required>
+    </div>
 
     <div class="form-group" id="casteSection">
-      <label style="margin-bottom: 10px;">Caste Category</label>
+      <label>{% trans "Caste Category" %}</label>
       <select name="caste" required>
         <option value="General">General</option>
         <option value="OBC">OBC</option>
@@ -315,14 +336,14 @@
     </div>
 
     <div class="form-group" id="ageSection">
-      <label>Age</label>
+      <label>{% trans "Age" %}</label>
       <input type="number" name="age" required>
     </div>
   </div>
   <!-- PIN -->
 
   <div class="form-group">
-    <label>Create 4-Digit PIN</label>
+    <label>{% trans "Create 4-Digit PIN" %}</label>
     <div class="pin-grid">
       <input maxlength="1" class="pin-input" oninput="collectPin()">
       <input maxlength="1" class="pin-input" oninput="collectPin()">
@@ -333,41 +354,40 @@
   </div>
 
   <div class="form-group">
-    <label>Confirm PIN</label>
+    <label>{% trans "Confirm PIN" %}</label>
     <input type="password" name="password1" maxlength="4" required>
   </div>
   <button type="submit" id="submit-btn" class="btn-primary" hx-disabled-elt="this">
 
-    <span class="btn-text">Register</span>
-
-    <span class="loading-text" style="display: none;">Processing...</span>
+    <span class="btn-text">{% trans "Register" %}</span>
+    <span class="loading-text">{% trans "Processing..." %}</span>
 
   </button>
 </form>
 
 <p class="switch-link">
-  Already registered?
-  <a href="{% url 'accounts:login' %}">Login</a>
+  {% trans "Already registered?" %}
+  <a href="{% url 'accounts:login' %}">{% trans "Login" %}</a>
 </p>
 
 <script>
 
-function closeInstructions() {
+  function closeInstructions() {
     const modal = document.getElementById('instructionModal');
     modal.style.opacity = '0';
     setTimeout(() => {
-        modal.style.display = 'none';
+      modal.style.display = 'none';
     }, 300);
-}
+  }
 
-window.onload = function() {
+  window.onload = function () {
     if (localStorage.getItem('instructionsShown')) {
-        document.getElementById('instructionModal').style.display = 'none';
+      document.getElementById('instructionModal').style.display = 'none';
     } else {
-        localStorage.setItem('instructionsShown', 'true');
+      localStorage.setItem('instructionsShown', 'true');
     }
-};
-function setRole(role, btn) {
+  };
+  function setRole(role, btn) {
     // 1. Update Tab UI
     document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
@@ -388,14 +408,14 @@ function setRole(role, btn) {
 
     roleInput.value = role;
 
-   
+
 
     // Default Labels
     nameLabel.innerText = "First Name";
     lastnameLabel.innerHTML = 'Last Name <span style="color: #888; font-weight: 400;">(Optional)</span>';
 
-   // 1. THE RESET: Make sure everything starts as VISIBLE
-   const allSections = [houseNumSection, landAreaSection, casteSection, ageSection, addressSection, farmerOnlyFields, lastNameSection];
+    // 1. THE RESET: Make sure everything starts as VISIBLE
+    const allSections = [houseNumSection, landAreaSection, casteSection, ageSection, addressSection, farmerOnlyFields, lastNameSection];
     allSections.forEach(sec => {
       if (sec) {
         sec.style.display = 'block';
@@ -414,17 +434,17 @@ function setRole(role, btn) {
       formSubtitle.innerText = "General Citizen Registration";
       // Hide specific sections for Citizen
       [farmerOnlyFields, lastNameSection].forEach(sec => {
-          if(sec) {
-              sec.style.display = 'none';
-              toggleSection(sec, false);
-          }
+        if (sec) {
+          sec.style.display = 'none';
+          toggleSection(sec, false);
+        }
       });
     }
     else if (role === 'group') {
       formSubtitle.innerText = "Group / SHG Registration";
       nameLabel.innerText = "Group Name";
       lastnameLabel.innerText = "Secretary Name";
-      
+
       // Hide specific sections for Group
       [houseNumSection, landAreaSection, casteSection, ageSection].forEach(sec => {
         if (sec) {
@@ -433,11 +453,7 @@ function setRole(role, btn) {
         }
       });
     }
-
-    // 5. SYNC LANGUAGE
-    const currentLang = localStorage.getItem('preferredLang') || 'en';
-    switchLanguage(currentLang);
-}
+  }
 
 
   function toggleSection(container, isRequired) {
@@ -450,7 +466,7 @@ function setRole(role, btn) {
         control.setAttribute('required', '');
       } else {
         control.removeAttribute('required');
-        control.value = ""; 
+        control.value = "";
       }
     });
   }
@@ -462,7 +478,7 @@ function setRole(role, btn) {
       form.reset();
       document.getElementById("pinValue").value = "";
     }
-  const currentLang = localStorage.getItem('preferredLang') || 'en';
+    const currentLang = localStorage.getItem('preferredLang') || 'en';
     switchLanguage(currentLang);
 
     const modal = document.getElementById("successModal");

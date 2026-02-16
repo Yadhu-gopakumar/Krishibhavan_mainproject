@@ -15,28 +15,28 @@ from apps.officer.models import GalleryItem,Notification,Scheme
 
 
 WARD_LIST = [
-    (1, "Manthuruthy(1)"),
-    (2, "Parackal(2)"),
-    (3, "Vallimala(3)"),
-    (4, "Kavunnada(4)"),
-    (5, "Myladi(5)"),
-    (6, "Nilampdinga(6)"),
-    (7, "Devagiri(7)"),
-    (8, "Nedumanni(8)"),
-    (9, "Mulayamvely(9)"),
-    (10, "Aranappara(10)"),
-    (11, "Kumbikkapuzha(11)"),
-    (12, "Chathanpara(12)"),
-    (13, "Chelacombu(13)"),
-    (14, "Muthiramala(14)"),
-    (15, "Nethalloor(15)"),
-]
-LAND_TYPES = [
-    ("garden", "Garden Land"),
-    ("wet", "Wet Land"),
-    ("dry", "Dry Land"),
+    (1, "മാന്തുരുത്തി (1)"),
+    (2, "പാറയ്ക്കൽ (2)"),
+    (3, "വള്ളിമല (3)"),
+    (4, "കാവുന്നട (4)"),
+    (5, "മൈലാടി (5)"),
+    (6, "നിലമ്പാടിഞ്ഞ (6)"),
+    (7, "ദേവഗിരി (7)"),
+    (8, "നെടുമണ്ണി (8)"),
+    (9, "മുളയംവേലി (9)"),
+    (10, "അരണപ്പാറ (10)"),
+    (11, "കുമ്പിക്കപ്പുഴ (11)"),
+    (12, "ചാത്തൻപാറ (12)"),
+    (13, "ചേലക്കൊമ്പ് (13)"),
+    (14, "മുതിരമല (14)"),
+    (15, "നെതല്ലൂർ (15)"),
 ]
 
+LAND_TYPES = [
+    ("garden", "പുരയിടം / തോട്ടം"),  # Garden Land
+    ("wet", "നിലം / നനഭൂമി"),       # Wet Land / Paddy field
+    ("dry", "മെട്ടഭൂമി / ഉണങ്ങിയ ഭൂമി"), # Dry Land
+]
 # Create your views here.
 def farmer_home(request):
     images = GalleryItem.objects.filter(media_type='image').order_by('-uploaded_at')[:3]    
@@ -153,18 +153,20 @@ def add_crop(request, plot_id):
             "plot": plot
         }
     )
+from django.http import HttpResponse
+from django.shortcuts import render, redirect
+from django.urls import reverse
+from django.contrib import messages
 
 def add_plot(request):
-
     if request.method == "POST":
         try:
-            # Basic validation
             ward = request.POST.get("ward")
             survey_block = request.POST.get("survey_block")
             survey_number = request.POST.get("survey_number")
             sub_survey_number = request.POST.get("sub_survey_number")
             land_type = request.POST.get("land_type")
-            total_extent = request.POST.get("total_extent")
+            area = request.POST.get("area")
 
             if not all([
                 ward,
@@ -172,40 +174,31 @@ def add_plot(request):
                 survey_number,
                 sub_survey_number,
                 land_type,
-                total_extent,
+                area,
             ]):
                 raise ValueError("All fields are required")
 
-            plot = FarmerPlot.objects.create(
+            FarmerPlot.objects.create(
                 farmer=request.user,
                 ward_no=ward,
                 survey_block=survey_block,
                 survey_number=survey_number,
                 sub_survey_block=sub_survey_number,
                 type_of_land=land_type,
-                area=total_extent,
+                area=area,
             )
 
+            # ✅ HTMX redirect
             if request.headers.get("HX-Request"):
                 response = HttpResponse()
-                response["HX-Redirect"] = "/my-crops"
+                response["HX-Redirect"] = reverse("farmer:my-crops")
                 return response
 
             messages.success(request, "Plot added successfully")
-            return redirect("my-crops")
+            return redirect("farmer:my-crops")
 
         except Exception as e:
-            # ❌ ERROR HANDLING
-            error_message = str(e) or "Failed to add plot"
-
-            if request.headers.get("HX-Request"):
-                return render(
-                    request,
-                    "partials/plot_error.html",
-                    {"error": error_message}
-                )
-
-            messages.error(request, error_message)
+            messages.error(request, str(e))
 
     return render(
         request,
@@ -218,22 +211,31 @@ def add_plot(request):
 
 
 
-@require_http_methods(["POST", "DELETE"])
+# @require_http_methods(["POST", "DELETE"])
+# def delete_plot(request, plot_id):
+#     plot = get_object_or_404(FarmerPlot, id=plot_id)
+
+#     # Optional: ownership check (HIGHLY recommended)
+#     if plot.farmer != request.user:
+#         return HttpResponse("Unauthorized", status=403)
+
+#     plot.delete()
+
+#     # HTMX request
+#     if request.headers.get("HX-Request"):
+#         return HttpResponse(status=204)  # HTMX removes target
+
+#     # Normal request
+#     return redirect("farmer:my-crops")
+@require_http_methods(["POST"])
 def delete_plot(request, plot_id):
     plot = get_object_or_404(FarmerPlot, id=plot_id)
 
-    # Optional: ownership check (HIGHLY recommended)
     if plot.farmer != request.user:
         return HttpResponse("Unauthorized", status=403)
 
     plot.delete()
-
-    # HTMX request
-    if request.headers.get("HX-Request"):
-        return HttpResponse(status=204)  # HTMX removes target
-
-    # Normal request
-    return redirect("farmer:my-plots")
+    return redirect("farmer:my-crops")
 
 
 @require_http_methods(["POST", "DELETE"])

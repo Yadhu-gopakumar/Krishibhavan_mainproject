@@ -1,5 +1,5 @@
 {% extends "components/base.html" %}
-
+{% load i18n %}
 {% block title %}Schemes{% endblock %}
 
 {% block content %}
@@ -13,7 +13,7 @@
 
     {% if scheme.document %}
       <a href="{{ scheme.document.url }}" class="download-btn">
-        ⬇ Download
+        ⬇ {% trans "Download PDF" %}
       </a>
     {% endif %}
   </div>

@@ -1,12 +1,14 @@
+{% load i18n %}
+
 <div class="rec-content">
-    <h3 class="weather-card-title">🌱 AI Crop Suggestion</h3>
+    <h3 class="weather-card-title">🌱 {% trans "AI Crop Suggestion" %}</h3>
     <div class="rec-result">
         {% if crop == "Insufficient Data" %}
-            <p class="rec-warning">Collecting more data...</p>
+            <p class="rec-warning">{% trans "Collecting more data..." %}</p>
         {% else %}
             <span class="rec-icon">🌾</span>
-            <p class="rec-name">Recommended: <strong>{{ crop }}</strong></p>
-            <p class="rec-note">Based on last 6 months of climate trends.</p>
+            <p class="rec-name">{% trans "Recommended" %}: <strong>{{ crop }}</strong></p>
+            <p class="rec-note">{% trans "Based on last 6 months of climate trends." %}</p>
         {% endif %}
     </div>
 </div>
