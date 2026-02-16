@@ -1,111 +1,110 @@
 {% extends "components/base.html" %}
 
 {% block title %}Add Item | eKart{% endblock %}
-
+{% load i18n %}
 {% block content %}
 <style>
-    .form-container {
-  max-width: 600px;
-  margin: auto;
-  padding: 1rem;
-}
+  .form-container {
+    max-width: 600px;
+    margin: auto;
+    padding: 1rem;
+  }
 
-.form-card {
-  background: #fff;
-  padding: 1.5rem;
-  border-radius: 14px;
-  box-shadow: 0 6px 18px rgba(0,0,0,.08);
-}
+  .form-card {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+  }
 
-.form-group {
-  margin-bottom: 1rem;
-}
+  .form-group {
+    margin-bottom: 1rem;
+  }
 
-.form-group label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: .4rem;
-}
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: .4rem;
+  }
 
-.form-group input,
-.form-group textarea,
-.form-group select {
-  width: 100%;
-  padding: .6rem;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-}
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: .6rem;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+  }
 
-.form-row {
-  display: flex;
-  gap: 1rem;
-}
+  .form-row {
+    display: flex;
+    gap: 1rem;
+  }
 
-.form-actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
+  .form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
 </style>
 <div class="form-container">
 
-  <h2 class="form-title" data-i18n="add_item_title">Add Planting Material</h2>
+  <h2 class="form-title"> {% trans "Add Planting Material" %}</h2>
 
   <form method="post" enctype="multipart/form-data" class="form-card">
     {% csrf_token %}
 
     <div class="form-group">
-      <label data-i18n="crop_label">Crop / Material Name</label>
-      <input type="text" name="crop_name" required data-i18n="crop_placeholder" placeholder="Eg: Banana sapling">
+      <label>{% trans "Crop / Material Name" %}</label>
+      <input type="text" name="crop_name" required placeholder="{% trans 'Eg: Banana sapling' %}">
     </div>
 
     <div class="form-group">
-      <label data-i18n="price_label">Price (₹)</label>
-      <input type="number" name="price" required data-i18n="price_placeholder" placeholder="Eg: 50">
+      <label>{% trans "Price (₹)" %}</label>
+      <input type="number" name="price" required placeholder="{% trans 'Eg: 50' %}">
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label data-i18n="quantity">Quantity</label>
+        <label>{% trans "Quantity" %}</label>
         <input type="number" name="quantity" required>
       </div>
 
       <div class="form-group">
-        <label data-i18n="unit">Unit</label>
+        <label>{% trans "Unit" %}</label>
         <select name="unit" required>
-          <option value="" data-i18n="select">Select</option>
-          <option value="kg" data-i18n="unit_kg">Kg</option>
-          <option value="nos" data-i18n="unit_nos">Nos</option>
-          <option value="bundle" data-i18n="unit_bundle">Bundle</option>
-          <option value="plant" data-i18n="unit_plant">Plant</option>
+          <option value="" >{% trans "Select" %}</option>
+          <option value="kg" >{% trans "Kg" %}</option>
+          <option value="nos">{% trans "Nos" %}</option>
+          <option value="bundle">{% trans "Bundle" %}</option>
+          <option value="plant">{% trans "Plant" %}</option>
         </select>
       </div>
     </div>
 
     <div class="form-group">
-      <label data-i18n="location">Location</label>
-      <input type="text" name="location" required data-i18n="loc_placeholder" placeholder="Village / Panchayat">
+      <label>{% trans "Location" %}</label>
+      <input type="text" name="location" required placeholder="{% trans 'Village / Panchayat' %}">
     </div>
 
     <div class="form-group">
-      <label data-i18n="contact_num">Contact Number</label>
-      <input type="tel" name="phone" required data-i18n="phone_placeholder" placeholder="10-digit mobile number">
+      <label>{% trans "Contact Number" %}</label>
+      <input type="tel" name="phone" required placeholder="{% trans '10-digit mobile number' %}">
     </div>
 
     <div class="form-group">
-      <label data-i18n="description">Description</label>
-      <textarea name="description" rows="4" data-i18n="desc_placeholder" placeholder="Quality, age, variety, etc."></textarea>
+      <label >{% trans "Description" %}</label>
+      <textarea name="description" rows="4" placeholder="{% trans 'Quality, age, variety, etc.' %}"></textarea>
     </div>
 
     <div class="form-group">
-      <label data-i18n="image_label">Image (optional)</label>
+      <label >{% trans "Image (optional)" %}</label>
       <input type="file" name="image" accept="image/*">
     </div>
 
     <div class="form-actions">
-      <button type="submit" class="btn btn-green" data-i18n="post_btn">📤 Post Item</button>
-      <a href="{% url 'ekart:ekart-home' %}" class="btn btn-gray" data-i18n="cancel_btn">Cancel</a>
+      <button type="submit" class="btn btn-green">📤 {% trans "Post Item" %}</button>
+      <a href="{% url 'ekart:ekart-home' %}" class="btn btn-gray">{% trans "Cancel" %}</a>
     </div>
 
   </form>

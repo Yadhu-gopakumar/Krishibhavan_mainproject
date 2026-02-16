@@ -3,7 +3,7 @@ from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 import json
 from django.http import JsonResponse
-from apps.chatbot.ml_utils import predict_disease
+from apps.chatbot.ml_util import predict_disease
 from .models import ChatMessage
 from apps.farmer.models import Crop
 from apps.farmer.models import FarmerPlot
@@ -39,7 +39,7 @@ def detect_intent(message):
 
 
 
-def predict_api(request):
+def predict_api_view(request):
     if request.method == "POST":
         data = json.loads(request.body)
 

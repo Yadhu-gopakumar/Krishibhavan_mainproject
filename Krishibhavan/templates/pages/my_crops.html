@@ -1,4 +1,5 @@
 {% extends "components/base.html" %}
+{% load i18n %}
 
 {% block title %}Home | NK-Krishibhavan{% endblock %}
 
@@ -13,8 +14,8 @@
 
   <!-- Add Plot Button -->
   <div class="add-plot-bar">
-    <a href="{% url 'farmer:add-plot' %}" class="add-plot-btn" >
-      ➕  <span data-i18n="add_plot_title">Add Plot</span>
+    <a href="{% url 'farmer:add-plot' %}" class="add-plot-btn">
+      ➕ <span>{% trans "Add Plot" %}</span>
     </a>
   </div>
 
@@ -23,7 +24,7 @@
 
     <!-- HEADER -->
     <h3 class="plot-title">
-      Survey Details :
+      {% trans "Survey Details" %} :
       <span>
         {{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }}
       </span>
@@ -40,15 +41,15 @@
 
         <div class="crop-info">
           <h3 class="crop-name">{{ crop.crop_name|title }}</h3>
-          
+
           <div class="crop-meta">
             <div>
-              <p class="label">Date</p>
+              <p class="label">{% trans "Date" %}</p>
               <p>{{ crop.planting_date|date:"d.m.y" }}</p>
             </div>
-            
+
             <div>
-              <p class="label">Count</p>
+              <p class="label">{% trans "Count" %}</p>
               <p>{{ crop.number_of_plants }}</p>
             </div>
           </div>
@@ -56,22 +57,14 @@
 
         <!-- Crop Actions -->
         <div class="crop-actions">
-          <button
-            hx-get="{% url 'farmer:edit-crop' crop.id %}"
-            hx-target="#modal"
-            hx-swap="innerHTML"
-            hx-on::after-request="document.getElementById('modal').classList.remove('hidden')"
-            class="btn btn-gray">
-            ✏ Edit
+          <button hx-get="{% url 'farmer:edit-crop' crop.id %}" hx-target="#modal" hx-swap="innerHTML"
+            hx-on::after-request="document.getElementById('modal').classList.remove('hidden')" class="btn btn-gray">
+            ✏ {% trans "Edit" %}
           </button>
 
-          <button
-            hx-delete="{% url 'farmer:delete-crop' crop.id %}"
-            hx-confirm="Delete this crop?"
-            hx-target="closest .crop-card"
-            hx-swap="outerHTML"
-            class="btn btn-red">
-            🗑 Delete
+          <button hx-delete="{% url 'farmer:delete-crop' crop.id %}" hx-confirm="Delete this crop?"
+            hx-target="closest .crop-card" hx-swap="outerHTML" class="btn btn-red">
+            🗑 {% trans "Delete" %}
           </button>
         </div>
 
@@ -80,39 +73,38 @@
 
     </div>
     {% else %}
-      <p class="muted-text">No crops added</p>
+    <p class="muted-text">{% trans "No crops added" %}</p>
     {% endif %}
 
     <!-- ===================== LAND INFO ===================== -->
     <div class="plot-info">
-      <p><b>Type of land</b> {{ plot.type_of_land }}</p>
-      <p><b>Total Extent</b> {{ plot.area }} acre</p>
-      <p><b>Ward number</b> {{ plot.ward_no }}</p>
+      <p><b>{% trans "Type of land" %}</b> {{ plot.type_of_land }}</p>
+      <p><b>{% trans "Total Extent" %}</b> {{ plot.area }} {% trans "acre" %}</p>
+      <p><b>{% trans "Ward number" %}</b> {{ plot.ward_no }}</p>
     </div>
 
     <!-- ===================== ACTIONS ===================== -->
     <div class="plot-actions">
       <a href="{% url 'farmer:add-crop' plot.id %}" class="action-card">
-        ➕ <span>Add Crop</span>
+        ➕ <span>{% trans "Add Crop" %}</span>
       </a>
 
-      <button
-        hx-get="{% url 'farmer:edit-plot' plot.id %}"
-        hx-target="#modal"
-        hx-swap="innerHTML"
-        hx-on::after-request="document.getElementById('modal').classList.remove('hidden')"
-        class="action-card">
-        ✏ <span>Edit Plot</span>
+      <button hx-get="{% url 'farmer:edit-plot' plot.id %}" hx-target="#modal" hx-swap="innerHTML"
+        hx-on::after-request="document.getElementById('modal').classList.remove('hidden')" class="action-card">
+        ✏ <span>{% trans "Edit Plot" %}</span>
       </button>
 
-      <button
-        hx-delete="{% url 'farmer:delete-plot' plot.id %}"
-        hx-confirm="Delete this plot and all crops?"
-        hx-target="closest .plot-card"
-        hx-swap="outerHTML"
-        class="action-card danger">
-        🗑 <span>Delete Plot</span>
-      </button>
+      <form method="post" action="{% url 'farmer:delete-plot' plot.id %}">
+        {% csrf_token %}
+        <button
+          type="submit"
+          onclick="return confirm('Delete this plot and all crops?')"
+          class="action-card danger">
+          🗑 Delete Plot
+        </button>
+      </form>
+      
+
     </div>
 
   </div>
@@ -142,7 +134,7 @@
   }
 
   /* Ensure modal content is centered and scrollable if needed */
-  .modal-backdrop > .modal-container {
+  .modal-backdrop>.modal-container {
     margin: auto;
   }
 </style>

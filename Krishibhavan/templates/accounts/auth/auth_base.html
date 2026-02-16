@@ -1,3 +1,5 @@
+{% load i18n %}
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -10,45 +12,46 @@
 
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
-    <script src="{% static 'js/auth_language.js' %}"></script>
-    <script>
-        // Run this before the page even finishes loading
-        document.addEventListener("DOMContentLoaded", function() {
-            const savedLang = localStorage.getItem('preferredLang') || 'en';
-            switchLanguage(savedLang);
-        });
-    </script>
+
 </head>
 <style>
-    .language-switcher {
-    position: fixed;
-    bottom: 1rem;
-    right: 1rem;
-    display: flex;
-    background: white;
-    padding: 4px;
-    border-radius: 30px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    z-index: 1000;
-}
+  
 
-.lang-btn {
-    padding: 6px 16px;
-    border-radius: 25px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition: all 0.3s ease;
-    background: transparent;
-    color: #666;
-}
+    .language-switcher {    
+    flex-direction: row;
+      position: fixed;
+      bottom: 5rem;
+      right: 1rem;
+      display: flex;
+      background: white;
+      padding: 4px;
+      border-radius: 30px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+    }
 
-.lang-btn.active {
-    background: #547558; /* Your agri-primary color */
-    color: white;
-}
-</style>
+    .lang-btn {
+      padding: 6px 16px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s ease;
+      background: transparent;
+      color: #666;
+    }
+
+    .lang-btn.active {
+      background: #547558;
+      /* Your agri-primary color */
+      color: white;
+    }
+
+    .lang-pending {
+      visibility: hidden;
+    }
+  </style>
 <body>
 
     <div class="page">
@@ -82,10 +85,30 @@
         {% endif %}
         <!-- Main Card -->
         <main class="auth-main">
-            <div class="language-switcher">
-                <button id="lang-en" class="lang-btn active" onclick="switchLanguage('en')">English</button>
-                <button id="lang-ml" class="lang-btn" onclick="switchLanguage('ml')">മലയാളം</button>
-            </div>
+            {% load i18n %}
+            {% get_current_language as LANGUAGE_CODE %}
+            
+            <form action="{% url 'set_language' %}" method="post" class="language-switcher">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            
+              <button
+                type="submit"
+                name="language"
+                value="en"
+                class="lang-btn {% if LANGUAGE_CODE == 'en' %}active{% endif %}">
+                English
+              </button>
+            
+              <button
+                type="submit"
+                name="language"
+                value="ml"
+                class="lang-btn {% if LANGUAGE_CODE == 'ml' %}active{% endif %}">
+                മലയാളം
+              </button>
+            </form>
+            
             <div class="auth-card">
                 {% block content %}{% endblock %}
             </div>
