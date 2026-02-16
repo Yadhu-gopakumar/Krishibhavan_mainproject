@@ -1,9 +1,10 @@
 {% extends "components/base.html" %}
+{% load i18n %}
 
-{% block title %}Notifications{% endblock %}
+{% block title %}{% trans "Notifications" %}{% endblock %}
 
 {% block content %}
-<h1 class="page-title">Notifications</h1>
+<h1 class="page-title">{% trans "Notifications" %}</h1>
 
 {% for note in notifications %}
   <div class="notification-card">
@@ -16,13 +17,13 @@
 
       {% if note.pdf %}
         <a href="{{ note.pdf.url }}" class="download-btn" download>
-          ⬇ Download PDF
+          ⬇ {% trans "Download PDF" %}
         </a>
       {% endif %}
     </div>
   </div>
 {% empty %}
-  <p class="muted-text">No notifications available</p>
+  <p class="muted-text">{% trans "No notifications available" %}</p>
 {% endfor %}
 
 {% endblock %}

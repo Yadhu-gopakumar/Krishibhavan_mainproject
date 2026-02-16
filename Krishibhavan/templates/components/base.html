@@ -1,4 +1,7 @@
 {% load static %}
+{% load i18n %}
+{% get_current_language as language %}
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,56 +10,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}NK-Krishibhavan{% endblock %}</title>
 
+
+
   <!-- Custom CSS -->
   <link rel="stylesheet" href="{% static 'css/base_styles.css' %}">
 
   <!-- HTMX -->
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
-  <script src="{% static 'js/page_language.js' %}"></script>
-  <script>
-    // Run this before the page even finishes loading
-    document.addEventListener("DOMContentLoaded", function() {
-        const savedLang = localStorage.getItem('preferredLang') || 'en';
-        // Now this will work because the engine is loaded above
-        if (typeof switchLanguage === 'function') {
-            switchLanguage(savedLang);
-        }
-    });
-</script>
-<style>
-  .language-switcher {
-  position: fixed;
-  bottom: 5rem;
-  right: 1rem;
-  display: flex;
-  background: white;
-  padding: 4px;
-  border-radius: 30px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  z-index: 1000;
-}
 
-.lang-btn {
-  padding: 6px 16px;
-  border-radius: 25px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-  transition: all 0.3s ease;
-  background: transparent;
-  color: #666;
-}
 
-.lang-btn.active {
-  background: #547558; /* Your agri-primary color */
-  color: white;
-}
-</style>
+
+  
+  <style>
+  
+
+    .language-switcher {
+      position: fixed;
+      bottom: 5rem;
+      right: 1rem;
+      display: flex;
+      background: white;
+      padding: 4px;
+      border-radius: 30px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+    }
+
+    .lang-btn {
+      padding: 6px 16px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s ease;
+      background: transparent;
+      color: #666;
+    }
+
+    .lang-btn.active {
+      background: #547558;
+      /* Your agri-primary color */
+      color: white;
+    }
+
+    .lang-pending {
+      visibility: hidden;
+    }
+  </style>
 </head>
 
-<body class="app-body">
+<body class="app-body ">
 
   {% include "components/header.html" %}
 
@@ -64,11 +69,36 @@
 
     {% include "components/sidebar.html" %}
 
-    <main class="main-content">
-      <div class="language-switcher">
-        <button id="lang-en" class="lang-btn active" onclick="switchLanguage('en')">English</button>
-        <button id="lang-ml" class="lang-btn" onclick="switchLanguage('ml')">മലയാളം</button>
-    </div>
+    <main class="main-content"> 
+     
+
+
+      {% load i18n %}
+      {% get_current_language as LANGUAGE_CODE %}
+      
+      <form action="{% url 'set_language' %}" method="post" class="language-switcher">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      
+        <button
+          type="submit"
+          name="language"
+          value="en"
+          class="lang-btn {% if LANGUAGE_CODE == 'en' %}active{% endif %}">
+          English
+        </button>
+      
+        <button
+          type="submit"
+          name="language"
+          value="ml"
+          class="lang-btn {% if LANGUAGE_CODE == 'ml' %}active{% endif %}">
+          മലയാളം
+        </button>
+      </form>
+      
+      
+      
       {% block content %}{% endblock %}
     </main>
 
@@ -88,21 +118,27 @@
 
   <!-- Modal -->
   <div id="modal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4"></div>
+  
 
   <script>
-    document.body.addEventListener("htmx:beforeRequest", () => {
+    document.body.addEventListener("htmx:beforeRequest", (e) => {
+      // 🚫 Skip loader for chat form
+      if (e.target.closest("[data-no-loader]")) return;
+
       document.getElementById("htmx-loader")?.classList.add("show");
     });
-    document.body.addEventListener("htmx:afterRequest", () => {
+
+    document.body.addEventListener("htmx:afterRequest", (e) => {
       document.getElementById("htmx-loader")?.classList.remove("show");
     });
-    document.body.addEventListener("htmx:responseError", () => {
+
+    document.body.addEventListener("htmx:responseError", (e) => {
       document.getElementById("htmx-loader")?.classList.remove("show");
     });
   </script>
+
   <script>
     document.addEventListener("click", function (e) {
-
       if (e.target.closest("[data-no-loader]")) return;
 
       const link = e.target.closest("a");
@@ -118,25 +154,15 @@
         href.startsWith("javascript") ||
         link.target === "_blank" ||
         link.hasAttribute("download")
-      ) {
-        return;
-      }
+      ) return;
 
       document.getElementById("page-loader")?.classList.add("show");
-
-    });
-
-
-    // Hide loader on back/refresh
-    window.addEventListener("pageshow", () => {
-      document.getElementById("htmx-loader")?.classList.remove("show");
     });
 
     window.addEventListener("pageshow", () => {
       document.getElementById("page-loader")?.classList.remove("show");
+      document.getElementById("htmx-loader")?.classList.remove("show");
     });
-
-
     window.addEventListener("popstate", function () {
       const loader = document.getElementById("page-loader");
       if (loader) {
@@ -145,7 +171,6 @@
     });
 
   </script>
-
 </body>
 
 </html>

@@ -1,6 +1,6 @@
 {% extends "components/base.html" %}
-
-{% block title %}Add New Plot{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Add New Plot" %}{% endblock %}
 
 {% block content %}
 
@@ -12,7 +12,7 @@
             ←
         </button>
 
-        <h1 class="form-title" data-i18n="add_plot_title">Add New Plot</h1>
+        <h1 class="form-title">{% trans "Add New Plot" %}</h1>
     </div>
 
     <!-- HTMX Target -->
@@ -25,7 +25,7 @@
 
         <!-- Ward -->
         <select name="ward" required class="form-select">
-            <option value="" data-i18n="select_ward">Select Ward</option>
+            <option value="">{% trans "Select Ward" %}</option>
             {% for value, name in wards %}
             <option value="{{ name }}">{{ name }}</option>
             {% endfor %}
@@ -33,27 +33,27 @@
 
         <!-- Survey Block -->
         <div class="form-group">
-            <label><span data-i18n="survey_block">Survey Block </span> <span class="required">*</span></label>
-            <input type="text" name="survey_block" required placeholder="Enter Survey Block">
+            <label>{% trans "Survey Block" %} <span class="required">*</span></label>
+            <input type="text" name="survey_block" required placeholder="{% trans 'Enter Survey Block' %}">
         </div>
 
         <!-- Survey Number -->
         <div class="form-group">
-            <label><span data-i18n="survey_number">Survey Number</span> <span class="required">*</span></label>
-            <input type="text" name="survey_number" required placeholder="Enter Survey Number">
+            <label>{% trans "Survey Number" %} <span class="required">*</span></label>
+            <input type="text" name="survey_number" required placeholder="{% trans 'Enter Survey Number' %}">
         </div>
 
         <!-- Sub Survey Number -->
         <div class="form-group">
-            <label><span data-i18n="sub_survey">Sub Survey Number</span> <span class="required">*</span></label>
-            <input type="text" name="sub_survey_number" required placeholder="Enter Sub Survey Number">
+            <label>{% trans "Sub Survey Number" %} <span class="required">*</span></label>
+            <input type="text" name="sub_survey_number" required placeholder="{% trans 'Enter Sub Survey Number' %}">
         </div>
 
         <!-- Land Type -->
         <div class="form-group">
-            <label data-i18n="land_type">Type Of Land <span class="required">*</span></label>
+            <label>{% trans "Type Of Land" %} <span class="required">*</span></label>
             <select name="land_type" required class="form-select">
-                <option value="" data-i18n="select_land_type">Select Type Of Land</option>
+                <option value="">{% trans "Select Type Of Land" %}</option>
                 {% for value, label in land_types %}
                 <option value="{{ value }}">{{ label }}</option>
                 {% endfor %}
@@ -61,27 +61,24 @@
         </div>
 
         <div class="form-group">
-            <label data-i18n="total_extent">Total Extent Of Land <span class="required">*</span></label>
+            <label>{% trans "Total Extent Of Land" %} <span class="required">*</span></label>
             <div class="extent-row">
-                <input type="number" step="0.01" name="area" id="id_area" required placeholder="0.00"
-                    data-i18n="area_placeholder">
+                <input type="number" step="0.01" name="area" required placeholder="{% trans '0.00' %}">
                 <select name="area_unit" class="unit-selector">
-                    <option value="cent" selected aria-readonly="true" data-i18n="cent">Cent</option>
+                    <option value="cent" selected>{% trans "Cent" %}</option>
                 </select>
             </div>
-            <p class="helper-text" data-i18n="helper_area">Enter the area and select the unit.</p>
+            <p class="helper-text">{% trans "Enter the area and select the unit." %}</p>
         </div>
 
         <!-- Buttons -->
         <div class="form-actions">
-            <button type="button" onclick="history.back()" data-no-loader="true" class="btn cancel" data-i18n="cancel">
-                Cancel
-            </button>
+            <button type="button" onclick="history.back()" data-no-loader="true" class="btn cancel">
+                {% trans "Cancel" %}
+             </button>
 
-
-
-            <button type="submit" class="btn submit" data-i18n="save_plot">
-                Save Plot
+             <button type="submit" class="btn submit">
+                {% trans "Save Plot" %}
             </button>
         </div>
 

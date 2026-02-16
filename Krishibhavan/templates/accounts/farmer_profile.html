@@ -1,16 +1,23 @@
 {% extends "components/base.html" %}
+{% load i18n %}
 
 {% block title %}Profile | {{ user.get_role_display }}{% endblock %}
 
 {% block content %}
 <div class="profile-view-wrapper">
   <div class="profile-view-header">
-    <h1
-      data-i18n="{% if user.role == 'group' %}prof_title_group{% elif user.role == 'citizen' %}prof_title_citizen{% else %}prof_title_farmer{% endif %}">
-      {% if user.role == 'group' %}Group Profile{% elif user.role == 'citizen' %}Citizen Profile{% else %}Farmer
-      Profile{% endif %}
+    <h1>
+      {% if user.role == 'group' %}
+      {% trans "Group Profile" %}
+      {% elif user.role == 'citizen' %}
+      {% trans "Citizen Profile" %}
+      {% else %}
+      {% trans "Farmer Profile" %}
+      {% endif %}
     </h1>
-    <p data-i18n="prof_subtitle">Manage your account information and registration details</p>
+
+    <p>{% trans "Manage your account information and registration details" %}</p>
+
   </div>
   <div class="profile-main-card">
     <div class="profile-sidebar">
@@ -25,39 +32,48 @@
         </span>
       </div>
       <div class="profile-meta">
-        <p><span data-i18n="member_since">Member since</span> {{ user.date_joined|date:"M Y" }}</p>
+        <p>
+          <span>{% trans "Member since" %}</span>
+          {{ user.date_joined|date:"M Y" }}
+        </p>
       </div>
 
       <div class="profile-actions">
-        <a href="{% url 'accounts:edit-profile' %}" data-i18n="edit_btn" hx-boost="false" class="btn-primary">
-          Edit Profile
+        <a href="{% url 'accounts:edit-profile' %}" class="btn-primary">
+          {% trans "Edit Profile" %}
         </a>
-        <a href="{% url 'accounts:logout' %}" data-i18n="logout_btn" class="btn-outline-danger">
-          Logout
+
+        <a href="{% url 'accounts:logout' %}" class="btn-outline-danger">
+          {% trans "Logout" %}
         </a>
+
       </div>
     </div>
 
     <div class="profile-content">
 
       <div class="info-group">
-        <h3 data-i18n="personal_details">Personal Details</h3>
+        <h3>{% trans "Personal Details" %}</h3>
         <div class="info-grid">
           <div class="detail-item">
-            <label data-i18n="{% if user.role == 'group' %}group_name{% else %}full_name{% endif %}">
-              {% if user.role == 'group' %}Group Name{% else %}Full Name{% endif %}
+            <label>
+              {% if user.role == 'group' %}
+              {% trans "Group Name" %}
+              {% else %}
+              {% trans "Full Name" %}
+              {% endif %}
             </label>
             <p>{{ user.first_name }} {{ user.last_name }}</p>
           </div>
 
           {% if user.role == 'farmer' %}
           <div class="detail-item">
-            <label data-i18n="age">Age</label>
-            <p>{{ profile_data.age }} Years</p>
+            <label>{% trans "Age" %}</label>
+            <p>{{ profile_data.age }} {% trans "Years" %}</p>
           </div>
 
           <div class="detail-item">
-            <label data-i18n="caste">Caste Category</label>
+            <label>{% trans "Caste Category" %}</label>
             <p>{{ profile_data.caste }}</p>
           </div>
 
@@ -66,25 +82,29 @@
       </div>
 
       <div class="info-group">
-        <h3 data-i18n="contact_address">Contact & Address</h3>
+        <h3>{% trans "Contact & Address" %}</h3>
         <div class="info-grid">
           <div class="detail-item">
             <label data-i18n="phone">Phone Number</label>
             <p>{{ user.username }}</p>
           </div>
-          
+
           <div class="detail-item">
             <label data-i18n="email">Email Address</label>
             <p>{{ user.email|default:"Not provided" }}</p>
           </div>
-      
+
           {% if profile_data %}
           <div class="detail-item full-width">
-            <label data-i18n="{% if user.role == 'group' %}address_office{% else %}address_perm{% endif %}">
-              {% if user.role == 'group' %}Group Office Address{% else %}Permanent Address{% endif %}
+            <label>
+              {% if user.role == 'group' %}
+              {% trans "Group Office Address" %}
+              {% else %}
+              {% trans "Permanent Address" %}
+              {% endif %}
             </label>
-            <p> 
-              {% if profile_data.house_number %}{{ profile_data.house_number }},{% endif %} 
+            <p>
+              {% if profile_data.house_number %}{{ profile_data.house_number }},{% endif %}
               {{ profile_data.address }}
             </p>
           </div>
@@ -95,24 +115,25 @@
       {% if user.role == 'farmer' or user.role == 'group' %}
 
       <div class="bank-card">
-        <h3 data-i18n="bank_info_title">Bank Account Details</h3>
+        <h3>{% trans "Bank Account Details" %}</h3>
         <p>
-          <strong data-i18n="bank">Bank</strong>: {{ profile_data.bank_name }}
+          <strong>{% trans "Bank" %}</strong>: {{ profile_data.bank_name }}
         </p>
         <p>
-          <strong data-i18n="acc_no">IFSC</strong>: {{ decrypted_ifsc }}
+          <strong>{% trans "IFSC" %}</strong>: {{ decrypted_ifsc }}
         </p>
         <p>
-          <strong data-i18n="acc_no">Account Number</strong>: {{ masked_account }}
+          <strong>{% trans "Account Number" %}</strong>: {{ masked_account }}
         </p>
       </div>
 
       <div class="info-group highlight">
-        <h3 data-i18n="land_info">Land Information</h3>
+        <h3>{% trans "Land Information" %}</h3>
         <div class="info-grid">
           <div class="detail-item">
-            <label data-i18n="total_land">Total Land Area</label>
-            <p class="land-value"> {{ total_area }} <span data-i18n="cents">cents</span></p>
+            <label>{% trans "Total Land Area" %}</label>
+            <p>{{ total_area }} {% trans "cents" %}</p>
+
           </div>
         </div>
       </div>
