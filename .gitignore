@@ -50,3 +50,19 @@ tmp/
 
 *.pkl
 apps/chatbot/ml-models/
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environments
+env/
+venv/
+kbenv/
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# OS
+.DS_Store
