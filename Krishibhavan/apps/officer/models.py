@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from django.conf import settings
 import urllib.parse as urlparse
 from urllib.parse import urlparse, parse_qs
+from django.utils import timezone
 
 
 class Notification(models.Model):
@@ -68,16 +69,18 @@ class CashMemo(models.Model):
         on_delete=models.CASCADE,
         editable=False  
     )
-    date = models.DateField(auto_now_add=True)
+    date = models.DateField(default=timezone.now)
 
     opening_cash = models.DecimalField(max_digits=10, decimal_places=2)
     closing_cash = models.DecimalField(
         max_digits=10, decimal_places=2,
         blank=True, null=True
     )
-
+    is_closed = models.BooleanField(default=False)
+    
     class Meta:
         unique_together = ("officer", "date")
+        ordering = ['-date']
 
     def balance_difference(self):
         if self.closing_cash is not None:
@@ -111,3 +114,23 @@ class Scheme(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class FieldVisit(models.Model):
+    STATUS_CHOICES = [
+        ('scheduled', 'Scheduled'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+    ]
+
+    officer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    visit_date = models.DateField()
+    visit_time = models.TimeField()
+    purpose = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='scheduled')
+    
+    class Meta:
+        ordering = ['visit_date', 'visit_time']
+
+    def __str__(self):
+        return f"{self.farmer_name} - {self.visit_date}"
