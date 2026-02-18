@@ -2,7 +2,7 @@ import os
 import requests
 import numpy as np
 import pandas as pd
-import tensorflow as tf
+# import tensorflow as tf
 import joblib
 from datetime import datetime
 from django.conf import settings
@@ -48,7 +48,7 @@ def get_and_store_weather():
         return None
 
 def get_5day_forecast():
-    # import tensorflow as tf
+    import tensorflow as tf
 
     """Existing forecast logic... (keep your code here)"""
     url = "https://api.openweathermap.org/data/2.5/forecast"

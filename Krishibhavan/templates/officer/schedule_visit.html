@@ -1,0 +1,228 @@
+{% extends "officer/base.html" %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-blue: #3182ce;
+        --bg-gray: #f7fafc;
+        --border-gray: #e2e8f0;
+        --text-dark: #2d3748;
+    }
+
+    /* Full screen container adjustment */
+    .schedule-wrapper {
+        padding: 1rem; /* Minimum padding for mobile */
+        min-height: 100vh;
+        background: var(--bg-gray);
+    }
+
+    @media (min-width: 768px) {
+        .schedule-wrapper {
+            padding: 2rem;
+        }
+    }
+
+    /* Visit Card Responsive logic */
+    .visit-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+        overflow: hidden;
+        border: 1px solid var(--border-gray);
+    }
+
+    .today-item {
+        display: flex;
+        flex-direction: column; /* Stack on mobile */
+        gap: 1rem;
+        padding: 1.25rem;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    @media (min-width: 640px) {
+        .today-item {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+    }
+
+    /* Table Responsiveness: Horizontal Scroll */
+    .table-container {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 500px; /* Force scroll on very small screens */
+    }
+
+    /* Header adjustments */
+    .page-header {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    @media (min-width: 640px) {
+        .page-header {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+    }
+
+    /* Modal Mobile Adjustments */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6);
+        z-index: 1000;
+        align-items: center; justify-content: center;
+        padding: 1rem; /* Space for modal on mobile */
+    }
+    .modal-content {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 450px;
+        box-sizing: border-box;
+    }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #4a5568; }
+    .form-group input, .form-group textarea {
+        width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box;
+    }
+
+    .btn-full { width: 100%; }
+    @media (min-width: 640px) { .btn-full { width: auto; } }
+</style>
+
+<div class="schedule-wrapper">
+    <div class="page-header">
+        <div>
+            <h1 style="margin:0; font-size: 1.75rem; color: var(--text-dark);">Field Visit Schedule</h1>
+            <p style="margin: 4px 0 0; color: #718096; font-size: 0.9rem;">Organize land inspections and farmer visits.</p>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="openVisitModal()" style="background: var(--primary-blue); color: white; padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600;">
+            + Add New Visit
+        </button>
+    </div>
+
+    <div class="visit-card" style="border-left: 6px solid var(--primary-blue);">
+        <div style="background: #ebf8ff; padding: 1rem 1.25rem; border-bottom: 1px solid #bee3f8;">
+            <h3 style="color: #2c5282; margin: 0; font-size: 1rem;">📅 Today's Appointments ({{ todays_visits|length }})</h3>
+        </div>
+        <div>
+            {% for visit in todays_visits %}
+            <div class="today-item">
+                <div>
+                    <span style="font-weight: 700; font-size: 1.05rem; color: var(--text-dark); display: block;">{{ visit.purpose|truncatechars:50 }}</span>
+                    <div style="display: flex; gap: 12px; margin-top: 6px;">
+                        <small style="color: #718096;">🕒 {{ visit.visit_time|time:"h:i A" }}</small>
+                        <small style="color: #3182ce; font-weight: 600;">📍 Ward {{ visit.farmer.ward|default:"N/A" }}</small>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-success" style="background: #38a169; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%;">
+                        Mark Done
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div style="padding: 4rem 1rem; text-align: center;">
+                <span style="font-size: 2rem;">☕</span>
+                <p style="color: #a0aec0; margin-top: 10px;">Your schedule is clear for today.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="visit-card">
+        <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #edf2f7; background: #f8fafc;">
+            <h3 style="margin: 0; color: #4a5568; font-size: 1rem;">🗓️ Monthly Activity Log</h3>
+        </div>
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr style="background: #f1f5f9;">
+                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em;">DATE</th>
+                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em;">OBJECTIVE</th>
+                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em;">STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visit in monthly_visits %}
+                    <tr style="border-bottom: 1px solid #edf2f7;">
+                        <td style="padding: 15px 20px; font-weight: 600; color: var(--text-dark);">{{ visit.visit_date|date:"d M" }}</td>
+                        <td style="padding: 15px 20px; color: #4a5568;">{{ visit.purpose|truncatechars:60 }}</td>
+                        <td style="padding: 15px 20px;">
+                            <span style="padding: 6px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+                                {% if visit.status == 'completed' %} background: #dcfce7; color: #166534; 
+                                {% else %} background: #fef3c7; color: #92400e; {% endif %}">
+                                {{ visit.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="padding: 3rem; text-align: center; color: #a0aec0;">No field activities recorded this month.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="visitModal" class="modal-overlay">
+    <div class="modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="margin: 0; font-size: 1.25rem;">Schedule Field Visit</h2>
+            <button onclick="closeVisitModal()" style="background: none; border: none; font-size: 1.5rem; color: #a0aec0; cursor: pointer;">&times;</button>
+        </div>
+        
+        
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Target Date</label>
+                <input type="date" name="visit_date" required>
+            </div>
+            <div class="form-group">
+                <label>Scheduled Time</label>
+                <input type="time" name="visit_time" required>
+            </div>
+            <div class="form-group">
+                <label>Purpose / Location</label>
+                <textarea name="purpose" rows="4" placeholder="e.g., Land verification for Farmer #102 at Ward 5" required></textarea>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 1.5rem;">
+                <button type="submit" style="background: var(--primary-blue); color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Confirm Schedule</button>
+                <button type="button" onclick="closeVisitModal()" style="background: #f1f5f9; color: #475569; padding: 12px; border: none; border-radius: 8px; cursor: pointer;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openVisitModal() { 
+        document.getElementById('visitModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden'; // Prevent background scroll
+    }
+    function closeVisitModal() { 
+        document.getElementById('visitModal').style.display = 'none';
+        document.body.style.overflow = 'auto'; 
+    }
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('visitModal')) { closeVisitModal(); }
+    }
+</script>
+{% endblock %}

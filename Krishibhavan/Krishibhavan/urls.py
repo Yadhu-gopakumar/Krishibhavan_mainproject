@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 from django.urls import path,include
 from django.conf import settings
@@ -11,18 +10,10 @@ urlpatterns = [
     
     path("admin/", admin.site.urls), 
     path('accounts/', include('apps.accounts.urls')),
-    path('account/', include('allauth.urls')),      # This provides 'account_signup' and others
+    path('account/', include('allauth.urls')),      
     path("officer/", include('apps.officer.urls')),  
 
     path('account/mfa/', include('allauth.mfa.urls')),
-
-    path('', include('apps.farmer.urls')),
-    path('', include('apps.weather.urls')),
-    path("market/", include('apps.market.urls')),
-    path("ekart/", include('apps.ekart.urls')),
-
-    path('chat/', include('apps.chatbot.urls')),
-
 ]
 # ALL user-facing apps go INSIDE i18n_patterns
 urlpatterns += i18n_patterns(

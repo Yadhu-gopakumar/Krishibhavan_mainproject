@@ -1,113 +1,144 @@
 <style>
+    /* 1. Main Table Container */
     .table-container {
         background: white;
         border-radius: 12px;
         border: 1px solid #e2e8f0;
         overflow: hidden;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        margin-top: 1rem;
+    }
+
+    /* 2. Grid Layout - Shared between Header and Rows */
+    .table-header, .group-row {
+        display: grid;
+        /* Columns: Group Name, Phone, Address, Actions */
+        grid-template-columns: 2fr 1.5fr 3fr 1fr;
+        padding: 14px 20px;
+        align-items: center;
+        gap: 15px;
     }
 
     .table-header {
-        display: grid;
-        grid-template-columns: 2.5fr 1.5fr 1.5fr 2fr 1fr;
-        padding: 14px 20px;
         background: #f8fafc;
         border-bottom: 2px solid #e2e8f0;
         font-weight: 700;
         color: #64748b;
-        font-size: 0.8rem;
+        font-size: 0.75rem;
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
 
-    .row-item {
-        display: grid;
-        grid-template-columns: 2.5fr 1.5fr 1.5fr 2fr 1fr;
-        padding: 14px 20px;
+    .group-row {
+        background: white;
         border-bottom: 1px solid #f1f5f9;
-        align-items: center;
-        transition: background 0.2s;
+        transition: all 0.2s;
         animation: fadeIn 0.3s ease-in;
     }
 
+    .group-row:hover { 
+        background: #f9fafb; 
+        box-shadow: inset 4px 0 0 #059669; /* Green accent for groups */
+    }
+
+    .group-row:last-child { border-bottom: none; }
+
+    /* 3. Typography */
+    .cell-name { font-weight: 600; color: #1e293b; font-size: 0.95rem; }
+    .cell-data { color: #475569; font-size: 0.9rem; }
+
+    /* 4. Action Buttons */
+    .cell-actions {
+        display: flex; 
+        gap: 8px; 
+        justify-content: flex-end; 
+    }
+
+    .action-btn-edit {
+        background: #ecfdf5; color: #059669; border: 1px solid #d1fae5;
+        padding: 7px; border-radius: 6px; cursor: pointer; transition: 0.2s;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    .action-btn-delete {
+        background: #fff5f5; color: #e53e3e; border: 1px solid #fed7d7;
+        padding: 7px; border-radius: 6px; cursor: pointer; transition: 0.2s;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    .action-btn-edit:hover { background: #059669; color: white; }
+    .action-btn-delete:hover { background: #e53e3e; color: white; }
+
+    /* 5. Animations & Responsive */
     @keyframes fadeIn {
         from { opacity: 0; transform: translateY(5px); }
         to { opacity: 1; transform: translateY(0); }
     }
 
-    .row-item:hover { background: #f9fafb; }
-    .row-item:last-child { border: none; }
-
-    .cell-primary { font-weight: 600; color: #1e293b; font-size: 0.95rem; }
-    .cell-secondary { color: #475569; font-size: 0.9rem; }
-    
-    .badge-status {
-        background: #e6ffed;
-        color: #22863a;
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        display: inline-block;
-    }
-
     @media (max-width: 992px) {
         .table-header { display: none; }
-        .row-item {
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
+        .group-row {
+            grid-template-columns: 1fr; /* Stack on mobile */
+            gap: 8px;
             padding: 16px;
         }
         .cell-label { 
-            display: block; 
-            font-size: 0.65rem; 
-            color: #94a3b8; 
-            text-transform: uppercase; 
-            font-weight: 700;
-            margin-bottom: 2px;
+            display: inline-block; width: 80px; font-size: 0.65rem; 
+            color: #94a3b8; text-transform: uppercase; font-weight: 700;
         }
-    }
-    
-    @media (min-width: 993px) {
-        .cell-label { display: none; }
+        .cell-actions {
+            justify-content: flex-start; margin-top: 8px;
+            padding-top: 8px; border-top: 1px dashed #e2e8f0;
+        }
     }
 </style>
 
 <div class="table-container">
     <div class="table-header">
         <span>Group Name</span>
-        <span>Contact</span>
-        <span>Caste Category</span>
+        <span>Phone</span>
         <span>Address</span>
-        <span>Area</span>
+        <span style="text-align: right;">Actions</span>
     </div>
 
     {% for group in groups %}
-    <div class="row-item">
-        <div class="cell-primary">
-            <span class="cell-label">Group Name</span>
-            {{ group.user.get_full_name|default:group.user.username }}
+    <div class="group-row">
+        <div class="cell-name">
+            <span class="cell-label">Group:</span>
+            {{ group.user.first_name }}
         </div>
-        <div class="cell-secondary">
-            <span class="cell-label">Contact</span>
+
+        <div class="cell-data">
+            <span class="cell-label">Phone:</span>
             {{ group.phone }}
         </div>
-        <div>
-            <span class="cell-label">Category</span>
-            <span class="badge-status">{{ group.caste|default:"General" }}</span>
+
+        <div class="cell-data">
+            <span class="cell-label">Address:</span>
+            {{ group.address|default:"Not Provided"|truncatechars:50 }}
         </div>
-        <div class="cell-secondary">
-            <span class="cell-label">Address</span>
-            {{ group.address|truncatechars:40 }}
-        </div>
-        <div class="cell-primary" style="color: #166534;">
-            <span class="cell-label">Total Land</span>
-            {{ group.land_area|default:"0.00" }} <small>Acres</small>
+
+        <div class="cell-actions">
+            <button class="action-btn-edit" 
+                    type="button"
+                    onclick="openGroupModal('{{ group.id }}', '{{ group.user.first_name|escapejs }}', '{{ group.phone }}', '{{ group.address|escapejs }}')"
+                    title="Edit Group">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+            </button>
+            
+            <button class="action-btn-delete" 
+                    type="button"
+                    hx-post="{% url 'officer:delete-group' group.id %}" 
+                    hx-confirm="Delete group '{{ group.user.first_name }}'?"
+                    hx-target="#group-results"
+                    title="Delete Group">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
         </div>
     </div>
     {% empty %}
     <div style="text-align: center; padding: 4rem; color: #94a3b8; background: white;">
-        <p>No farmer groups registered yet.</p>
+        <p>No agricultural groups registered yet.</p>
     </div>
     {% endfor %}
 </div>

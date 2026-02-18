@@ -7,15 +7,25 @@ urlpatterns = [
     path("", views.officer_home, name="officer-home"),
 
     path("farmers/", views.farmer_list, name="farmer-list"),
+    path('farmers/export/', views.export_farmers_excel, name='export-farmers'),
+    path('add-farmer/', views.add_farmer, name='add-farmer'),
+    path('delete-farmer/<int:farmer_id>/', views.delete_farmer, name='delete-farmer'),
+
+
     path("work-diary/", views.work_diary, name="work-diary"),
     path("groups/", views.group_list, name="group-list"),
+    path("manage-group/", views.manage_group, name="manage-group"),
+    path('delete-group/<int:farmer_id>/', views.delete_group, name='delete-group'),
+
+    path("e-market/", views.emarket_view, name="e-market"),
+
     path("schemes/", views.scheme_list, name="scheme-list"),
     path("crops/", views.crop_list, name="crop-list"),
     path("cash-memo/", views.cash_memo, name="cash-memo"),
-    path('farmers/export/', views.export_farmers_excel, name='export-farmers'),
     path('schemes/add/', views.manage_scheme, name='scheme-add'),
     path('schemes/edit/<int:pk>/', views.manage_scheme, name='scheme-edit'),
     path('schemes/delete/<int:pk>/', views.delete_scheme, name='scheme-delete'),
+    path('schedule_visit/', views.schedule_visit_view, name='schedule-visit'),
 
 # Notification Management
     path('notifications/', views.notification_list, name='notification-list'),

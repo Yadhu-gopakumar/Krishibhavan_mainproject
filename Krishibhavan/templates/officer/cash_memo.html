@@ -1,28 +1,302 @@
 {% extends "officer/base.html" %}
+
 {% block content %}
+<style>
+    :root {
+        --primary: #2c3e50;
+        --success: #27ae60;
+        --warning: #f39c12;
+        --border: #e2e8f0;
+        --danger: #e74c3c;
+    }
 
-<div style="padding:2rem;">
-    <h2>Cash Memos</h2>
+    .memo-container {
+        padding: 1.5rem;
+        background-color: #f8fafc;
+        min-height: 100vh;
+    }
 
-    <table border="1" width="100%" cellpadding="8">
-        <tr>
-            <th>Farmer</th>
-            <th>Amount</th>
-            <th>Status</th>
-        </tr>
+    /* Action Bar (Top Entry Area) */
+    .action-bar {
+        background: white;
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column; /* Stack on mobile */
+        gap: 1rem;
+        border-left: 5px solid var(--primary);
+    }
 
-        {% for memo in memos %}
-        <tr>
-            <td>{{ memo.farmer.name }}</td>
-            <td>{{ memo.amount }}</td>
-            <td>Approved</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="3">No records found.</td>
-        </tr>
-        {% endfor %}
-    </table>
+    @media (min-width: 768px) {
+        .memo-container { padding: 2rem 2.5rem; }
+        .action-bar { flex-direction: row; justify-content: space-between; align-items: center; }
+    }
+
+    .action-bar.open { border-left-color: #3b82f6; }
+    .action-bar.active { border-left-color: var(--warning); }
+    .action-bar.closed { border-left-color: var(--success); }
+
+    .action-info h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+    .action-info p { margin: 4px 0 0; font-size: 0.85rem; color: #64748b; }
+
+    /* Form & Input Styling */
+    .inline-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    
+    .input-box { position: relative; display: flex; align-items: center; flex: 1; min-width: 140px; }
+    .input-box span { position: absolute; left: 12px; color: #94a3b8; font-weight: 600; }
+    .input-box input { 
+        width: 100%; padding: 10px 10px 10px 30px; 
+        border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; 
+    }
+
+    /* Table Controls */
+    .table-controls { 
+        display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; 
+    }
+
+    @media (min-width: 768px) {
+        .table-controls { flex-direction: row; justify-content: space-between; align-items: center; }
+    }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-group input, .filter-group select { 
+        padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; flex: 1; min-width: 120px;
+    }
+
+    /* Buttons */
+    .btn { padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; font-size: 0.9rem; transition: 0.2s; white-space: nowrap; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-outline { background: white; border: 1px solid var(--border); color: #475569; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Responsive Table */
+    .table-card { 
+        background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); 
+        overflow-x: auto; /* Allows scrolling on small screens */
+    }
+
+    .custom-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .custom-table th { background: #f8fafc; padding: 15px; text-align: left; color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .custom-table td { padding: 15px; border-top: 1px solid #f1f5f9; font-size: 0.9rem; }
+
+    .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+
+    /* Modals */
+    .modal-overlay { 
+        position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); 
+        backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; 
+    }
+    .modal-box { background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 400px; }
+
+    @media (max-width: 480px) {
+        .inline-form { flex-direction: column; align-items: stretch; }
+        .btn { width: 100%; text-align: center; }
+    }
+</style>
+
+<div class="memo-container">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="margin:0; font-size: 1.5rem; color: #1e293b;">Daily Cash Ledger</h1>
+        <p style="margin:4px 0 0; color: #64748b; font-size: 0.9rem;">Officer: {{ request.user.get_full_name|default:request.user.username }}</p>
+    </div>
+
+    <div class="action-bar {% if not today_memo %}open{% elif not today_memo.is_closed %}active{% else %}closed{% endif %}">
+        <div class="action-info">
+            {% if not today_memo %}
+                <h3>🌅 Morning Opening</h3>
+                <p>Set initial cash balance to begin transactions.</p>
+            {% elif not today_memo.is_closed %}
+                <h3>🌇 End of Day</h3>
+                <p>Shift started with: <strong>₹{{ today_memo.opening_cash }}</strong></p>
+            {% else %}
+                <h3>✅ Shift Completed</h3>
+                <p>Today's records are locked and finalized.</p>
+            {% endif %}
+        </div>
+
+        <div class="action-form">
+            {% if not today_memo %}
+                <form method="POST" class="inline-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="open_day">
+                    <div class="input-box">
+                        <span>₹</span>
+                        <input type="number" name="amount" step="0.01" required placeholder="Opening Amount">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Open Ledger</button>
+                </form>
+            {% elif not today_memo.is_closed %}
+                <form method="POST" class="inline-form" onsubmit="handleCloseSubmit(event)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="close_day">
+                    <div class="input-box">
+                        <span>₹</span>
+                        <input type="number" name="amount" id="closingInput" step="0.01" placeholder="Final Cash Count" required>
+                    </div>
+                    <button type="submit" class="btn btn-success">Close Day</button>
+                    <button type="button" class="btn btn-outline" onclick="openEditModal()">✏️ Edit</button>
+                </form>
+            {% else %}
+                <div style="display: flex; gap: 12px; align-items: center; justify-content: center;">
+                    <span style="color: var(--success); font-weight: 800; font-size: 1.1rem;">₹{{ today_memo.closing_cash }}</span>
+                    <button class="btn btn-outline" disabled>🔒 Locked</button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="table-controls">
+        <form method="GET" class="filter-group">
+            <input type="text" name="q" placeholder="Search Date..." value="{{ request.GET.q }}">
+            <select name="range">
+                <option value="full">Full History</option>
+                <option value="3m" {% if request.GET.range == '3m' %}selected{% endif %}>Last 3 Months</option>
+                <option value="6m" {% if request.GET.range == '6m' %}selected{% endif %}>Last 6 Months</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+
+        <a href="?export=1&q={{ request.GET.q }}&range={{ request.GET.range }}" class="btn btn-success">
+            📊 Export Excel
+        </a>
+    </div>
+
+    <div class="table-card">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Opening</th>
+                    <th>Closing</th>
+                    <th>Net Flow</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for memo in page_obj %}
+                <tr>
+                    <td><strong>{{ memo.date|date:"d M Y" }}</strong></td>
+                    <td>₹{{ memo.opening_cash }}</td>
+                    <td>{{ memo.closing_cash|default:"--" }}</td>
+                    <td style="font-weight: 700; color: {% if memo.balance_difference < 0 %}var(--danger){% else %}var(--success){% endif %};">
+                        {% if memo.balance_difference > 0 %}+{% endif %}{{ memo.balance_difference|default:"0.00" }}
+                    </td>
+                    <td>
+                        {% if memo.is_closed %}
+                            <span class="badge badge-success">Closed</span>
+                        {% else %}
+                            <span class="badge badge-warning">Active</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 3rem; color: #94a3b8;">No accounting records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 8px;">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline">Prev</a>
+        {% endif %}
+        <span style="align-self: center; color: #64748b; font-weight: 600; margin: 0 10px;">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
 </div>
+
+<div id="editModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3 style="margin-top:0;">Edit Opening Cash</h3>
+        <p style="font-size: 0.85rem; color: #64748b;">Correct the balance set this morning.</p>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="fix_opening">
+            <div class="input-box" style="margin: 1.5rem 0;">
+                <span>₹</span>
+                <input type="number" name="amount" step="0.01" value="{{ today_memo.opening_cash }}" required>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn btn-success">Update</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="confirmModal" class="modal-overlay">
+    <div class="modal-box" style="text-align: center; border-top: 6px solid var(--danger);">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">⚠️</div>
+        <h3 style="margin:0 0 10px; color: var(--primary);">Confirm Final Count</h3>
+        <p style="color:#64748b; margin-bottom: 1.5rem;">You are reporting a final cash balance of:</p>
+        <div id="modalAmountDisplay" style="font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">₹0.00</div>
+        
+        <div style="background:#fef2f2; border:1px solid #fee2e2; color:#991b1b; padding:12px; border-radius:8px; font-size:0.8rem; margin-bottom: 1.5rem; text-align: left;">
+            <strong>Note:</strong> Closing the day will lock the ledger. Further changes will require administrator approval.
+        </div>
+
+        <div style="display:flex; gap:10px;">
+            <button type="button" onclick="closeConfirmModal()" class="btn btn-outline" style="flex:1;">Back</button>
+            <button id="finalConfirmBtn" type="button" class="btn btn-danger" style="flex:1;">Lock Day</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openEditModal() {
+        document.getElementById("editModal").style.display = "flex";
+    }
+    function closeEditModal() {
+        document.getElementById("editModal").style.display = "none";
+    }
+
+    let pendingForm = null;
+
+    function handleCloseSubmit(event) {
+        event.preventDefault();
+        const form = event.target;
+        const amountInput = form.querySelector('input[name="amount"]');
+
+        if (!amountInput.value) return;
+
+        // Update Modal text with Indian numbering system (Lakhs/Crores)
+        const amount = parseFloat(amountInput.value);
+        document.getElementById('modalAmount').innerText = amount.toLocaleString('en-IN', {
+            style: 'currency',
+            currency: 'INR'
+        });
+
+        document.getElementById('customModal').style.display = 'flex';
+        pendingForm = form;
+    }
+
+    function closeModal() {
+        document.getElementById('customModal').style.display = 'none';
+    }
+
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+        if (pendingForm) {
+            // Change button text to show processing
+            this.innerText = "Processing...";
+            this.style.opacity = "0.7";
+            this.disabled = true;
+            pendingForm.submit();
+        }
+    });
+
+
+</script>
 
 {% endblock %}

@@ -91,17 +91,49 @@ export_cashmemo_excel.short_description = "⬇ Export selected to Excel"
 
 @admin.register(CashMemo)
 class CashMemoAdmin(admin.ModelAdmin):
-    change_list_template = "admin/cashmemo_changelist.html"
-    fields = ("opening_cash", "closing_cash")
 
-    # ✅ already correct
+    list_display = (
+        "date",
+        "officer",
+        "opening_cash",
+        "closing_cash",
+        "difference",
+        "status",
+    )
+
+    list_filter = ("is_closed", "date")
+    search_fields = ("officer__username",)
+    ordering = ("-date",)
+
+    # editable only before closing
+    def get_readonly_fields(self, request, obj=None):
+        if obj and obj.is_closed:
+            return ("opening_cash", "closing_cash", "officer", "date")
+        return ("officer", "date")
+
+    # restrict data per user
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         if request.user.is_superuser:
             return qs
         return qs.filter(officer=request.user)
 
-    # 🔑 ADD THIS
+    # auto-assign officer
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.officer = request.user
+        super().save_model(request, obj, form, change)
+
+    # visual helpers
+    def status(self, obj):
+        return "Closed" if obj.is_closed else "Open"
+    status.short_description = "Status"
+
+    def difference(self, obj):
+        return obj.balance_difference()
+    difference.short_description = "Difference"
+
+    # 🔑 Export URL
     def get_urls(self):
         urls = super().get_urls()
         custom_urls = [
@@ -113,27 +145,10 @@ class CashMemoAdmin(admin.ModelAdmin):
         ]
         return custom_urls + urls
 
-    # 🔑 ADD THIS
+    # 📊 Excel Export
     def export_view(self, request):
-        # 🔒 THIS LINE ENSURES CURRENT USER ONLY
         qs = self.get_queryset(request)
 
-        # date filters
-        preset = request.GET.get("preset")
-        today = now().date()
-
-        if preset == "last_month":
-            qs = qs.filter(date__year=today.year, date__month=today.month)
-        elif preset == "last_year":
-            qs = qs.filter(date__year=today.year)
-
-        from_date = request.GET.get("from")
-        to_date = request.GET.get("to")
-
-        if from_date and to_date:
-            qs = qs.filter(date__range=[from_date, to_date])
-
-        # Excel
         wb = openpyxl.Workbook()
         ws = wb.active
         ws.title = "Cash Memo"
@@ -143,7 +158,8 @@ class CashMemoAdmin(admin.ModelAdmin):
             "Officer",
             "Opening Cash",
             "Closing Cash",
-            "Difference"
+            "Difference",
+            "Status"
         ])
 
         for obj in qs:
@@ -151,8 +167,9 @@ class CashMemoAdmin(admin.ModelAdmin):
                 obj.date.strftime("%Y-%m-%d"),
                 obj.officer.username,
                 obj.opening_cash,
-                obj.closing_cash,
-                obj.balance_difference()
+                obj.closing_cash or "",
+                obj.balance_difference() or "",
+                "Closed" if obj.is_closed else "Open"
             ])
 
         response = HttpResponse(
@@ -161,6 +178,7 @@ class CashMemoAdmin(admin.ModelAdmin):
         response["Content-Disposition"] = "attachment; filename=cashmemo.xlsx"
         wb.save(response)
         return response
+
 
 class SchemeAdminForm(forms.ModelForm):
     castes = forms.MultipleChoiceField(
