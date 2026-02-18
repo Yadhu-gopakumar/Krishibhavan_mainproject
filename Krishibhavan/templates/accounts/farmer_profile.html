@@ -15,10 +15,9 @@
       {% trans "Farmer Profile" %}
       {% endif %}
     </h1>
-
     <p>{% trans "Manage your account information and registration details" %}</p>
-
   </div>
+
   <div class="profile-main-card">
     <div class="profile-sidebar">
       <div class="profile-avatar">
@@ -26,7 +25,6 @@
       </div>
       <div class="profile-identity">
         <h2>{{ user.first_name }} {% if user.role != 'group' %}{{ user.last_name }}{% endif %}</h2>
-
         <span class="badge-{{ user.role }}">
           {{ user.get_role_display }}
         </span>
@@ -42,16 +40,21 @@
         <a href="{% url 'accounts:edit-profile' %}" class="btn-primary">
           {% trans "Edit Profile" %}
         </a>
-
         <a href="{% url 'accounts:logout' %}" class="btn-outline-danger">
           {% trans "Logout" %}
         </a>
-
       </div>
-    </div>
+
+      {% if user.role == 'farmer' and user.farmerprofile.barcode_image %}
+      <div class="barcode-container" style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; text-align: center; border: 1px dashed #ccc;">
+        <h4 style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">{% trans "Farmer ID Barcode" %}</h4>
+        <img src="{{ user.farmerprofile.barcode_image.url }}" alt="Farmer Barcode" style="max-width: 100%; height: auto; display: block; margin: 0 auto;">
+        <p style="font-size: 0.8rem; margin-top: 0.5rem; color: #888;">{{ user.username }}</p>
+      </div>
+      {% endif %}
+      </div>
 
     <div class="profile-content">
-
       <div class="info-group">
         <h3>{% trans "Personal Details" %}</h3>
         <div class="info-grid">
@@ -76,7 +79,6 @@
             <label>{% trans "Caste Category" %}</label>
             <p>{{ profile_data.caste }}</p>
           </div>
-
           {% endif %}
         </div>
       </div>
@@ -113,18 +115,11 @@
       </div>
 
       {% if user.role == 'farmer' or user.role == 'group' %}
-
       <div class="bank-card">
         <h3>{% trans "Bank Account Details" %}</h3>
-        <p>
-          <strong>{% trans "Bank" %}</strong>: {{ profile_data.bank_name }}
-        </p>
-        <p>
-          <strong>{% trans "IFSC" %}</strong>: {{ decrypted_ifsc }}
-        </p>
-        <p>
-          <strong>{% trans "Account Number" %}</strong>: {{ masked_account }}
-        </p>
+        <p><strong>{% trans "Bank" %}</strong>: {{ profile_data.bank_name }}</p>
+        <p><strong>{% trans "IFSC" %}</strong>: {{ decrypted_ifsc }}</p>
+        <p><strong>{% trans "Account Number" %}</strong>: {{ masked_account }}</p>
       </div>
 
       <div class="info-group highlight">
@@ -133,12 +128,10 @@
           <div class="detail-item">
             <label>{% trans "Total Land Area" %}</label>
             <p>{{ total_area }} {% trans "cents" %}</p>
-
           </div>
         </div>
       </div>
       {% endif %}
-
     </div>
   </div>
 </div>

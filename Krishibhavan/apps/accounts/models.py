@@ -1,8 +1,12 @@
-
+import barcode
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
-
+from barcode.writer import ImageWriter
+from io import BytesIO
+# from tables import File
+from django.core.files import File
+import qrcode
 
 
 class User(AbstractUser):
@@ -31,6 +35,30 @@ class FarmerProfile(models.Model):
     branch = models.CharField(max_length=100, null=True, blank=True)
     ifsc_code = models.CharField(max_length=50, null=True, blank=True)
     account_no = models.CharField(max_length=100, null=True, blank=True)
+    barcode_image = models.ImageField(upload_to='barcodes/', blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+            barcode_data = str(self.phone)
+            COD128 = barcode.get_barcode_class('code128')
+            rv = BytesIO()
+            
+            options = {
+                'module_width': 0.2,
+                'module_height': 7.0,
+                'quiet_zone': 1.5,
+                'write_text': False,
+            }
+
+            code = COD128(barcode_data, writer=ImageWriter())
+            code.write(rv, options=options)
+
+            filename = f'barcode_{self.user.username}.png'
+            
+            if self.barcode_image:
+                self.barcode_image.delete(save=False)
+
+            self.barcode_image.save(filename, File(rv), save=False)
+            super().save(*args, **kwargs)
 
     def __str__(self):
         return self.user.username
