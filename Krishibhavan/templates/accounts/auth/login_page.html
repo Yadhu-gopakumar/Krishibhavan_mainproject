@@ -199,15 +199,14 @@
 
     welcomeTitle.innerText = `Welcome, ${data.name}`;
 
-    const currentLang = localStorage.getItem('preferredLang') || 'en';
-    const t = translations[currentLang];
+    const currentLang = localStorage.getItem('preferredLang') || 'ml';
 
     // FIX: Use the translated "Welcome" word followed by the name
     const welcomeWord = currentLang === 'ml' ? 'സ്വാഗതം' : 'Welcome';
     welcomeTitle.innerText = `${welcomeWord}, ${data.name}`;
 
     // Ensure the subtitle is also translated
-    if (welcomeMsg) welcomeMsg.innerText = t.logging_in;
+    const loggingInWord = currentLang === 'ml' ? 'ലോഗിൻ ചെയ്യുന്നതിന് സ്വാഗതം' : 'Logging in...';
 
     modal.style.setProperty('display', 'flex', 'important');
 

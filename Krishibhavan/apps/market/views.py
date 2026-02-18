@@ -19,8 +19,7 @@ def market_prices_table(request):
         latest = MarketPrice.objects.order_by('-arrival_date').first()
         selected_date = latest.arrival_date if latest else date.today()
 
-    # --- THE FIX ---
-    # We REMOVED 'market="Kottayam"'
+
     # We trust the DB only has Kottayam data because of your fetch script.
     prices = MarketPrice.objects.filter(arrival_date=selected_date)
 
