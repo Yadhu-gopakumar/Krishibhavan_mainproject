@@ -132,6 +132,25 @@
 
         }
 
+        /* .barcode-container {
+            position: absolute;
+            top: 35px; 
+            right: 40px;
+            text-align: center;
+        }
+
+        .barcode-container img {
+            width: 100px; 
+            height: auto;
+            display: block;
+        }
+
+        .barcode-text {
+            font-size: 10px;
+            font-family: monospace;
+            margin-top: -2px;
+        } */
+
         /* MOBILE VIEW */
         @media screen and (max-width: 600px) {
             body {
@@ -196,12 +215,19 @@
 
 <body>
     <div class="download-btn">
-        <a href="{% url 'farmer:application_form_pdf' %}" style="text-decoration: none;">
-            <button><span style="margin-right: 2px;"><svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 -960 960 960" width="15px" fill="#ffffff"><path d="M160-80v-80h640v80H160Zm320-160L200-600h160v-280h240v280h160L480-240Zm0-130 116-150h-76v-280h-80v280h-76l116 150Zm0-150Z"/></svg></span> Download Form</button>
-        </a>
-    </div>
+    <a href="{% url 'farmer:application_form_pdf' %}?plot_id={{ selected_plot.id }}" style="text-decoration: none;">
+        <button>
+            Download Form
+        </button>
+    </a>
+</div>
 
     <div class="form-container">
+        {% if profile.barcode_image %}
+        <div class="barcode-container" style="position: absolute; top: 32px; right: 40px;">
+            <img src="{{ request.scheme }}://{{ request.get_host }}{{ profile.barcode_image.url }}" alt="Barcode" style="width: 120px; height: auto;">
+        </div>
+        {% endif %}
 
         <h1>APPENDIX I (അപേക്ഷ ഫോറം)</h1>
         <h2>കേരള കൃഷിവകുപ്പ്</h2>
@@ -255,52 +281,35 @@
                 <td class="label-col">2. അക്കൗണ്ട് നമ്പർ</td>
                 <td>
                     <div class="char-boxes">
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
+                        {% for ch in masked_account %}
+                            <div class="char-box">{{ ch }}</div>
+                        {% empty %}
+                        <div class="char-box"></div><div class="char-box"></div><div class="char-box"></div><div class="char-box"></div>
+                        {% endfor %}
                     </div>
                 </td>
             </tr>
             <tr>
                 <td class="label-col" style="text-align: right;">ബാങ്ക്</td>
                 <td>
-                    <div class="input-box"></div>
+                    <div class="input-box">{{ profile.bank_name }}</div>
                 </td>
             </tr>
             <tr>
                 <td class="label-col" style="text-align: right;">ബ്രാഞ്ച്</td>
                 <td>
-                    <div class="input-box"></div>
+                    <div class="input-box">{{ profile.branch }}</div>
                 </td>
             </tr>
             <tr>
                 <td class="label-col" style="text-align: right;">IFSC Code</td>
                 <td>
                     <div class="char-boxes">
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
-                        <div class="char-box"></div>
+                        {% for ch in decrypted_ifsc %}
+                            <div class="char-box">{{ ch }}</div>
+                        {% empty %}
+                        <div class="char-box"></div><div class="char-box"></div><div class="char-box"></div><div class="char-box"></div>
+                        {% endfor %}
                     </div>
                 </td>
             </tr>
@@ -358,16 +367,39 @@
                                 <th>സർവേനമ്പർ</th>
                             </tr>
                         </thead>
+                        <p style="color: red;">
+    Debug: Plot ID: {{ selected_plot.id }} | 
+    Type: "{{ selected_plot.type_of_land }}" | 
+    Area: {{ selected_plot.area }}
+</p>
                         <tbody>
-                            <tr>
-                                <td style="height: 20px;"></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                        </tbody>
+                        <tr>
+                            <td style="height: 20px;">
+                                {% if selected_plot.type_of_land|lower == 'total' or selected_plot.type_of_land|lower == 'garden' %}
+                                    {{ selected_plot.area }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if selected_plot.type_of_land|lower == 'total' or selected_plot.type_of_land|lower == 'garden' %}
+                                    {{ selected_plot.survey_number }} / {{ selected_plot.sub_survey_block }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if selected_plot.type_of_land == 'Intended' %}{{ selected_plot.area }}{% endif %}
+                            </td>
+                            <td>
+                                {% if selected_plot.type_of_land == 'Intended' %}{{ selected_plot.survey_number }}{% endif %}
+                            </td>
+
+                            <td>
+                                {% if selected_plot.type_of_land == 'Leased' %}{{ selected_plot.area }}{% endif %}
+                            </td>
+                            <td>
+                                {% if selected_plot.type_of_land == 'Leased' %}{{ selected_plot.survey_number }}{% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
                     </table>
                 </td>
             </tr>

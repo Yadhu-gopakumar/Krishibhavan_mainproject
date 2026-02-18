@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib import messages
 from .models import FarmerPlot, Crop
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 import datetime
 import time
@@ -12,6 +13,8 @@ from apps.accounts.models import FarmerProfile
 from django.template.loader import render_to_string
 from django.db.models import Q
 from apps.officer.models import GalleryItem,Notification,Scheme
+from apps.accounts.utils import decrypt_data
+
 
 
 WARD_LIST = [
@@ -62,42 +65,90 @@ def notifications(request):
         }
     )
 
+@login_required
+def application_form_check(request):
+    plots = FarmerPlot.objects.filter(farmer=request.user)
+    count = plots.count()
 
+    if count == 0:
+        # Optional: Trigger a simple JS alert if no plots exist
+        return HttpResponse('<script>alert("Please add a plot first!");</script>')
+
+    if count == 1:
+        # Only one plot? Tell HTMX to redirect the whole page
+        response = HttpResponse()
+        response['HX-Redirect'] = f"{reverse('farmer:application_form')}?plot_id={plots.first().id}"
+        return response
+
+    # Multiple plots? Return the Modal HTML
+    return render(request, "partials/plot_selection_modal.html", {"plots": plots})
 
 @login_required
 def application_form(request):
-    profile = get_object_or_404(
-        FarmerProfile,
-        user=request.user
-    )
+    profile = get_object_or_404(FarmerProfile, user=request.user)
+
+    # Decrypt values
+    raw_account = decrypt_data(profile.account_no)
+    decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
+    all_plots = FarmerPlot.objects.filter(farmer=request.user)
+
+    # Get the specific plot selected via GET parameter
+    selected_plot_id = request.GET.get('plot_id')
+    selected_plot = None
+    if selected_plot_id:
+        selected_plot = all_plots.filter(id=selected_plot_id).first()
+
+    # Mask account number
+    if raw_account and len(raw_account) > 4:
+        masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
+    else:
+        masked_account = raw_account or ""
 
     return render(
         request,
         "pages/application_form.html",
         {
             "profile": profile,
-            "today": date.today()
+            "today": date.today(),
+            "all_plots": all_plots,
+            "selected_plot": selected_plot,
+            "masked_account": masked_account,
+            "decrypted_ifsc": decrypted_ifsc,
         }
     )
 
 def application_form_pdf(request):
-    profile = get_object_or_404(
-        FarmerProfile,
-        user=request.user
-    )
+    profile = get_object_or_404(FarmerProfile, user=request.user)
+
+    selected_plot_id = request.GET.get('plot_id')
+    selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user)
+    
+    raw_account = decrypt_data(profile.account_no)
+    decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
+
+    if raw_account and len(raw_account) > 4:
+        masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
+    else:
+        masked_account = raw_account or ""
 
     html_string = render_to_string(
         "pages/application_form.html",
         {
             "profile": profile,
-            "today": date.today()
+            "today": date.today(),
+            "selected_plot": selected_plot,
+            "masked_account": raw_account,
+            "decrypted_ifsc": decrypted_ifsc,
+            "request": request,
         }
     )
 
-    pdf = HTML(string=html_string).write_pdf()
+    # Add base_url=request.build_absolute_uri('/')
+    # This converts /media/barcodes/... into http://127.0.0.1:8000/media/barcodes/...
+    pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
 
     response = HttpResponse(pdf, content_type="application/pdf")
-    response["Content-Disposition"] = "attachment; filename=application_form.pdf"
+    response["Content-Disposition"] = f"attachment; filename=application_form_{profile.user.username}.pdf"
 
     return response
 
@@ -153,10 +204,7 @@ def add_crop(request, plot_id):
             "plot": plot
         }
     )
-from django.http import HttpResponse
-from django.shortcuts import render, redirect
-from django.urls import reverse
-from django.contrib import messages
+
 
 def add_plot(request):
     if request.method == "POST":

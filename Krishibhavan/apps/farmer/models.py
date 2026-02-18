@@ -14,6 +14,11 @@ class FarmerPlot(models.Model):
     location = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if hasattr(self.farmer, 'farmerprofile'):
+            self.farmer.farmerprofile.save()
+            
     def __str__(self):
         return f"Plot {self.id} - Ward {self.ward_no}"
 
