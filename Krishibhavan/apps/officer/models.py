@@ -92,6 +92,9 @@ class CashMemo(models.Model):
 
 
 
+from django.db import models
+from django.conf import settings
+
 class Scheme(models.Model):
     CASTE_CHOICES = [
         ("general", "General"),
@@ -103,14 +106,17 @@ class Scheme(models.Model):
 
     title = models.CharField(max_length=200)
     description = models.TextField()
-
-    castes = models.CharField(
-        max_length=100,
-        help_text="Comma-separated values like: general,sc or all"
-    )
-
+    castes = models.CharField(max_length=100, help_text="Comma-separated values")
     document = models.FileField(upload_to="schemes/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    # Linked via EnrollmentDetail
+    enrolled_farmers = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, 
+        through='EnrollmentDetail', 
+        related_name='enrolled_schemes', 
+        blank=True
+    )
 
     def __str__(self):
         return self.title
@@ -134,3 +140,20 @@ class FieldVisit(models.Model):
 
     def __str__(self):
         return f"{self.farmer_name} - {self.visit_date}"
+    
+class EnrollmentDetail(models.Model):
+    scheme = models.ForeignKey(Scheme, on_delete=models.CASCADE)
+    farmer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    
+    # Cost Fields matching your Excel structure
+    seed_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    fym_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    pandal_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    cultural_ops = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    total_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    pandal_subsidy = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    non_pandal_subsidy = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    total_subsidy = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    class Meta:
+        unique_together = ('scheme', 'farmer')

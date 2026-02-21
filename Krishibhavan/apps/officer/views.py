@@ -1,26 +1,29 @@
 from django.contrib.auth.decorators import login_required
 from allauth.mfa.utils import is_mfa_enabled
-from .models import Scheme,Notification,CashMemo,FieldVisit
+from .models import Scheme,Notification,CashMemo,FieldVisit,EnrollmentDetail
+from django.http import HttpResponseForbidden, HttpResponse
+from apps.accounts.utils import decrypt_data
 from apps.accounts.models import FarmerProfile
 from django.utils import timezone
 from apps.farmer.models import Crop
 import openpyxl
 from django.db.models import Q
-from django.http import HttpResponse, HttpResponseForbidden
 from django.core.paginator import Paginator
 from .forms import SchemeForm,NotificationForm
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from datetime import datetime, timedelta
 from decimal import Decimal
-from django.contrib.auth import get_user_model
 from datetime import date
-from apps.accounts.models import FarmerProfile
 from django.views.decorators.http import require_POST
+from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
+from openpyxl.utils import get_column_letter
+from django.http import JsonResponse
+from django.db.models import Sum
+from django.contrib.auth import get_user_model
 
-User=get_user_model()
 
-from django.db.models import Q
+User = get_user_model()
 
 @login_required
 def officer_home(request):
@@ -278,6 +281,230 @@ def scheme_list(request):
 
     return render(request, "officer/schemes.html", context)
 
+
+
+@login_required
+def scheme_detail_and_scan(request, pk):
+    scheme = get_object_or_404(Scheme, pk=pk)
+    
+    if request.method == "POST":
+        # 1. Handle Barcode Enrollment
+        if 'barcode_data' in request.POST:
+            scanned_phone = request.POST.get('barcode_data')
+            try:
+                profile = FarmerProfile.objects.get(phone=scanned_phone)
+                EnrollmentDetail.objects.get_or_create(scheme=scheme, farmer=profile.user)
+                messages.success(request, f"Farmer {profile.user.username} enrolled successfully!")
+            except FarmerProfile.DoesNotExist:
+                messages.error(request, "No farmer found with this phone number.")
+            return redirect('officer:scheme-detail', pk=pk)
+
+        # 2. Handle AJAX Cost Updates
+        enroll_id = request.POST.get('enrollment_id')
+        field = request.POST.get('field')
+        value = request.POST.get('value', 0)
+        
+        if enroll_id and field:
+            enrollment = get_object_or_404(EnrollmentDetail, id=enroll_id, scheme=scheme)
+            setattr(enrollment, field, value)
+            enrollment.save()
+            return JsonResponse({'status': 'success'})
+
+    # Fetch enrollments for the table
+    enrollments = EnrollmentDetail.objects.filter(scheme=scheme).select_related('farmer', 'farmer__farmerprofile')
+    
+    totals = enrollments.aggregate(
+            total_seed=Sum('seed_cost'),
+            total_fym=Sum('fym_cost'),
+            total_pandal=Sum('pandal_cost'),
+            total_cultural=Sum('cultural_ops'),
+            total_all_cost=Sum('total_cost'),
+            total_pandal_sub=Sum('pandal_subsidy'),
+            total_non_pandal_sub=Sum('non_pandal_subsidy'),
+            total_all_subsidy=Sum('total_subsidy'),
+        )
+
+    for enrollment in enrollments:
+        profile = getattr(enrollment.farmer, 'farmerprofile', None)
+        if profile:
+            # Decrypt Account Number
+            try:
+                enrollment.decrypted_account = decrypt_data(profile.account_no) if profile.account_no else "N/A"
+            except Exception:
+                enrollment.decrypted_account = "Error"
+
+            # Decrypt IFSC Code
+            try:
+                enrollment.decrypted_ifsc = decrypt_data(profile.ifsc_code) if profile.ifsc_code else "N/A"
+            except Exception:
+                enrollment.decrypted_ifsc = "Error"
+        else:
+            enrollment.decrypted_account = "N/A"
+            enrollment.decrypted_ifsc = "N/A"
+
+    return render(request, 'officer/scheme_detail.html', {
+        'scheme': scheme,
+        'enrollments': enrollments
+    })
+
+@login_required
+def export_scheme_farmers_excel(request, pk):
+    scheme = get_object_or_404(Scheme, pk=pk)
+    enrollments = EnrollmentDetail.objects.filter(scheme=scheme).select_related(
+        'farmer', 'farmer__farmerprofile'
+    ).prefetch_related('farmer__farmerplot_set')
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Appendix_II_Report"
+
+    # --- 1. STYLES ---
+    title_font_bold = Font(name='Arial', size=11, bold=True)
+    normal_font = Font(name='Arial', size=10)
+    header_font_bold = Font(name='Arial', size=10, bold=True)
+    center_align = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    border_style = Border(
+        left=Side(style='thin'), right=Side(style='thin'), 
+        top=Side(style='thin'), bottom=Side(style='thin')
+    )
+
+    # --- 2. OFFICIAL TOP HEADER (Rows 1-4) ---
+    ws.merge_cells('A1:O1')
+    ws['A1'] = "Appendix II"
+    ws['A1'].font = title_font_bold
+    ws['A1'].alignment = Alignment(horizontal="right")
+
+    ws.merge_cells('A2:O2')
+    ws['A2'] = "FORMAT FOR SUBMITTING CLAIMS TO THE ASSISTANT DIRECTORS OF AGRICULTURE BY AGRICULTURAL OFFICERS"
+    ws['A2'].font = title_font_bold
+    ws['A2'].alignment = center_align
+
+    ws.merge_cells('A3:O3')
+    ws['A3'] = "Name of the Krishi Bhavan : Nedumkunnam           Name of the Block : Vazhoor                                     Name of the District: Kottayam"
+    ws['A3'].font = header_font_bold
+    ws['A3'].alignment = center_align
+
+    ws.merge_cells('A4:O4')
+    ws['A4'] = f"NAME OF THE SCHEME: {scheme.title.upper()} – 2022-23"
+    ws['A4'].font = header_font_bold
+    ws['A4'].alignment = center_align
+
+    # --- 3. TABLE HEADERS (Row 5) ---
+    headers = [
+        'SL NO', 'NAME AND ADDRESS OF FARMERS', 'Area in cent', 'Survey NO', 
+        'Seed cost', 'Cost of FYM', 'Cost of pandal', 'Cultural Operations', 
+        'Total cost', 'Pandal subsidy', 'Non pandal subsidy', 'Total Subsidy', 
+        'Account No', 'Bank and Branch', 'IFS Code'
+    ]
+    ws.append(headers) 
+    for cell in ws[5]:
+        cell.font = header_font_bold
+        cell.alignment = center_align
+        cell.border = border_style
+
+    # --- 4. COLUMN NUMBERS (Row 6) ---
+    col_numbers = [i for i in range(1, 16)]
+    ws.append(col_numbers) 
+    for cell in ws[6]:
+        cell.font = normal_font
+        cell.alignment = center_align
+        cell.border = border_style
+
+    # Initialize totals
+    t_seed = t_fym = t_pandal = t_cultural = t_cost = t_p_sub = t_np_sub = t_total_sub = 0
+
+    # --- 5. DATA ROWS (Row 7 onwards) ---
+    for idx, en in enumerate(enrollments, start=1):
+        user = en.farmer
+        profile = getattr(user, 'farmerprofile', None)
+        plot = user.farmerplot_set.first() 
+        
+        # Accumulate totals
+        t_seed += en.seed_cost
+        t_fym += en.fym_cost
+        t_pandal += en.pandal_cost
+        t_cultural += en.cultural_ops
+        t_cost += en.total_cost
+        t_p_sub += en.pandal_subsidy
+        t_np_sub += en.non_pandal_subsidy
+        t_total_sub += en.total_subsidy
+
+        # Decryption with Safety
+        try:
+            u_account = decrypt_data(profile.account_no) if profile and profile.account_no else ""
+            u_ifsc = decrypt_data(profile.ifsc_code) if profile and profile.ifsc_code else ""
+        except Exception:
+            u_account = getattr(profile, 'account_no', "")
+            u_ifsc = getattr(profile, 'ifsc_code', "")
+
+        u_name = user.get_full_name() or user.username or ""
+        u_address = getattr(profile, 'address', "") or ""
+        name_addr = f"{u_name}\n{u_address}"
+
+        row_data = [
+            idx, name_addr.upper(), getattr(plot, 'area', 0) or 0, getattr(plot, 'survey_number', "") or "",
+            en.seed_cost, en.fym_cost, en.pandal_cost, en.cultural_ops, en.total_cost,
+            en.pandal_subsidy, en.non_pandal_subsidy, en.total_subsidy,
+            f" {u_account}", f"{getattr(profile, 'bank_name', '')}\n{getattr(profile, 'branch', '')}".upper(), str(u_ifsc).upper()
+        ]
+        
+        ws.append(row_data)
+        for cell in ws[ws.max_row]:
+            cell.border = border_style
+            cell.alignment = center_align
+
+    # --- 6. ADD TOTALS ROW ---
+    total_row = [
+        "", "TOTAL", "", "",  # Totals in Name column (Index 2), Area and Survey empty
+        t_seed, t_fym, t_pandal, t_cultural, t_cost, 
+        t_p_sub, t_np_sub, t_total_sub, 
+        "", "", "" # Account, Bank, IFSC empty
+    ]
+    ws.append(total_row)
+    
+    # Style the Total Row
+    for cell in ws[ws.max_row]:
+        cell.font = header_font_bold
+        cell.border = border_style
+        cell.alignment = center_align
+
+    # --- 7. AUTO-ADJUST WIDTHS ---
+    for i, col in enumerate(ws.columns, 1):
+        column_letter = get_column_letter(i)
+        max_length = 0
+        for cell in col:
+            if cell.row <= 4: continue 
+            try:
+                if cell.value:
+                    lines = str(cell.value).split('\n')
+                    length = max(len(line) for line in lines)
+                    if length > max_length: max_length = length
+            except: pass
+        
+        if i == 2: 
+            ws.column_dimensions[column_letter].width = 35
+        elif i == 14: 
+            ws.column_dimensions[column_letter].width = 25
+        else:
+            ws.column_dimensions[column_letter].width = max_length + 4 if max_length > 5 else 10
+
+    response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    response['Content-Disposition'] = f'attachment; filename="Appendix_II_{scheme.pk}.xlsx"'
+    wb.save(response)
+    return response
+
+@login_required
+def remove_farmer_from_scheme(request, scheme_id, farmer_id):
+    scheme = get_object_or_404(Scheme, id=scheme_id)
+    # We use get_user_model() to handle the custom User model defined in your accounts app
+    User = get_user_model()
+    farmer = get_object_or_404(User, id=farmer_id)
+    
+    if request.method == "POST":
+        scheme.enrolled_farmers.remove(farmer)
+        messages.success(request, f"Farmer {farmer.username} removed from {scheme.title}.")
+    
+    return redirect('officer:scheme-detail', pk=scheme_id)
 
 @login_required
 def notification_list(request):
