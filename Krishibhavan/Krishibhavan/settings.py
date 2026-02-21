@@ -32,6 +32,11 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://cousinly-burseraceous-vicente.ngrok-free.dev',
+]
+
+
 
 OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 
