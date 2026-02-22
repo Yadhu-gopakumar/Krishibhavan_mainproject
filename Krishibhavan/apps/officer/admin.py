@@ -1,5 +1,5 @@
 from datetime import timedelta
-from .models import Notification,GalleryItem,CashMemo,Scheme,WorkDiary
+from .models import Notification,GalleryItem,CashMemo,Scheme,WorkDiaryEntry
 from django.utils.html import format_html
 from django.contrib import admin, messages
 from django.db import IntegrityError
@@ -8,7 +8,13 @@ import openpyxl
 from django.http import HttpResponse
 from django.urls import path
 from django import forms
+from django.contrib import admin
+from .models import WorkDiaryEntry
+from collections import defaultdict
+from openpyxl.styles import Font, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
 
+from .models import WorkDiaryEntry
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
@@ -209,96 +215,139 @@ class SchemeAdmin(admin.ModelAdmin):
     form = SchemeAdminForm
     list_display = ("title", "castes", "created_at")
 
-@admin.register(WorkDiary)
+
+
+@admin.register(WorkDiaryEntry)
 class WorkDiaryAdmin(admin.ModelAdmin):
-    change_list_template = "admin/workdiary_changelist.html"
-    list_display = ("date", "officer", "time_spent")
-    fields = ("date", "tasks", "time_spent")
+
+    list_display = (
+        "date",
+        "user",
+        "time_from",
+        "time_to",
+        "place_to",
+        "mode_of_conveyance",
+        "day_type",
+    )
+
+    list_filter = (
+        "date",
+        "day_type",
+        "mode_of_conveyance",
+    )
+
+    search_fields = (
+        "user__username",
+        "place_to",
+        "work_done",
+    )
+
+    ordering = ("-date",)
 
     # 🔒 Officer sees only own diary
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         if request.user.is_superuser:
             return qs
-        return qs.filter(officer=request.user)
+        return qs.filter(user=request.user)
 
-    # 🔐 Set officer on creation
+    # 🔐 Auto assign logged-in officer
     def save_model(self, request, obj, form, change):
-        if not obj.pk:              # only when creating
-            obj.officer = request.user
+        if not obj.pk:
+            obj.user = request.user
         super().save_model(request, obj, form, change)
 
-    # 🔑 Export URL
-    def get_urls(self):
-        urls = super().get_urls()
-        custom_urls = [
-            path(
-                "export/",
-                self.admin_site.admin_view(self.export_view),
-                name="workdiary-export",
-            ),
-        ]
-        return custom_urls + urls
 
-    # 📤 Excel export
-    def export_view(self, request):
-        qs = self.get_queryset(request)
+# @admin.register(WorkDiaryEntry)
+# class WorkDiaryAdmin(admin.ModelAdmin):
+#     change_list_template = "admin/workdiary_changelist.html"
+#     list_display = ("date", "officer", "time_spent")
+#     fields = ("date", "tasks", "time_spent")
 
-        today = now().date()
-        preset = request.GET.get("preset")
+#     # 🔒 Officer sees only own diary
+#     def get_queryset(self, request):
+#         qs = super().get_queryset(request)
+#         if request.user.is_superuser:
+#             return qs
+#         return qs.filter(officer=request.user)
 
-        # 🔹 Preset filters
-        if preset == "today":
-            qs = qs.filter(date=today)
-        elif preset == "this_month":
-            qs = qs.filter(date__year=today.year, date__month=today.month)
-        elif preset == "last_month":
-        # 🔑 previous month logic
-            first_day_this_month = today.replace(day=1)
-            last_month_last_day = first_day_this_month - timedelta(days=1)
+#     # 🔐 Set officer on creation
+#     def save_model(self, request, obj, form, change):
+#         if not obj.pk:              # only when creating
+#             obj.officer = request.user
+#         super().save_model(request, obj, form, change)
 
-            qs = qs.filter(
-                date__year=last_month_last_day.year,
-                date__month=last_month_last_day.month
-            )
+#     # 🔑 Export URL
+#     def get_urls(self):
+#         urls = super().get_urls()
+#         custom_urls = [
+#             path(
+#                 "export/",
+#                 self.admin_site.admin_view(self.export_view),
+#                 name="workdiary-export",
+#             ),
+#         ]
+#         return custom_urls + urls
 
-        # 🔹 Custom date range
-        from_date = request.GET.get("from")
-        to_date = request.GET.get("to")
+#     # 📤 Excel export
+#     def export_view(self, request):
+#         qs = self.get_queryset(request)
 
-        if from_date and to_date:
-            qs = qs.filter(date__range=[from_date, to_date])
+#         today = now().date()
+#         preset = request.GET.get("preset")
 
-        # 🔹 Sorting
-        sort = request.GET.get("sort")
+#         # 🔹 Preset filters
+#         if preset == "today":
+#             qs = qs.filter(date=today)
+#         elif preset == "this_month":
+#             qs = qs.filter(date__year=today.year, date__month=today.month)
+#         elif preset == "last_month":
+#         # 🔑 previous month logic
+#             first_day_this_month = today.replace(day=1)
+#             last_month_last_day = first_day_this_month - timedelta(days=1)
 
-        if sort == "date":
-            qs = qs.order_by("date")
-        elif sort == "date_desc":
-            qs = qs.order_by("-date")
-        elif sort == "officer":
-            qs = qs.order_by("officer__username")
-        else:
-            qs = qs.order_by("-date")  # default
+#             qs = qs.filter(
+#                 date__year=last_month_last_day.year,
+#                 date__month=last_month_last_day.month
+#             )
 
-        # 🔹 Excel creation
-        wb = openpyxl.Workbook()
-        ws = wb.active
-        ws.title = "Work Diary"
+#         # 🔹 Custom date range
+#         from_date = request.GET.get("from")
+#         to_date = request.GET.get("to")
 
-        ws.append(["Date", "Officer", "Tasks", "Time"])
+#         if from_date and to_date:
+#             qs = qs.filter(date__range=[from_date, to_date])
 
-        for obj in qs:
-            ws.append([
-                obj.date.strftime("%Y-%m-%d"),
-                obj.officer.username,
-                obj.tasks,      # multiline supported
-                obj.time_spent,
-            ])
+#         # 🔹 Sorting
+#         sort = request.GET.get("sort")
 
-        response = HttpResponse(
-            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        )
-        response["Content-Disposition"] = "attachment; filename=work_diary.xlsx"
-        wb.save(response)
-        return response
+#         if sort == "date":
+#             qs = qs.order_by("date")
+#         elif sort == "date_desc":
+#             qs = qs.order_by("-date")
+#         elif sort == "officer":
+#             qs = qs.order_by("officer__username")
+#         else:
+#             qs = qs.order_by("-date")  # default
+
+#         # 🔹 Excel creation
+#         wb = openpyxl.Workbook()
+#         ws = wb.active
+#         ws.title = "Work Diary"
+
+#         ws.append(["Date", "Officer", "Tasks", "Time"])
+
+#         for obj in qs:
+#             ws.append([
+#                 obj.date.strftime("%Y-%m-%d"),
+#                 obj.officer.username,
+#                 obj.tasks,      # multiline supported
+#                 obj.time_spent,
+#             ])
+
+#         response = HttpResponse(
+#             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+#         )
+#         response["Content-Disposition"] = "attachment; filename=work_diary.xlsx"
+#         wb.save(response)
+#         return response

@@ -1,25 +1,107 @@
 {% extends "officer/base.html" %}
 {% block content %}
 
-<div style="padding:2rem;">
-    <h2>Work Diary</h2>
+<style>
+    .diary-container { padding: 2rem; font-family: 'Segoe UI', sans-serif; }
+    .header-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .form-card { background: #fff; padding: 20px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 30px; }
+    
+    .form-grid { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
+        gap: 15px; 
+    }
+    
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label { font-weight: bold; font-size: 0.85rem; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
 
-    <form method="post">
-        {% csrf_token %}
-        <textarea name="description" rows="4" style="width:100%;" required></textarea>
-        <button type="submit">Add Entry</button>
-    </form>
+    .btn { padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; border: none; text-decoration: none; }
+    .btn-add { background-color: #007bff; color: white; margin-top: 15px; }
+    .btn-export { background-color: #28a745; color: white; }
 
-    <hr>
+    .diary-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .diary-table th, .diary-table td { border: 1px solid #dee2e6; padding: 10px; text-align: left; }
+    .diary-table th { background: #f8f9fa; }
+    
+    .date-cell { font-weight: bold; background: #f1f3f5; width: 110px; text-align: center; }
+    .special-row { background-color: #fff9db; font-weight: bold; text-align: center; color: #856404; }
+</style>
 
-    {% for entry in entries %}
-        <div style="margin-bottom:10px;">
-            <strong>{{ entry.created_at }}</strong>
-            <p>{{ entry.description }}</p>
-        </div>
-    {% empty %}
-        <p>No entries yet.</p>
-    {% endfor %}
+<div class="diary-container">
+    <div class="header-box">
+        <h2>Work Diary</h2>
+        <a href="{% url 'officer:export-work-diary' %}" class="btn btn-export">Export to Excel</a>
+    </div>
+
+    <div class="form-card">
+        <form method="post" id="diaryForm">
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="form-group" id="div_{{ field.name }}">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-add">Add Entry</button>
+        </form>
+    </div>
+
+    <table class="diary-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Time (AM/PM)</th>
+                <th>Place</th>
+                <th>Dist (km)</th>
+                <th>Mode</th>
+                <th>Work Done</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+                {% if entry.day_type != "WORKING" %}
+                <tr class="special-row">
+                    <td class="date-cell">{{ entry.date|date:"d/m/Y" }}</td>
+                    <td colspan="5">{{ entry.get_day_type_display|upper }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td class="date-cell">
+                        {% ifchanged entry.date %}{{ entry.date|date:"d/m/Y" }}{% endifchanged %}
+                    </td>
+                    <td>{{ entry.time_from|time:"h:i A" }} - {{ entry.time_to|time:"h:i A" }}</td>
+                    <td>{{ entry.place_from }} {% if entry.place_to %} to {{ entry.place_to }}{% endif %}</td>
+                    <td>{{ entry.distance_km|default:"-" }}</td>
+                    <td>{{ entry.mode_of_conveyance|default:"-" }}</td>
+                    <td>{{ entry.work_done }}</td>
+                </tr>
+                {% endif %}
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center;">No entries this month.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
+
+<script>
+    const dayTypeField = document.querySelector('select[name="day_type"]');
+    const fieldsToToggle = [
+        'div_time_from', 'div_time_to', 'div_place_from', 
+        'div_place_to', 'div_distance_km', 'div_mode_of_conveyance', 'div_work_done'
+    ];
+
+    function toggleFields() {
+        const isWorking = dayTypeField.value === 'WORKING';
+        fieldsToToggle.forEach(id => {
+            document.getElementById(id).style.display = isWorking ? 'flex' : 'none';
+        });
+    }
+
+    dayTypeField.addEventListener('change', toggleFields);
+    window.onload = toggleFields; // Initialize on load
+</script>
 
 {% endblock %}
