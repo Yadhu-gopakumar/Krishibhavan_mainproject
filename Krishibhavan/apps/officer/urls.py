@@ -37,6 +37,7 @@ urlpatterns = [
 
     path('work-diary/', views.work_diary, name='work-diary'),
     path('work-diary/export/', views.export_work_diary, name='export-work-diary'),
+    path('work-diary/delete/<int:entry_id>/', views.delete_work_diary_entry, name='delete-work-diary'),
 
 ]
 
