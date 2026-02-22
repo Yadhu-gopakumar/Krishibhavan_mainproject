@@ -58,15 +58,18 @@ class WorkDiaryForm(forms.ModelForm):
             "time_to": forms.TimeInput(attrs={"type": "time"}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # All fields optional initially to avoid Integrity Errors during validation
+        for field in self.fields:
+            if field != 'date' and field != 'day_type':
+                self.fields[field].required = False
+
     def clean(self):
         cleaned_data = super().clean()
-        day_type = cleaned_data.get("day_type")
-        
-        # If it's a working day, ensure time and work_done are provided
-        if day_type == "WORKING":
+        if cleaned_data.get("day_type") == "WORKING":
             if not cleaned_data.get("time_from"):
-                self.add_error('time_from', "Time is required for working days.")
+                self.add_error('time_from', "Required for working days")
             if not cleaned_data.get("work_done"):
-                self.add_error('work_done', "Please describe the work done.")
-        
+                self.add_error('work_done', "Required for working days")
         return cleaned_data
