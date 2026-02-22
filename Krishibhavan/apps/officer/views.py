@@ -21,6 +21,10 @@ from openpyxl.utils import get_column_letter
 from django.http import JsonResponse
 from django.db.models import Sum
 from django.contrib.auth import get_user_model
+from django.db.models import Count
+from .models import WorkDiaryEntry
+from .forms import WorkDiaryForm
+
 
 
 User = get_user_model()
@@ -152,21 +156,190 @@ def work_diary(request):
     if request.user.role not in ["officer", "sub_officer"]:
         return HttpResponseForbidden("Access denied")
 
-    global TEMP_DIARY
-
     if request.method == "POST":
-        description = request.POST.get("description")
-        if description:
-            TEMP_DIARY.insert(0, {
-                "description": description,
-                "created_at": "Just now"
-            })
+        form = WorkDiaryForm(request.POST)
+        if form.is_valid():
+            entry = form.save(commit=False)
+            entry.user = request.user
+            entry.save()
+            return redirect("officer:work-diary")
+    else:
+        form = WorkDiaryForm()
 
-        return redirect("officer:work-diary")
+    # Get entries of current month
+    today = datetime.today()
+    entries = WorkDiaryEntry.objects.filter(
+        user=request.user,
+        date__month=today.month,
+        date__year=today.year
+    ).order_by("date", "time_from")
 
-    return render(request, "officer/work_diary.html", {
-        "entries": TEMP_DIARY
-    })
+    # Abstract calculations
+    total_days = entries.values("date").distinct().count()
+    holidays = entries.filter(day_type="HOLIDAY").values("date").distinct().count()
+    casual_leave = entries.filter(day_type="CASUAL_LEAVE").values("date").distinct().count()
+    tour_days = entries.exclude(place_to__isnull=True).exclude(place_to="").values("date").distinct().count()
+    office_days = total_days - holidays - casual_leave
+
+    context = {
+        "form": form,
+        "entries": entries,
+        "total_days": total_days,
+        "holidays": holidays,
+        "tour_days": tour_days,
+        "office_days": office_days,
+        "casual_leave": casual_leave,
+    }
+
+    return render(request, "officer/work_diary.html", context)
+
+@login_required
+def export_work_diary(request):
+    today = datetime.today()
+    entries = WorkDiaryEntry.objects.filter(
+        user=request.user,
+        date__month=today.month,
+        date__year=today.year
+    ).order_by("date", "time_from")
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Work Diary"
+
+    # Define a standard border
+    thin_border = Border(
+        left=Side(style='thin'), 
+        right=Side(style='thin'), 
+        top=Side(style='thin'), 
+        bottom=Side(style='thin')
+    )
+
+    # 1. SET COLUMN WIDTHS
+    # Adjust these numbers to fit your preference
+    ws.column_dimensions['A'].width = 15  # Date
+    ws.column_dimensions['B'].width = 12  # Time From
+    ws.column_dimensions['C'].width = 12  # Time To
+    ws.column_dimensions['D'].width = 20  # Place From
+    ws.column_dimensions['E'].width = 25  # Place To
+    ws.column_dimensions['F'].width = 15  # Distance
+    ws.column_dimensions['G'].width = 20  # Mode
+    ws.column_dimensions['H'].width = 45  # Work Done (Wide for text)
+
+    # 2. Main Header
+    ws.row_dimensions[1].height = 30  # Increase height for Title
+    title = f"Work diary of {request.user.get_full_name() or request.user.username}, {request.user.role.replace('_', ' ').title()} for the month of {today.strftime('%B %Y').upper()}"
+    ws.merge_cells('A1:H1')
+    ws['A1'] = title
+    ws['A1'].font = Font(bold=True, size=14)
+    ws['A1'].alignment = Alignment(horizontal='center', vertical='center')
+
+    # 3. Table Headers (Multi-row)
+    ws.row_dimensions[2].height = 25
+    ws.row_dimensions[3].height = 25
+    
+    headers = [
+        ("Date", "A2:A3"),
+        ("Time of visit", "B2:C2"),
+        ("Place of visit", "D2:E2"),
+        ("Distance (km)", "F2:F3"),
+        ("Mode of conveyance", "G2:G3"),
+        ("Work done", "H2:H3"),
+    ]
+    
+    for text, cell_range in headers:
+        ws.merge_cells(cell_range)
+        first_cell = cell_range.split(':')[0]
+        cell = ws[first_cell]
+        cell.value = text
+        cell.font = Font(bold=True)
+        cell.alignment = Alignment(horizontal='center', vertical='center')
+        # Apply border to merged header cells
+        for row in ws[cell_range]:
+            for c in row:
+                c.border = thin_border
+
+    # Sub-headers for Time and Place
+    sub_headers = {'B3': "From", 'C3': "To", 'D3': "From", 'E3': "To"}
+    for coord, text in sub_headers.items():
+        ws[coord] = text
+        ws[coord].font = Font(bold=True)
+        ws[coord].alignment = Alignment(horizontal='center')
+        ws[coord].border = thin_border
+
+    # 4. Data Rows
+    row_num = 4
+    for entry in entries:
+        ws.row_dimensions[row_num].height = 20 # Comfortable row height
+        
+        # Format Date and handle NULL times safely
+        date_str = entry.date.strftime('%d/%m/%Y')
+        t_from = entry.time_from.strftime('%I:%M %p') if entry.time_from else ""
+        t_to = entry.time_to.strftime('%I:%M %p') if entry.time_to else ""
+
+        if entry.day_type in ['HOLIDAY', 'CASUAL_LEAVE']:
+            ws.cell(row=row_num, column=1, value=date_str).border = thin_border
+            ws.merge_cells(start_row=row_num, start_column=2, end_row=row_num, end_column=8)
+            merged_cell = ws.cell(row=row_num, column=2, value=entry.get_day_type_display().upper())
+            merged_cell.alignment = Alignment(horizontal='center')
+            merged_cell.font = Font(italic=True, bold=True)
+            # Apply border to the merged leave row
+            for col in range(2, 9):
+                ws.cell(row=row_num, column=col).border = thin_border
+        else:
+            data = [
+                date_str, t_from, t_to, entry.place_from,
+                entry.place_to or "", entry.distance_km or "",
+                entry.mode_of_conveyance or "", entry.work_done
+            ]
+            for col_num, value in enumerate(data, 1):
+                cell = ws.cell(row=row_num, column=col_num, value=value)
+                cell.border = thin_border
+                # Wrap text for the Work Done column
+                if col_num == 8:
+                    cell.alignment = Alignment(wrap_text=True, vertical='center')
+                else:
+                    cell.alignment = Alignment(vertical='center')
+
+        row_num += 1
+
+    # 5. Abstract Section
+    row_num += 1
+    total_days = entries.values("date").distinct().count()
+    holidays = entries.filter(day_type="HOLIDAY").values("date").distinct().count()
+    casual_leave = entries.filter(day_type="CASUAL_LEAVE").values("date").distinct().count()
+    tour_days = entries.exclude(place_to__isnull=True).exclude(place_to="").values("date").distinct().count()
+    office_days = total_days - holidays - casual_leave
+
+    ws.cell(row=row_num, column=2, value="ABSTRACT FOR THE MONTH").font = Font(bold=True)
+    row_num += 1
+    
+    abstract_data = [
+        ("Total No. Of Days", total_days),
+        ("No. Of Holidays", holidays),
+        ("No. Of days on Tour", tour_days),
+        ("No. Of days attended office", office_days),
+        ("No. Of casual leaves taken", casual_leave),
+    ]
+
+    for label, value in abstract_data:
+        ws.row_dimensions[row_num].height = 18
+        ws.cell(row=row_num, column=2, value=label).border = thin_border
+        ws.cell(row=row_num, column=4, value=value).border = thin_border
+        row_num += 1
+
+    # 6. Footer
+    row_num += 2
+    ws.merge_cells(start_row=row_num, start_column=2, end_row=row_num, end_column=8)
+    ws.cell(row=row_num, column=2, value="Certified that I have verified and approved the work diary of Agricultural Assistants")
+    
+    row_num += 2
+    ws.cell(row=row_num, column=2, value="Submitted for approval").font = Font(italic=True)
+
+    # Response
+    response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    response['Content-Disposition'] = f'attachment; filename=Work_Diary_{today.strftime("%b_%Y")}.xlsx'
+    wb.save(response)
+    return response
 
 @login_required
 def group_list(request):

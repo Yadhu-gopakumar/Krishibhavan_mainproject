@@ -4,6 +4,9 @@ from django.conf import settings
 import urllib.parse as urlparse
 from urllib.parse import urlparse, parse_qs
 from django.utils import timezone
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 
 class Notification(models.Model):
@@ -120,7 +123,6 @@ class Scheme(models.Model):
 
     def __str__(self):
         return self.title
-<<<<<<< HEAD
 
 
 class FieldVisit(models.Model):
@@ -158,31 +160,39 @@ class EnrollmentDetail(models.Model):
 
     class Meta:
         unique_together = ('scheme', 'farmer')
-=======
+
     
-class WorkDiary(models.Model):
-    officer = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE
-    )
+
+class WorkDiaryEntry(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
     date = models.DateField()
-    tasks = models.TextField(
-        blank=True,
-        default="",
-        help_text="Write each task on a new line"
-    )
 
-    time_spent = models.CharField(
-        max_length=50,
-        blank=True,
-        default=""
-    )
+    # Add null=True, blank=True to these fields
+    time_from = models.TimeField(null=True, blank=True)
+    time_to = models.TimeField(null=True, blank=True)
 
+    place_from = models.CharField(max_length=100, default="HQ", null=True, blank=True)
+    place_to = models.CharField(max_length=255, blank=True, null=True)
 
-    class Meta:
-        unique_together = ("officer", "date")  # ✅ one diary per day
-        ordering = ["-date"]
+    distance_km = models.FloatField(blank=True, null=True)
 
-    def __str__(self):
-        return f"{self.officer} - {self.date}"
->>>>>>> 9c161ba (work dairy implementation with export feature)
+    MODE_CHOICES = [
+        ("Scooter", "Scooter"),
+        ("Jeep", "Jeep"),
+        ("Bus", "Bus"),
+        ("Dept. vehicle", "Dept. vehicle"),
+        ("NA", "NA"),
+    ]
+    mode_of_conveyance = models.CharField(max_length=20, choices=MODE_CHOICES, blank=True, null=True)
+
+    work_done = models.TextField(null=True, blank=True)
+
+    DAY_TYPE = [
+        ("WORKING", "Working Day"),
+        ("HOLIDAY", "Holiday"),
+        ("CASUAL_LEAVE", "Casual Leave"),
+    ]
+    day_type = models.CharField(max_length=20, choices=DAY_TYPE, default="WORKING")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
