@@ -120,6 +120,7 @@ class Scheme(models.Model):
 
     def __str__(self):
         return self.title
+<<<<<<< HEAD
 
 
 class FieldVisit(models.Model):
@@ -157,3 +158,31 @@ class EnrollmentDetail(models.Model):
 
     class Meta:
         unique_together = ('scheme', 'farmer')
+=======
+    
+class WorkDiary(models.Model):
+    officer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
+    date = models.DateField()
+    tasks = models.TextField(
+        blank=True,
+        default="",
+        help_text="Write each task on a new line"
+    )
+
+    time_spent = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+
+    class Meta:
+        unique_together = ("officer", "date")  # ✅ one diary per day
+        ordering = ["-date"]
+
+    def __str__(self):
+        return f"{self.officer} - {self.date}"
+>>>>>>> 9c161ba (work dairy implementation with export feature)
