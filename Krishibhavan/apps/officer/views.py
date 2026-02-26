@@ -21,6 +21,9 @@ from openpyxl.utils import get_column_letter
 from django.http import JsonResponse
 from django.db.models import Sum
 from django.contrib.auth import get_user_model
+from django.db.models import Count
+from .models import WorkDiaryEntry
+from .forms import WorkDiaryForm
 
 
 User = get_user_model()
@@ -147,26 +150,205 @@ def export_farmers_excel(request):
 
 TEMP_DIARY = []
 
+import openpyxl
+from openpyxl.styles import Font, Alignment, Border, Side
+from django.shortcuts import render, redirect
+from django.http import HttpResponse, HttpResponseForbidden
+from django.contrib.auth.decorators import login_required
+from datetime import datetime
+from .models import WorkDiaryEntry
+from .forms import WorkDiaryForm
+
 @login_required
 def work_diary(request):
     if request.user.role not in ["officer", "sub_officer"]:
         return HttpResponseForbidden("Access denied")
 
-    global TEMP_DIARY
+    # 1. Get Month/Year from GET params, default to current
+    today = datetime.today()
+    selected_month = int(request.GET.get('month', today.month))
+    selected_year = int(request.GET.get('year', today.year))
 
     if request.method == "POST":
-        description = request.POST.get("description")
-        if description:
-            TEMP_DIARY.insert(0, {
-                "description": description,
-                "created_at": "Just now"
-            })
+        form = WorkDiaryForm(request.POST)
+        if form.is_valid():
+            entry = form.save(commit=False)
+            entry.user = request.user
+            entry.save()
+            # Redirect back to the same filtered view
+            return redirect(f"{request.path}?month={selected_month}&year={selected_year}")
+    else:
+        # Pre-set the date for the user's convenience
+        initial_date = datetime(selected_year, selected_month, 1).date()
+        form = WorkDiaryForm(initial={'date': initial_date})
 
-        return redirect("officer:work-diary")
+    # 2. Filter Entries
+    entries = WorkDiaryEntry.objects.filter(
+        user=request.user,
+        date__month=selected_month,
+        date__year=selected_year
+    ).order_by("date", "time_from")
 
-    return render(request, "officer/work_diary.html", {
-        "entries": TEMP_DIARY
-    })
+    # 3. Abstract Calculations
+    total_days = entries.values("date").distinct().count()
+    holidays = entries.filter(day_type="HOLIDAY").values("date").distinct().count()
+    casual_leave = entries.filter(day_type="CASUAL_LEAVE").values("date").distinct().count()
+    tour_days = entries.exclude(place_to__isnull=True).exclude(place_to="").values("date").distinct().count()
+    office_days = total_days - holidays - casual_leave
+
+    # Lists for the dropdown selectors
+    months_list = [(i, datetime(2000, i, 1).strftime('%B')) for i in range(1, 13)]
+    years_list = range(today.year - 5, today.year + 2)
+
+    context = {
+        "form": form, "entries": entries,
+        "selected_month": selected_month, "selected_year": selected_year,
+        "months_list": months_list, "years_list": years_list,
+        "total_days": total_days, "holidays": holidays,
+        "tour_days": tour_days, "office_days": office_days, "casual_leave": casual_leave,
+    }
+    return render(request, "officer/work_diary.html", context)
+
+@login_required
+def export_work_diary(request):
+    month = int(request.GET.get('month', datetime.today().month))
+    year = int(request.GET.get('year', datetime.today().year))
+    
+    entries = WorkDiaryEntry.objects.filter(
+        user=request.user, date__month=month, date__year=year
+    ).order_by("date", "time_from")
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Work Diary"
+
+    # Styles
+    thin_border = Border(left=Side(style='thin'), right=Side(style='thin'), 
+                         top=Side(style='thin'), bottom=Side(style='thin'))
+    center_align = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    bold_font = Font(bold=True)
+
+    # Column Widths
+    widths = [15, 12, 12, 20, 25, 12, 18, 45]
+    for i, w in enumerate(widths, 1):
+        ws.column_dimensions[openpyxl.utils.get_column_letter(i)].width = w
+
+    # Header
+    ws.merge_cells('A1:H1')
+    ws.row_dimensions[1].height = 30
+    title_date = datetime(year, month, 1)
+    ws['A1'] = f"Work diary of {request.user.get_full_name() or request.user.username} for {title_date.strftime('%B %Y').upper()}"
+    ws['A1'].font = Font(bold=True, size=14)
+    ws['A1'].alignment = center_align
+
+    # Table Headers
+    headers = [("Date", "A2:A3"), ("Time of visit", "B2:C2"), ("Place of visit", "D2:E2"),
+               ("Distance (km)", "F2:F3"), ("Mode of conveyance", "G2:G3"), ("Work done", "H2:H3")]
+    for text, cell_range in headers:
+        ws.merge_cells(cell_range)
+        cell = ws[cell_range.split(':')[0]]
+        cell.value, cell.font, cell.alignment = text, bold_font, center_align
+        for row in ws[cell_range]:
+            for c in row: c.border = thin_border
+
+    # Sub-headers
+    for coord, text in {'B3':"From", 'C3':"To", 'D3':"From", 'E3':"To"}.items():
+        ws[coord] = text
+        ws[coord].font, ws[coord].alignment, ws[coord].border = bold_font, center_align, thin_border
+
+    # Data Rows
+    row_num = 4
+    date_groups = {}
+    for entry in entries:
+        ws.row_dimensions[row_num].height = 25
+        d_str = entry.date.strftime('%d/%m/%Y')
+        date_groups.setdefault(d_str, []).append(row_num)
+
+        # Base Date Cell (Always Centered)
+        date_cell = ws.cell(row=row_num, column=1, value=d_str)
+        date_cell.border = thin_border
+        date_cell.alignment = center_align
+
+        if entry.day_type in ['HOLIDAY', 'CASUAL_LEAVE']:
+            # Merge and set Holiday/Leave status
+            ws.merge_cells(start_row=row_num, start_column=2, end_row=row_num, end_column=8)
+            status_cell = ws.cell(row=row_num, column=2, value=entry.get_day_type_display().upper())
+            status_cell.alignment = center_align
+            status_cell.font = bold_font
+            
+            for col in range(2, 9):
+                ws.cell(row=row_num, column=col).border = thin_border
+        else:
+            t_f = entry.time_from.strftime('%I:%M %p') if entry.time_from else ""
+            t_t = entry.time_to.strftime('%I:%M %p') if entry.time_to else ""
+            data = [t_f, t_t, entry.place_from, entry.place_to, entry.distance_km, entry.mode_of_conveyance, entry.work_done]
+            
+            # Start loop from Column 2 (B) because Column 1 (A) is handled above
+            for col_idx, val in enumerate(data, 2):
+                c = ws.cell(row=row_num, column=col_idx, value=val)
+                c.alignment, c.border = center_align, thin_border
+        row_num += 1
+
+    # Apply vertical Date merge for Working Days with multiple entries
+    for d_str, rows in date_groups.items():
+        if len(rows) > 1:
+            ws.merge_cells(start_row=rows[0], start_column=1, end_row=rows[-1], end_column=1)
+
+    # --- ABSTRACT CALCULATIONS ---
+    total_days = entries.values("date").distinct().count()
+    holidays = entries.filter(day_type="HOLIDAY").values("date").distinct().count()
+    casual_leave = entries.filter(day_type="CASUAL_LEAVE").values("date").distinct().count()
+    tour_days = entries.exclude(place_to__isnull=True).exclude(place_to="").values("date").distinct().count()
+    office_days = total_days - holidays - casual_leave
+
+    row_num += 2 # Add space
+    
+    # Abstract Table Title
+    ws.cell(row=row_num, column=1, value="MONTHLY ABSTRACT").font = bold_font
+    row_num += 1
+
+    abstract_data = [
+        ("Total Days", total_days),
+        ("No. of Holidays", holidays),
+        ("No. of Days on Tour", tour_days),
+        ("No. of Office Days", office_days),
+        ("No. of Casual Leaves", casual_leave)
+    ]
+
+    for label, value in abstract_data:
+        ws.cell(row=row_num, column=1, value=label).border = thin_border
+        val_cell = ws.cell(row=row_num, column=2, value=value)
+        val_cell.border = thin_border
+        val_cell.alignment = center_align
+        row_num += 1
+
+    # Certification Text
+    row_num += 2
+    ws.merge_cells(start_row=row_num, start_column=1, end_row=row_num, end_column=8)
+    cert_cell = ws.cell(row=row_num, column=1, value="Certified that I have verified and approved the work diary of Agricultural Assistants.")
+    cert_cell.font = Font(italic=True)
+    
+    row_num += 1
+    ws.cell(row=row_num, column=1, value="Submitted for approval.").font = Font(italic=True)
+
+    # Response
+    response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    response['Content-Disposition'] = f'attachment; filename=Work_Diary_{title_date.strftime("%b_%Y")}.xlsx'
+    wb.save(response)
+    return response
+
+@login_required
+def delete_work_diary_entry(request, entry_id):
+    entry = get_object_or_404(WorkDiaryEntry, id=entry_id, user=request.user)
+    
+    # Capture the month/year before deleting to redirect back to the same view
+    month = entry.date.month
+    year = entry.date.year
+    
+    if request.method == "POST":
+        entry.delete()
+        
+    return redirect(f"/officer/work-diary/?month={month}&year={year}")
 
 @login_required
 def group_list(request):
