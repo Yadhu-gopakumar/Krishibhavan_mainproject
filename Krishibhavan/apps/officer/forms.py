@@ -1,6 +1,7 @@
 from django import forms
 from .models import Notification
 from .models import Scheme
+from .models import WorkDiaryEntry
 
 class SchemeForm(forms.ModelForm):
     # Define as MultipleChoice to match Admin logic
@@ -44,3 +45,31 @@ class NotificationForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'search-input', 'placeholder': 'Enter detailed description...', 'rows': 5}),
             'pdf': forms.FileInput(attrs={'class': 'search-input'}),
         }
+
+
+
+class WorkDiaryForm(forms.ModelForm):
+    class Meta:
+        model = WorkDiaryEntry
+        fields = ["date", "time_from", "time_to", "place_from", "place_to", "distance_km", "mode_of_conveyance", "work_done", "day_type"]
+        widgets = {
+            "date": forms.DateInput(attrs={"type": "date"}),
+            "time_from": forms.TimeInput(attrs={"type": "time"}),
+            "time_to": forms.TimeInput(attrs={"type": "time"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # All fields optional initially to avoid Integrity Errors during validation
+        for field in self.fields:
+            if field != 'date' and field != 'day_type':
+                self.fields[field].required = False
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get("day_type") == "WORKING":
+            if not cleaned_data.get("time_from"):
+                self.add_error('time_from', "Required for working days")
+            if not cleaned_data.get("work_done"):
+                self.add_error('work_done', "Required for working days")
+        return cleaned_data

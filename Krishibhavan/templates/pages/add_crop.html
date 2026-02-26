@@ -105,9 +105,12 @@
         // Add the months to the planting date
         plantingDate.setMonth(plantingDate.getMonth() + growthPeriods[crop]);
 
-        // Format date to YYYY-MM-DD or a readable string
-        const options = { year: 'numeric', month: 'long', day: 'numeric' };
-        harvestDateInput.value = plantingDate.toLocaleDateString('en-IN', options);
+        // Format to YYYY-MM-DD
+        const yyyy = plantingDate.getFullYear();
+        const mm = String(plantingDate.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+        const dd = String(plantingDate.getDate()).padStart(2, '0');
+
+        harvestDateInput.value = `${yyyy}-${mm}-${dd}`;
       } else {
         harvestDateInput.value = "";
       }

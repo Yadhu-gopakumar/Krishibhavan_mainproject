@@ -4,6 +4,9 @@ from django.conf import settings
 import urllib.parse as urlparse
 from urllib.parse import urlparse, parse_qs
 from django.utils import timezone
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 
 class Notification(models.Model):
@@ -157,3 +160,39 @@ class EnrollmentDetail(models.Model):
 
     class Meta:
         unique_together = ('scheme', 'farmer')
+
+    
+
+class WorkDiaryEntry(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    date = models.DateField()
+
+    # Add null=True, blank=True to these fields
+    time_from = models.TimeField(null=True, blank=True)
+    time_to = models.TimeField(null=True, blank=True)
+
+    place_from = models.CharField(max_length=100, default="HQ", null=True, blank=True)
+    place_to = models.CharField(max_length=255, blank=True, null=True)
+
+    distance_km = models.FloatField(blank=True, null=True)
+
+    MODE_CHOICES = [
+        ("Scooter", "Scooter"),
+        ("Jeep", "Jeep"),
+        ("Bus", "Bus"),
+        ("Dept. vehicle", "Dept. vehicle"),
+        ("NA", "NA"),
+    ]
+    mode_of_conveyance = models.CharField(max_length=20, choices=MODE_CHOICES, blank=True, null=True)
+
+    work_done = models.TextField(null=True, blank=True)
+
+    DAY_TYPE = [
+        ("WORKING", "Working Day"),
+        ("HOLIDAY", "Holiday"),
+        ("CASUAL_LEAVE", "Casual Leave"),
+    ]
+    day_type = models.CharField(max_length=20, choices=DAY_TYPE, default="WORKING")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+

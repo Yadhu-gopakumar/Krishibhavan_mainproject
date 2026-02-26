@@ -1,0 +1,18 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block object-tools %}
+  {{ block.super }}
+  <li>
+    <!-- 🔴 IMPORTANT: href="#" only -->
+    <a href="#" id="workDiaryExportBtn" class="button export-btn">
+      ⬇ Export Work Diary
+    </a>
+  </li>
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/export_modal.css' %}">
+  <script src="{% static 'admin/js/workdiary_export_modal.js' %}"></script>
+{% endblock %}
