@@ -30,7 +30,7 @@ SECRET_KEY = 'django-insecure-gulxa+xulmob(6&2#6s^l$n5#iigjemem_i#_cvh3q-ryj@vk3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'web', '0.0.0.0', '*']
 
 CSRF_TRUSTED_ORIGINS = [
     'https://cousinly-burseraceous-vicente.ngrok-free.dev',
@@ -162,6 +162,12 @@ DATABASES = {
 }
 
 # DATABASES = {
+#     'default': dj_database_url.config(
+#         default=os.environ.get('DATABASE_URL', 'sqlite:///db.sqlite3')
+#     )
+# }
+
+# DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.mysql',
 #         'NAME': 'krishibhavan_db',
@@ -175,6 +181,12 @@ DATABASES = {
 #         },
 #     }
 # }
+
+# Celery Configuration
+CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = CELERY_BROKER_URL
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -249,7 +261,7 @@ STATICFILES_DIRS = [
 
 # production
 # STATIC_URL = '/static/'
-# STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
 

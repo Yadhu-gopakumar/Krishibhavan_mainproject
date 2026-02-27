@@ -1,0 +1,56 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Virtual Environments
+kbenv/
+venv/
+env/
+.venv/
+
+# Local Database
+db.sqlite3
+*.sqlite3
+
+# Environment Variables (Keep secrets out of the image)
+.env
+.env.local
+
+# IDEs and Text Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Docker configuration files
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Media / Uploads 
+# (These should be managed via Docker volumes, not baked into the image)
+media/
+Krishibhavan/media/
+
+# Celery / Server artifacts
+celerybeat-schedule
+*.pid
