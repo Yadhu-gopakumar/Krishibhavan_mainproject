@@ -1,27 +1,135 @@
-<div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl p-6 space-y-6 relative">
+<style>
+  .modal-container {
+    max-width: 768px;
+    width: 100%;
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    padding: 1.5rem;
+    position: relative;
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: #6b7280;
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0.25rem;
+    transition: color 0.2s;
+  }
+
+  .close-btn:hover {
+    color: #000;
+  }
+
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+  }
+
+  .edit-plot-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  .form-input,
+  .form-select {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    transition: border-color 0.2s, outline 0.2s;
+  }
+
+  .form-input:focus,
+  .form-select:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 0;
+    border-color: #3b82f6;
+  }
+
+  .button-group {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 1.5rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn:hover {
+    opacity: 0.9;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-cancel {
+    background-color: #e5e7eb;
+    color: #000;
+  }
+
+  .btn-submit {
+    background-color: #15803d;
+    color: white;
+  }
+
+  .btn-submit:hover {
+    background-color: #166534;
+  }
+</style>
+<div class="modal-container">
 
   <!-- Close -->
   <button
-    class="absolute top-4 right-4 text-gray-500 hover:text-black"
+    class="close-btn"
     onclick="document.getElementById('modal').classList.add('hidden');
              document.getElementById('modal').innerHTML='';">
     ✕
   </button>
 
-  <h2 class="text-xl font-bold">Edit Plot</h2>
+  <h2 class="modal-title">കൃഷിസ്ഥലം തിരുത്തുക</h2>
 
   <form
     hx-post="{% url 'farmer:edit-plot' plot.id %}"
     hx-target="#modal"
     hx-swap="innerHTML"
-    class="space-y-5"
+    class="edit-plot-form"
   >
     {% csrf_token %}
 
     <!-- Ward -->
-    <div>
-      <label class="block text-sm font-medium mb-1">Ward *</label>
-      <select name="ward" required class="w-full border rounded-xl px-4 py-3">
+    <div class="form-group">
+      <label class="form-label">വാർഡ് *</label>
+      <select name="ward" required class="form-select">
         {% for value, name in wards %}
           <option value="{{ name }}"
             {% if plot.ward_no == name %}selected{% endif %}>
@@ -32,33 +140,33 @@
     </div>
 
     <!-- Survey Block -->
-    <div>
-      <label class="block text-sm font-medium mb-1">Survey Block *</label>
+    <div class="form-group">
+      <label class="form-label">സർവേ ബ്ലോക്ക് *</label>
       <input type="text" name="survey_block"
              value="{{ plot.survey_block }}"
-             class="w-full border rounded-xl px-4 py-3" required>
+             class="form-input" required>
     </div>
 
     <!-- Survey Number -->
-    <div>
-      <label class="block text-sm font-medium mb-1">Survey Number *</label>
+    <div class="form-group">
+      <label class="form-label">സർവേ നമ്പർ *</label>
       <input type="text" name="survey_number"
              value="{{ plot.survey_number }}"
-             class="w-full border rounded-xl px-4 py-3" required>
+             class="form-input" required>
     </div>
 
     <!-- Sub Survey Number -->
-    <div>
-      <label class="block text-sm font-medium mb-1">Sub Survey Number *</label>
+    <div class="form-group">
+      <label class="form-label">സബ് സർവേ നമ്പർ *</label>
       <input type="text" name="sub_survey_number"
              value="{{ plot.sub_survey_block }}"
-             class="w-full border rounded-xl px-4 py-3" required>
+             class="form-input" required>
     </div>
 
     <!-- Land Type -->
-    <div>
-      <label class="block text-sm font-medium mb-1">Type of Land *</label>
-      <select name="land_type" required class="w-full border rounded-xl px-4 py-3">
+    <div class="form-group">
+      <label class="form-label">ഭൂമിയുടെ തരം *</label>
+      <select name="land_type" required class="form-select">
         {% for value, label in land_types %}
           <option value="{{ value }}"
             {% if plot.type_of_land == value %}selected{% endif %}>
@@ -69,25 +177,25 @@
     </div>
 
     <!-- Total Extent -->
-    <div>
-      <label class="block text-sm font-medium mb-1">Total Extent (acre) *</label>
+    <div class="form-group">
+      <label class="form-label">ആകെ വിസ്തീർണ്ണം (ഏക്കർ) *</label>
       <input type="number" step="0.01" name="total_extent"
              value="{{ plot.area }}"
-             class="w-full border rounded-xl px-4 py-3" required>
+             class="form-input" required>
     </div>
 
     <!-- Buttons -->
-    <div class="flex justify-end gap-4 pt-6">
+    <div class="button-group">
       <button type="button"
         onclick="document.getElementById('modal').classList.add('hidden');
                  document.getElementById('modal').innerHTML='';"
-        class="px-4 py-2 bg-gray-200 rounded-xl">
-        Cancel
+        class="btn btn-cancel">
+        റദ്ദാക്കുക
       </button>
 
       <button type="submit"
-        class="px-4 py-2 bg-green-700 text-white rounded-xl">
-        Save Changes
+        class="btn btn-submit">
+        മാറ്റങ്ങൾ സംരക്ഷിക്കുക
       </button>
     </div>
   </form>

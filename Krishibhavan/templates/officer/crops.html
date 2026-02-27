@@ -1,0 +1,134 @@
+{% extends "officer/base.html" %}
+
+{% block content %}
+<style>
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-mini-card {
+        background: white;
+        padding: 1.25rem;
+        border-radius: 12px;
+        border-bottom: 4px solid #10b981;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .ward-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+        margin-bottom: 2rem;
+    }
+
+    .ward-pill {
+        background: #f1f5f9;
+        padding: 10px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Responsive Table Container */
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        overflow-x: auto;
+    }
+
+    .details-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px; /* Ensures readable layout on mobile via scroll */
+    }
+
+    .details-table th {
+        background: #f8fafc;
+        padding: 15px;
+        text-align: left;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #64748b;
+    }
+
+    .details-table td {
+        padding: 15px;
+        border-top: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .stats-row { grid-template-columns: 1fr 1fr; }
+        .page-title { font-size: 1.5rem; }
+    }
+</style>
+
+<div style="padding: 1.5rem;">
+    <h1 class="page-title" style="margin-bottom: 0.5rem; color: #1e293b;">Crop Oversight</h1>
+    <p style="color: #64748b; margin-bottom: 2rem;">Ward-level analytics and detailed plantation records.</p>
+
+    <div class="stats-row">
+        <div class="stat-mini-card">
+            <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">TOTAL CROPS</div>
+            <div style="font-size: 1.75rem; font-weight: 800; color: #1e293b;">{{ total_crops }}</div>
+        </div>
+        <div class="stat-mini-card" style="border-bottom-color: #3b82f6;">
+            <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">UNIQUE VARIETIES</div>
+            <div style="font-size: 1.75rem; font-weight: 800; color: #1e293b;">{{ unique_crops }}</div>
+        </div>
+        <div class="stat-mini-card" style="border-bottom-color: #f59e0b;">
+            <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">PLANT POPULATION</div>
+            <div style="font-size: 1.75rem; font-weight: 800; color: #1e293b;">{{ total_plants }}</div>
+        </div>
+    </div>
+
+    <h3 style="font-size: 1rem; color: #475569; margin-bottom: 1rem;">Ward Distribution</h3>
+    <div class="ward-grid">
+        {% for stat in ward_stats %}
+        <div class="ward-pill">
+            <span style="font-weight: 600; color: #1e293b;">Ward {{ stat.plot__ward_no }}</span>
+            <span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 5px; font-size: 0.8rem;">
+                {{ stat.count }}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h3 style="font-size: 1rem; color: #475569; margin-bottom: 1rem;">Plantation Details</h3>
+    <div class="table-container">
+        <table class="details-table">
+            <thead>
+                <tr>
+                    <th>Crop Name</th>
+                    <th>Plot / Ward No</th>
+                    <th>Plant Count</th>
+                    <th>Dates</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for crop in crops %}
+                <tr>
+                    <td style="font-weight: 700; color: #2563eb;">{{ crop.crop_name }}</td>
+                    <td>
+                        <div style="font-weight: 600;">{{ crop.plot.survey_number }}</div>
+                        <div style="font-size: 0.75rem; color: #94a3b8;">Ward No: {{ crop.plot.ward_no }}</div>
+                    </td>
+                    <td>{{ crop.number_of_plants }}</td>
+                    <td>
+                        <div style="font-size: 0.8rem;">P: {{ crop.planting_date|date:"d M y" }}</div>
+                        <div style="font-size: 0.8rem; color: #059669;">H: {{ crop.harvest_date|date:"d M y" }}</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

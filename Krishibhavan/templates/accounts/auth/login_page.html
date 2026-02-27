@@ -1,55 +1,220 @@
 {% extends "accounts/auth/auth_base.html" %}
+{% load i18n %}
 
 {% block title %}Login{% endblock %}
 
 {% block header_action %}
-<a href="{% url 'accounts:register' %}" class="btn-outline green">Register</a>
+<a href="{% url 'accounts:register' %}" class="btn-outline green">{% trans "Register" %}</a>
 {% endblock %}
 
 {% block content %}
-<form method="post" action="{% url 'accounts:login' %}">
-  {% csrf_token %}
+<style>
+  .loading-text {
+    display: none;
+  }
 
-  <h2>Welcome Back</h2>
-  <p class="subtitle">Login to continue</p>
+  .htmx-request#submit-btn {
+    background-color: #1b4332 !important;
+    cursor: wait;
+    opacity: 0.8;
+  }
+
+  .htmx-request .btn-text {
+    display: none;
+  }
+
+  .htmx-request .loading-text {
+    display: inline-block !important;
+    color: white;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100000;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .modal-content-minimal {
+    background: #ffffff;
+    padding: 2.5rem;
+    border-radius: 20px;
+    text-align: center;
+    width: 100%;
+    max-width: 300px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .modal-content-minimal h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .modal-content-minimal p {
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin: 0;
+  }
+
+  .loading-bar-container {
+    width: 60px;
+    height: 3px;
+    background: #f3f4f6;
+    border-radius: 10px;
+    margin: 1.5rem auto 0;
+    overflow: hidden;
+  }
+
+  .loading-bar-progress {
+    width: 0%;
+    height: 100%;
+    background: #22c55e;
+    animation: progressFill 2s linear forwards;
+  }
+
+  @keyframes progressFill {
+    to {
+      width: 100%;
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+<div id="loginSuccessModal" class="modal-overlay" style="display: none;">
+  <div class="modal-content-minimal">
+    <h3 id="welcome-title">{% trans "Success" %}</h3>
+    <p id="welcome-msg">{% trans "Logging you in..." %}</p>
+
+
+    <div class="loading-bar-container">
+      <div class="loading-bar-progress"></div>
+    </div>
+  </div>
+</div>
+
+
+
+<form hx-post="{% url 'accounts:login' %}" hx-swap="none" hx-indicator="#submit-btn">
+  {% csrf_token %}
+  <h2>{% trans "Welcome Back" %}</h2>
+  <p class="subtitle">{% trans "Login to continue" %}</p>
+  
 
   <div class="form-group">
-    <label>Phone / Email</label>
-    <input type="text" name="identifier" required>
+    <label>{% trans "Phone" %}</label>
+    <input type="text" name="identifier" required inputmode="tel" pattern="[6-9][0-9]{9}"
+      title="Please enter a valid 10-digit mobile number starting with 6-9" autocomplete="tel" id="phone-input">
   </div>
 
   <div class="form-group">
-    <label>4-Digit PIN</label>
+    <label>{% trans "4-Digit PIN" %}</label>
     <div class="pin-grid">
-      <input maxlength="1" class="pin-input" oninput="moveNext(this,0)">
-      <input maxlength="1" class="pin-input" oninput="moveNext(this,1)">
-      <input maxlength="1" class="pin-input" oninput="moveNext(this,2)">
-      <input maxlength="1" class="pin-input" oninput="moveNext(this,3)">
+      <input type="password" maxlength="1" class="pin-input" autocomplete="one-time-code" required>
+      <input type="password" maxlength="1" class="pin-input" required>
+      <input type="password" maxlength="1" class="pin-input" required>
+      <input type="password" maxlength="1" class="pin-input" required>
     </div>
     <input type="hidden" name="password" id="pinValue">
   </div>
 
-  <button class="btn-primary">Login</button>
+  <button type="submit" id="submit-btn" class="btn-primary" hx-disabled-elt="this">
+    <span class="btn-text">{% trans "Login" %}</span>
+    <span class="loading-text">{% trans "Processing..." %}</span>    
+  </button>
 </form>
 
 <p class="switch-link">
-  Don’t have an account?
-  <a href="{% url 'accounts:register' %}">Register</a>
+  {% trans "Don’t have an account?" %}
+  <a href="{% url 'accounts:register' %}">{% trans "Register" %}</a>
+</p>
+
+<p class="switch-link" style="margin-top: 10px; border-top: 1px solid #eee; font-size: 0.85rem;">
+  Are you a officer?
+  <a href="{% url 'accounts:officer_login' %}" style="color: #48752C; font-weight: 600;">Officer Login</a>
 </p>
 {% endblock %}
 
 {% block scripts %}
-<script>
-  function moveNext(el, index) {
-    const boxes = document.querySelectorAll(".pin-input");
-    let pin = "";
 
-    if (el.value && index < boxes.length - 1) {
-      boxes[index + 1].focus();
+<script>
+  document.getElementById('phone-input').addEventListener('input', function (e) {
+    this.value = this.value.replace(/\D/g, '');
+
+    if (this.value.length > 10) {
+      this.value = this.value.slice(0, 10);
     }
 
-    boxes.forEach(b => pin += b.value);
-    document.getElementById("pinValue").value = pin;
-  }
+    // NEW: Auto-focus the first PIN input when 10 digits are reached
+    if (this.value.length === 10) {
+      const firstPin = document.querySelector('.pin-input');
+      if (firstPin) firstPin.focus();
+    }
+  });
+  window.addEventListener('pageshow', function (event) {
+    const modal = document.getElementById("loginSuccessModal");
+    const submitBtn = document.getElementById("submit-btn");
+    const form = document.querySelector("form");
+
+    // If the page is being loaded from the browser cache (Back button)
+    if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+
+      if (modal) {
+        modal.style.setProperty('display', 'none', 'important');
+      }
+
+      if (submitBtn) {
+        submitBtn.style.display = "block";
+      }
+
+      if (form) {
+        form.reset();
+        document.getElementById("pinValue").value = "";
+      }
+    }
+  });
+
+
+  document.body.addEventListener("loginSuccess", function (evt) {
+    const data = evt.detail;
+    const modal = document.getElementById("loginSuccessModal");
+    const welcomeTitle = document.getElementById("welcome-title");
+    const welcomeMsg = document.getElementById("welcome-msg");
+
+
+    welcomeTitle.innerText = `Welcome, ${data.name}`;
+
+    const currentLang = localStorage.getItem('preferredLang') || 'ml';
+
+    // FIX: Use the translated "Welcome" word followed by the name
+    const welcomeWord = currentLang === 'ml' ? 'സ്വാഗതം' : 'Welcome';
+    welcomeTitle.innerText = `${welcomeWord}, ${data.name}`;
+
+    // Ensure the subtitle is also translated
+    const loggingInWord = currentLang === 'ml' ? 'ലോഗിൻ ചെയ്യുന്നതിന് സ്വാഗതം' : 'Logging in...';
+
+    modal.style.setProperty('display', 'flex', 'important');
+
+    document.getElementById("submit-btn").classList.remove("htmx-request");
+
+    setTimeout(function () {
+      window.location.href = data.url;
+    }, 800);
+  });
 </script>
 {% endblock %}

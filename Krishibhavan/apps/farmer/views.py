@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib import messages
 from .models import FarmerPlot, Crop
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 import datetime
 import time
@@ -10,40 +11,41 @@ from weasyprint import HTML
 from django.contrib.auth.decorators import login_required
 from apps.accounts.models import FarmerProfile
 from django.template.loader import render_to_string
+from django.db.models import Q
+from apps.officer.models import GalleryItem,Notification,Scheme
+from apps.accounts.utils import decrypt_data
 
-from apps.officer.models import GalleryImage,Notification
 
 
 WARD_LIST = [
-    (1, "Manthuruthy(1)"),
-    (2, "Parackal(2)"),
-    (3, "Vallimala(3)"),
-    (4, "Kavunnada(4)"),
-    (5, "Myladi(5)"),
-    (6, "Nilampdinga(6)"),
-    (7, "Devagiri(7)"),
-    (8, "Nedumanni(8)"),
-    (9, "Mulayamvely(9)"),
-    (10, "Aranappara(10)"),
-    (11, "Kumbikkapuzha(11)"),
-    (12, "Chathanpara(12)"),
-    (13, "Chelacombu(13)"),
-    (14, "Muthiramala(14)"),
-    (15, "Nethalloor(15)"),
-]
-LAND_TYPES = [
-    ("garden", "Garden Land"),
-    ("wet", "Wet Land"),
-    ("dry", "Dry Land"),
+    (1, "മാന്തുരുത്തി (1)"),
+    (2, "പാറയ്ക്കൽ (2)"),
+    (3, "വള്ളിമല (3)"),
+    (4, "കാവുന്നട (4)"),
+    (5, "മൈലാടി (5)"),
+    (6, "നിലമ്പാടിഞ്ഞ (6)"),
+    (7, "ദേവഗിരി (7)"),
+    (8, "നെടുമണ്ണി (8)"),
+    (9, "മുളയംവേലി (9)"),
+    (10, "അരണപ്പാറ (10)"),
+    (11, "കുമ്പിക്കപ്പുഴ (11)"),
+    (12, "ചാത്തൻപാറ (12)"),
+    (13, "ചേലക്കൊമ്പ് (13)"),
+    (14, "മുതിരമല (14)"),
+    (15, "നെതല്ലൂർ (15)"),
 ]
 
+LAND_TYPES = [
+    ("garden", "പുരയിടം / തോട്ടം"),  # Garden Land
+    ("wet", "നിലം / നനഭൂമി"),       # Wet Land / Paddy field
+    ("dry", "മെട്ടഭൂമി / ഉണങ്ങിയ ഭൂമി"), # Dry Land
+]
 # Create your views here.
 def farmer_home(request):
-    images = GalleryImage.objects.order_by('-uploaded_at')[:4]
+    images = GalleryItem.objects.filter(media_type='image').order_by('-uploaded_at')[:3]    
     return render(request, "pages/homepage.html", {
-        "images": images
+        "images": images 
     })
-
 
 
 def market_rates(request):
@@ -63,42 +65,90 @@ def notifications(request):
         }
     )
 
+@login_required
+def application_form_check(request):
+    plots = FarmerPlot.objects.filter(farmer=request.user)
+    count = plots.count()
 
+    if count == 0:
+        # Optional: Trigger a simple JS alert if no plots exist
+        return HttpResponse('<script>alert("Please add a plot first!");</script>')
+
+    if count == 1:
+        # Only one plot? Tell HTMX to redirect the whole page
+        response = HttpResponse()
+        response['HX-Redirect'] = f"{reverse('farmer:application_form')}?plot_id={plots.first().id}"
+        return response
+
+    # Multiple plots? Return the Modal HTML
+    return render(request, "partials/plot_selection_modal.html", {"plots": plots})
 
 @login_required
 def application_form(request):
-    profile = get_object_or_404(
-        FarmerProfile,
-        user=request.user
-    )
+    profile = get_object_or_404(FarmerProfile, user=request.user)
+
+    # Decrypt values
+    raw_account = decrypt_data(profile.account_no)
+    decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
+    all_plots = FarmerPlot.objects.filter(farmer=request.user)
+
+    # Get the specific plot selected via GET parameter
+    selected_plot_id = request.GET.get('plot_id')
+    selected_plot = None
+    if selected_plot_id:
+        selected_plot = all_plots.filter(id=selected_plot_id).first()
+
+    # Mask account number
+    if raw_account and len(raw_account) > 4:
+        masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
+    else:
+        masked_account = raw_account or ""
 
     return render(
         request,
         "pages/application_form.html",
         {
             "profile": profile,
-            "today": date.today()
+            "today": date.today(),
+            "all_plots": all_plots,
+            "selected_plot": selected_plot,
+            "masked_account": masked_account,
+            "decrypted_ifsc": decrypted_ifsc,
         }
     )
 
 def application_form_pdf(request):
-    profile = get_object_or_404(
-        FarmerProfile,
-        user=request.user
-    )
+    profile = get_object_or_404(FarmerProfile, user=request.user)
+
+    selected_plot_id = request.GET.get('plot_id')
+    selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user)
+    
+    raw_account = decrypt_data(profile.account_no)
+    decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
+
+    if raw_account and len(raw_account) > 4:
+        masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
+    else:
+        masked_account = raw_account or ""
 
     html_string = render_to_string(
         "pages/application_form.html",
         {
             "profile": profile,
-            "today": date.today()
+            "today": date.today(),
+            "selected_plot": selected_plot,
+            "masked_account": raw_account,
+            "decrypted_ifsc": decrypted_ifsc,
+            "request": request,
         }
     )
 
-    pdf = HTML(string=html_string).write_pdf()
+    # Add base_url=request.build_absolute_uri('/')
+    # This converts /media/barcodes/... into http://127.0.0.1:8000/media/barcodes/...
+    pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
 
     response = HttpResponse(pdf, content_type="application/pdf")
-    response["Content-Disposition"] = "attachment; filename=application_form.pdf"
+    response["Content-Disposition"] = f"attachment; filename=application_form_{profile.user.username}.pdf"
 
     return response
 
@@ -155,17 +205,16 @@ def add_crop(request, plot_id):
         }
     )
 
-def add_plot(request):
 
+def add_plot(request):
     if request.method == "POST":
         try:
-            # Basic validation
             ward = request.POST.get("ward")
             survey_block = request.POST.get("survey_block")
             survey_number = request.POST.get("survey_number")
             sub_survey_number = request.POST.get("sub_survey_number")
             land_type = request.POST.get("land_type")
-            total_extent = request.POST.get("total_extent")
+            area = request.POST.get("area")
 
             if not all([
                 ward,
@@ -173,40 +222,31 @@ def add_plot(request):
                 survey_number,
                 sub_survey_number,
                 land_type,
-                total_extent,
+                area,
             ]):
                 raise ValueError("All fields are required")
 
-            plot = FarmerPlot.objects.create(
+            FarmerPlot.objects.create(
                 farmer=request.user,
                 ward_no=ward,
                 survey_block=survey_block,
                 survey_number=survey_number,
                 sub_survey_block=sub_survey_number,
                 type_of_land=land_type,
-                area=total_extent,
+                area=area,
             )
 
+            # ✅ HTMX redirect
             if request.headers.get("HX-Request"):
                 response = HttpResponse()
-                response["HX-Redirect"] = "/my-crops"
+                response["HX-Redirect"] = reverse("farmer:my-crops")
                 return response
 
             messages.success(request, "Plot added successfully")
-            return redirect("my-crops")
+            return redirect("farmer:my-crops")
 
         except Exception as e:
-            # ❌ ERROR HANDLING
-            error_message = str(e) or "Failed to add plot"
-
-            if request.headers.get("HX-Request"):
-                return render(
-                    request,
-                    "partials/plot_error.html",
-                    {"error": error_message}
-                )
-
-            messages.error(request, error_message)
+            messages.error(request, str(e))
 
     return render(
         request,
@@ -218,28 +258,33 @@ def add_plot(request):
     )
 
 
-def edit_plot(request, plot_id):
-    pass
 
-@require_http_methods(["POST", "DELETE"])
+# @require_http_methods(["POST", "DELETE"])
+# def delete_plot(request, plot_id):
+#     plot = get_object_or_404(FarmerPlot, id=plot_id)
+
+#     # Optional: ownership check (HIGHLY recommended)
+#     if plot.farmer != request.user:
+#         return HttpResponse("Unauthorized", status=403)
+
+#     plot.delete()
+
+#     # HTMX request
+#     if request.headers.get("HX-Request"):
+#         return HttpResponse(status=204)  # HTMX removes target
+
+#     # Normal request
+#     return redirect("farmer:my-crops")
+@require_http_methods(["POST"])
 def delete_plot(request, plot_id):
     plot = get_object_or_404(FarmerPlot, id=plot_id)
 
-    # Optional: ownership check (HIGHLY recommended)
     if plot.farmer != request.user:
         return HttpResponse("Unauthorized", status=403)
 
     plot.delete()
+    return redirect("farmer:my-crops")
 
-    # HTMX request
-    if request.headers.get("HX-Request"):
-        return HttpResponse(status=204)  # HTMX removes target
-
-    # Normal request
-    return redirect("farmer:my-plots")
-
-def edit_crop(request, plot_id):
-    pass
 
 @require_http_methods(["POST", "DELETE"])
 def delete_crop(request, crop_id):
@@ -285,7 +330,7 @@ def edit_crop(request, crop_id):
                 {"error": str(e)}
             )
 
-    # ✅ GET → return PARTIAL ONLY
+    # GET → return PARTIAL ONLY
     return render(
         request,
         "partials/edit_crop_form.html",
@@ -328,7 +373,7 @@ def edit_plot(request, plot_id):
                 {"error": str(e)}
             )
 
-    # ✅ GET → return PARTIAL ONLY
+    # GET → return PARTIAL ONLY
     return render(
         request,
         "partials/edit_plot_form.html",
@@ -341,18 +386,25 @@ def edit_plot(request, plot_id):
     
 
 def schemes(request):
-    
-    return render(
-        request,
-       "pages/schemes.html"
+    farmer_caste = request.user.farmerprofile.caste
+
+    schemes = Scheme.objects.filter(
+        Q(castes__icontains="all") |
+        Q(castes__icontains=farmer_caste)
     )
 
+    return render(request, "pages/schemes.html", {"schemes": schemes})
+
+
+
+
 def gallery(request):
-    images = GalleryImage.objects.order_by("-uploaded_at")
+    items = GalleryItem.objects.all().order_by("-uploaded_at")
+    
     return render(
         request,
         "pages/gallery_view_page.html",
         {
-            "images": images
+            "images": items
         }
     )

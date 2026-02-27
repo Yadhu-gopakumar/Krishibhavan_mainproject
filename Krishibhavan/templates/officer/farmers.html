@@ -1,0 +1,241 @@
+{% extends "officer/base.html" %}
+
+{% block content %}
+<style>
+    /* Responsive Header Styles */
+.page-header {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+    border: 1px solid #e2e8f0;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+}
+
+/* On Mobile: Stack Title and Buttons */
+@media (max-width: 640px) {
+    .header-top {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* Buttons sit side-by-side on mobile */
+        gap: 8px;
+    }
+
+    .header-actions button, 
+    .header-actions a {
+        justify-content: center;
+        padding: 12px 8px !important;
+        font-size: 0.85rem;
+    }
+}
+
+/* On Tablets: Adjust Filter Grid */
+@media (max-width: 768px) {
+    #filter-form {
+        grid-template-columns: 1fr 1fr !important; /* 2 columns on tablets */
+    }
+}
+
+/* On Phones: Stack Filters */
+@media (max-width: 480px) {
+    #filter-form {
+        grid-template-columns: 1fr !important; /* 1 column on phones */
+    }
+    
+    .page-header {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+}
+</style>
+<div class="page-header">
+    <div class="header-top">
+        <div>
+            <h1 style="margin:0; font-size: 1.5rem; color: #1e293b;">Farmers Management</h1>
+            <p style="color: #64748b; margin-top: 4px; font-size: 0.9rem;">Filter and manage agricultural records</p>
+        </div>
+        
+        <div class="header-actions" style="display: flex; gap: 10px;">
+            <button onclick="openAddModal()"
+                style="background: #2563eb; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>New Farmer</span>
+            </button>
+            
+            <a id="export-btn" href="{% url 'officer:export-farmers' %}"
+                style="background: #1e293b; display: flex; align-items: center; gap: 8px; color: white; text-decoration: none; padding: 10px 15px; border-radius: 8px; font-weight: 500;"
+                onclick="updateExportHref(this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                </svg>
+                <span>Export</span>
+            </a>
+        </div>
+    </div>
+
+    <div id="filter-form"
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        
+        <div style="position: relative;">
+            <input type="text" name="search" class="search-input" placeholder="Search name or phone..."
+                style="width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px;"
+                hx-get="{% url 'officer:farmer-list' %}" hx-trigger="keyup changed delay:500ms" hx-target="#farmer-results">
+        </div>
+
+        <input type="number" name="age" placeholder="Filter by Age" class="search-input"
+            style="width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px;"
+            hx-get="{% url 'officer:farmer-list' %}" hx-trigger="change, keyup delay:500ms" hx-target="#farmer-results">
+
+        <select name="caste" class="search-input" 
+            style="width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: white;"
+            hx-get="{% url 'officer:farmer-list' %}" hx-target="#farmer-results">
+            <option value="">All Castes</option>
+            {% for c in caste_list %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+    </div>
+</div>
+
+<div id="farmer-results">
+    {% include "officer/partials/farmer_cards.html" %}
+</div>
+
+
+<div id="addFarmerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); z-index:1000; align-items:center; justify-content:center;">
+    <div style="background:white; padding:2rem; border-radius:12px; width:95%; max-width:550px; box-shadow:0 20px 25px rgba(0,0,0,0.1);">
+        <h2 style="margin-top:0; font-size:1.5rem; color:#1e293b;">Register New Farmer</h2>
+
+        <form method="POST" action="{% url 'officer:add-farmer' %}" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;" id="form">
+            {% csrf_token %}
+            <input type="hidden" name="farmer_id" id="edit_farmer_id">
+
+            <div>
+                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">First Name</label>
+                <input type="text" name="first_name" required style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px;">
+            </div>
+            <div>
+                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Last Name</label>
+                <input type="text" name="last_name" required style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px;">
+            </div>
+
+            <div style="grid-column: span 2;">
+                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Phone Number (Used for Login ID)</label>
+                <input type="text" name="phone" id="reg_phone" required pattern="[0-9]{10}" placeholder="10-digit mobile" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px;">
+            </div>
+
+            <div>
+                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Age</label>
+                <input type="number" id="model_age" name="age" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px;">
+            </div>
+
+            <div>
+                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Caste</label>
+                <select name="caste" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px; background:white;">
+                    <option value="General">General</option>
+                    <option value="OBC">OBC</option>
+                    <option value="SC">SC</option>
+                    <option value="ST">ST</option>
+                </select>
+            </div>
+
+            <div style="grid-column: span 2;">
+                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Address</label>
+                <textarea name="address" rows="2" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px; font-family:inherit;"></textarea>
+            </div>
+
+            <div style="grid-column: span 2; display:flex; gap:12px;">
+                <button type="submit" id="submit_btn" style="flex:2; background:#2563eb; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:600;">Complete Registration</button>
+                <button type="button" onclick="document.getElementById('addFarmerModal').style.display='none'" style="flex:1; background:#f1f5f9; color:#475569; border:none; padding:12px; border-radius:8px; cursor:pointer;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+</div>
+<script>
+    // Elements
+    const phoneInput = document.getElementById('reg_phone');
+    const submitBtn = document.getElementById('submit_btn');
+
+    // CSRF Fix for HTMX
+    document.body.addEventListener('htmx:configRequest', (event) => {
+        event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+    });
+
+    // Phone Validation
+    phoneInput.addEventListener('input', function(e) {
+        const val = e.target.value;
+        const isValid = /^[0-9]{10}$/.test(val);
+        phoneInput.style.borderColor = (val.length > 0 && !isValid) ? '#e53e3e' : '#e2e8f0';
+        submitBtn.disabled = (val.length > 0 && !isValid);
+        submitBtn.style.opacity = (val.length > 0 && !isValid) ? '0.5' : '1';
+    });
+
+    phoneInput.addEventListener('keypress', (e) => {
+        if (e.which < 48 || e.which > 57) e.preventDefault();
+    });
+
+    // OPEN EDIT MODAL
+    function openEditModal(id, first, last, phone, age, caste, address) {
+        console.log("Captured Age Value:", age);
+        const modal = document.getElementById('addFarmerModal');
+        const idInput = document.getElementById('edit_farmer_id');
+
+        if (idInput) {
+            idInput.value = id;
+            modal.querySelector('h2').innerText = "Edit Farmer Details";
+            document.getElementById('submit_btn').innerText = "Update Record";
+
+            document.querySelector('input[name="first_name"]').value = first;
+            document.querySelector('input[name="last_name"]').value = last;
+            document.querySelector('input[name="phone"]').value = phone;
+
+            // Targeting specifically by ID for accuracy
+            let ageBox = document.getElementById('model_age');
+            let cleanAge = (age === 'None' || age === 'null' || !age || age === '-') ? "" : age;
+            ageBox.value = cleanAge;
+
+            document.querySelector('select[name="caste"]').value = caste;
+            document.querySelector('textarea[name="address"]').value = address;
+
+            modal.style.display = 'flex';
+        }
+    }
+
+    // OPEN ADD MODAL
+    function openAddModal() {
+        const modal = document.getElementById('addFarmerModal');
+        // Reset form completely
+        modal.querySelector('form').reset();
+        
+        // Clear hidden ID and age box manually to be safe
+        document.getElementById('edit_farmer_id').value = "";
+        document.getElementById('model_age').value = "";
+        
+        modal.querySelector('h2').innerText = "Register New Farmer";
+        document.getElementById('submit_btn').innerText = "Complete Registration";
+        modal.style.display = 'flex';
+    }
+
+    function updateExportHref(element) {
+        const search = document.querySelector('input[name="search"]').value;
+        const age = document.querySelector('input[name="age"]').value;
+        const caste = document.querySelector('select[name="caste"]').value;
+        const params = new URLSearchParams({ search, age, caste });
+        element.href = "{% url 'officer:export-farmers' %}?" + params.toString();
+    }
+</script>
+{% endblock %}

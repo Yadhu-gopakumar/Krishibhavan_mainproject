@@ -1,49 +1,69 @@
-# Python
+# =========================
+# Python & Environments
+# =========================
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
 *.pyc
-
-# Virtual environment
 env/
 venv/
 .venv/
 ENV/
+kbenv/
 
-# Django
+# =========================
+# Django & Project Files
+# =========================
 *.log
 local_settings.py
 db.sqlite3
+*.sqlite3
 media/
+Krishibhavan/media/
 staticfiles/
+Krishibhavan/staticfiles/
 
-# Environment variables
+# =========================
+# Environment Variables
+# =========================
 .env
 .env.*
 
-# IDEs & Editors
+# =========================
+# Docker, Celery & Databases
+# =========================
+postgres_data/
+redis_data/
+celerybeat-schedule
+celerybeat.pid
+*.pid
+
+# =========================
+# Machine Learning
+# =========================
+*.pkl
+*.h5
+apps/chatbot/ml-models/
+
+# =========================
+# IDEs & OS Files
+# =========================
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# OS files
 .DS_Store
 Thumbs.db
 
-# Build / packaging
+# =========================
+# Build, Testing & Frontend
+# =========================
 build/
 dist/
 *.egg-info/
-
-# Node (if frontend exists)
 node_modules/
-
-# Coverage / testing
 .coverage
 htmlcov/
 .pytest_cache/
-
-# Temporary files
 tmp/

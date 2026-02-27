@@ -17,6 +17,11 @@ urlpatterns = [
         name='application_form'
     ),
     path(
+        'application-form/check',
+        views.application_form_check,
+        name='application_form_check'
+    ),
+    path(
         'application-form/pdf',
         views.application_form_pdf,
         name='application_form_pdf'

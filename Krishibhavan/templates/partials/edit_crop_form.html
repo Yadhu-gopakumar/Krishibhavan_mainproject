@@ -1,13 +1,117 @@
-<div class="max-w-3xl w-full bg-white rounded-2xl shadow-md p-6 space-y-6 relative">
+<style>
+  .modal-container {
+    max-width: 768px;
+    width: 100%;
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    padding: 1.5rem;
+    position: relative;
+  }
+
+  .modal-container > * + * {
+    margin-top: 1.5rem;
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: #6b7280;
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0.25rem;
+    transition: color 0.2s;
+  }
+
+  .close-btn:hover {
+    color: #000;
+  }
+
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .form-input {
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    transition: border-color 0.2s, outline 0.2s;
+  }
+
+  .form-input:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 0;
+    border-color: #3b82f6;
+  }
+
+  .button-group {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 1rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn:hover {
+    opacity: 0.9;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-cancel {
+    background-color: #e5e7eb;
+    color: #000;
+  }
+
+  .btn-submit {
+    background-color: #16a34a;
+    color: white;
+  }
+
+  .btn-submit:hover {
+    background-color: #15803d;
+  }
+</style>
+<div class="modal-container">
   <!-- Close button -->
   <button
-    class="absolute top-4 right-4 text-gray-500 hover:text-black"
+    class="close-btn"
     onclick="document.getElementById('modal').classList.add('hidden');
              document.getElementById('modal').innerHTML = '';">
     ✕
   </button>
 
-  <h2 class="text-xl font-bold mb-4">Edit Crop</h2>
+  <h2 class="modal-title">വിള തിരുത്തുക</h2>
 
   <form
     hx-post="{% url 'farmer:edit-crop' crop.id %}"
@@ -16,38 +120,41 @@
 
     {% csrf_token %}
 
-    <div class="mb-4">
-      <label class="text-sm font-semibold">Crop Name</label>
+    <div class="form-group">
+      <label class="form-label">വിളയുടെ പേര്</label>
       <input type="text" name="crop_name"
              value="{{ crop.crop_name }}"
-             class="w-full mt-1 p-2 border rounded-lg">
+             class="form-input"
+             required>
     </div>
 
-    <div class="mb-4">
-      <label class="text-sm font-semibold">Planting Date</label>
+    <div class="form-group">
+      <label class="form-label">നടീൽ തീയതി</label>
       <input type="date" name="planting_date"
              value="{{ crop.planting_date|date:'Y-m-d' }}"
-             class="w-full mt-1 p-2 border rounded-lg">
+             class="form-input"
+             required>
     </div>
 
-    <div class="mb-4">
-      <label class="text-sm font-semibold">Number of Plants</label>
+    <div class="form-group">
+      <label class="form-label">ചെടികളുടെ എണ്ണം</label>
       <input type="number" name="number_of_plants"
              value="{{ crop.number_of_plants }}"
-             class="w-full mt-1 p-2 border rounded-lg">
+             class="form-input"
+             required>
     </div>
 
-    <div class="flex justify-end gap-3 pt-4">
+    <div class="button-group">
       <button type="button"
               onclick="document.getElementById('modal').classList.add('hidden');
                        document.getElementById('modal').innerHTML='';"
-              class="px-4 py-2 bg-gray-200 rounded-lg">
-        Cancel
+              class="btn btn-cancel">
+        റദ്ദാക്കുക
       </button>
 
       <button type="submit"
-              class="px-4 py-2 bg-green-600 text-white rounded-lg">
-        Save Changes
+              class="btn btn-submit">
+        മാറ്റങ്ങൾ സംരക്ഷിക്കുക
       </button>
     </div>
   </form>

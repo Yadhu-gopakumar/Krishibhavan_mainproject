@@ -1,0 +1,44 @@
+{% extends "allauth/layouts/base.html" %}
+
+{% block head_title %}
+Activate Authenticator App
+{% endblock %}
+
+{% block content %}
+
+<h1 style="text-align:center;">🔐 Activate Authenticator</h1>
+
+<p style="text-align:center; color:#555; font-size:14px;">
+Scan the QR code below using Google Authenticator or Authy.
+Then enter the 6-digit code to complete activation.
+</p>
+
+<form method="post" style="width: 300px;">
+    {% csrf_token %}
+
+    <div style="text-align:center; margin:20px 0;">
+        {{ form.qr_code }}
+    </div>
+
+    <label style="font-size:14px; font-weight:600;">
+        Authenticator Secret
+    </label>
+
+    <input 
+        type="text"
+        value="{{ form.authenticator_secret.value }}"
+        disabled
+        style="background:#f9fafb; font-family:monospace;"
+    >
+
+    <label style="margin-top:15px; display:block;">
+        Enter Code
+    </label>
+
+    {{ form.code }}
+
+    <button type="submit">Activate</button>
+
+</form>
+
+{% endblock %}

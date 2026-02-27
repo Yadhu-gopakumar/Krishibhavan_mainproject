@@ -1,0 +1,30 @@
+{% load i18n %}
+
+<div id="plot-modal" class="modal-backdrop" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:1000;">
+    <div class="modal-content" style="background:white; padding:25px; border-radius:8px; max-width:500px; width:90%; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+        <h3 style="margin-top:0;">{% trans "Select Plot" %}</h3>
+        <p>{% trans "Please select a plot to continue with the application:" %}</p>
+        
+        <div class="plot-list" style="margin: 20px 0;">
+            {% for plot in plots %}
+                <a href="{% url 'farmer:application_form' %}?plot_id={{ plot.id }}" 
+                   class="btn-plot" 
+                   style="display:block; padding:12px; margin-bottom:10px; border:1px solid #314D1C; border-radius:5px; text-decoration:none; color:#314D1C; transition: 0.2s;">
+                    <strong>{{ plot.ward_no }}</strong> - {{ plot.survey_number }} ({{ plot.type_of_land }})
+                </a>
+            {% endfor %}
+        </div>
+
+        <button onclick="document.getElementById('plot-modal').remove()" 
+                style="background:#ccc; border:none; padding:8px 15px; border-radius:4px; cursor:pointer;">
+            {% trans "Cancel" %}
+        </button>
+    </div>
+</div>
+
+<style>
+    .btn-plot:hover {
+        background-color: #314D1C;
+        color: white !important;
+    }
+</style>

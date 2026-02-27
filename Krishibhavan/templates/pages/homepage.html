@@ -1,50 +1,454 @@
 {% extends "components/base.html" %}
 
-{% block title %}Home | NK-Krishibhavan{% endblock %}
+{% load static %}
+
+{% load i18n %}
+
 
 {% block content %}
-<div class="bg-white p-4 rounded-md">
+<style>
+  /* 1. FORCE EDGE-TO-EDGE LAYOUT */
+  /* This removes any default spacing from your dashboard-style base layout */
+  .main-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
 
+  /* 2. THE UNIFIED HERO SECTION */
+  .hero-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    /* Full screen height */
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    /* Fallback */
+    overflow: hidden;
+    /* Pulls it up behind the transparent header */
+    /* margin-top: 10px;  */
+  }
 
-  {% block carousel_content %}
-  {% include "components/sub_components/home_carrousal.html" %}
-  {% endblock %}
+  /* 3. FULL BLEED IMAGE WITH FADE */
+  .hero-image-container {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 65%;
+    /* Covers more than half the screen */
+    height: 100%;
+    z-index: 1;
+  }
 
-  <!-- <h1 class="text-2xl font-bold tracking-wide my-2"><span class="text-green-700">Welcome to</span> Nedumkunnam Krishibhavan</h1> -->
+  .hero-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* This creates the 'mixed' feel where white blends into the photo */
+    mask-image: linear-gradient(to left, black 60%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to left, black 60%, transparent 100%);
+  }
 
-  <p style="font-size: 20px;margin:20px;letter-spacing: 1px; padding: 5px;">
+  /* 4. CONTENT LAYER */
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding-left: 8%;
+    width: 50%;
+    /* Subtle entrance animation */
+    animation: fadeInUp 1s ease-out;
+  }
 
-    ഇന്ത്യയിൽ, സംസ്ഥാന സർക്കാരിന്റേയോ കേന്ദ്രഭരണാധികളുടേയോ നിയന്ത്രണത്തിലുള്ള ഒരു കാർഷികവികസന സംവിധാനമാണ് കൃഷിഭവൻ
-    (Krishi Bhavan). സർക്കാരിന്റെ കാർഷികവികസന പ്രവർത്തനങ്ങളെ കൃഷിക്കാരിലെത്തിക്കുകയും ഏകോപിപ്പിക്കുകയും ചെയ്യുക എന്നതാണ്
-    കൃഷിഭവനുകളുടെ കടമ. നല്ലയിനം വിത്തുകൾ, വളം, കാർഷികോപകരണങ്ങൾ തുടങ്ങിയവ കൃഷിക്കാർക്ക് ലഭ്യമാക്കുക, നവീന
-    കൃഷിമാർഗ്ഗങ്ങളെക്കുറിച്ച് ബോധവന്മാരാക്കുക, കീടങ്ങളേയും രോഗങ്ങളേയും നിയന്ത്രിക്കുന്നതിനുള്ള മാർഗ്ഗങ്ങൾ
-    നിർദ്ദേശിക്കുക, കാർഷികോൽപന്നങ്ങളുടെ ശേഖരണം വിപണനം എന്നിവയിൽ സഹായിക്കുക, സർക്കാർ ലഭ്യമാക്കുന്ന സൗജന്യങ്ങളും മറ്റും
-    കർഷകരിലെത്തിക്കുക തുടങ്ങിയവ കൃഷിഭവൻ വഴിയാണ് നടത്തുന്നത്
-  </p>
+  .hero-content h1 {
+    font-size: clamp(2.5rem, 5vw, 4.2rem);
+    line-height: 1.05;
+    font-weight: 800;
+    color: #1a3d1a;
+    letter-spacing: -1px;
+  }
 
+  .hero-content h1 span {
+    color: #2e9b32;
+    display: block;
+  }
 
-  <div id="gallery-section" class="home-gallery">
-    <h2 class="section-title">Gallery</h2>
-  
-    <div class="gallery-grid">
-      {% for img in images %}
-        <div class="gallery-item">
-          <img src="{{ img.image.url }}" alt="{{ img.title|default:'Gallery Image' }}">
-        </div>
-      {% empty %}
-        <p class="no-gallery">No images available</p>
-      {% endfor %}
-    </div>
-  
-    <div class="gallery-more">
-      <a href="{% url 'farmer:gallery' %}" class="gallery-btn">
-        View More Photos →
-      </a>
-    </div>
+  .hero-content p {
+    margin: 30px 0;
+    font-size: 1.2rem;
+    color: #555;
+    line-height: 1.8;
+    max-width: 520px;
+  }
+
+  /* Pill Button */
+  .btn-action {
+    display: inline-block;
+    background: #2e9b32;
+    color: white;
+    padding: 20px 45px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.1rem;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 25px rgba(46, 155, 50, 0.2);
+  }
+
+  .btn-action:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(46, 155, 50, 0.3);
+    background: #258129;
+  }
+
+  /* 3. HEADER INITIAL STATE (Before Scroll) */
+  .app-header {
+    background: rgba(255, 255, 255, 0.863) !important;
+    position: fixed !important;
+    width: 100%;
+    z-index: 1000;
+    transition: all 0.4s ease-in-out;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    /* No shadow initially */
+  }
+
+  /* Initial Colors: Logo Text Green, SVG Green */
+  .app-header .brand-text,
+  .app-header .profile-name {
+    color: #2e9b32 !important;
+    transition: color 0.4s ease;
+  }
+  .profile-summary svg{
+    fill:black !important;
+  }
+ 
+  /* 4. HEADER SCROLLED STATE (After Scroll) */
+  .header-scrolled {
+    background-color: #16a34a !important;
+    /* Green Background */
+    padding: 10px 5% !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+    /* Shadow appears */
+  }
+
+  /* Scrolled Colors: Text White, SVG Lighter Green */
+  .header-scrolled .brand-text,
+  .header-scrolled .profile-name,
+  .header-scrolled .profile-role {
+    color: #ffffff !important;
+  }
+.header-scrolled .profile-summary svg{
+  fill:white !important;
+}
+  /* 5. HERO CONTENT & IMAGE MASKing */
+  .hero-image-container {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 65%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .hero-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mask-image: linear-gradient(to left, black 65%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to left, black 65%, transparent 100%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding-left: 8%;
+    width: 50%;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    line-height: 1.1;
+    font-weight: 800;
+    color: #1a3d1a;
+  }
+
+  .hero-content h1 span {
+    color: #2e9b32;
+    display: block;
+  }
+
+  .btn-action {
+    display: inline-block;
+    background: #2e9b32;
+    color: white;
+    padding: 18px 45px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 700;
+    margin-top: 30px;
+    box-shadow: 0 10px 20px rgba(46, 155, 50, 0.2);
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Responsive Mobile */
+  @media (max-width: 991px) {
+    .hero-image-container {
+      width: 100%;
+      opacity: 0.25;
+      /* Image becomes a watermark background on mobile */
+    }
+
+    .hero-image-container img {
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+
+    .hero-content {
+      width: 90%;
+      padding-left: 5%;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    .btn-action {
+      margin: 0 auto;
+    }
+    .header-scrolled {
+    padding: 12px 0 !important;
+ 
+  }
+  }
+  /* --- Gallery Footer & View All Button --- */
+.gallery-footer {
+  display: flex;
+  justify-content: center; /* Centers the button horizontally */
+  margin-top: 50px;
+  padding-bottom: 20px;
+}
+
+.gallery-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #f0fdf4; /* Very light mint background */
+  color: #2e9b32; /* Your primary green */
+  padding: 16px 35px;
+  border-radius: 50px; /* Pill shape to match hero buttons */
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1.05rem;
+  border: 2px solid #2e9b32;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gallery-btn svg {
+  transition: transform 0.3s ease;
+}
+
+/* --- Hover Effects --- */
+.gallery-btn:hover {
+  background-color: #2e9b32;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(46, 155, 50, 0.2);
+}
+
+.gallery-btn:hover svg {
+  transform: translateX(5px); /* Arrow nudges right on hover */
+  fill: #ffffff;
+}
+
+/* --- Active State (Click) --- */
+.gallery-btn:active {
+  transform: translateY(-1px);
+}
+  /* --- Homepage Row Grid --- */
+.gallery-grid-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* Forces exactly 3 columns */
+  gap: 25px;
+  width: 100%;
+  margin-top: 30px;
+}
+
+.gallery-item-card {
+  position: relative;
+  aspect-ratio: 4 / 3; /* Keeps all cards uniform */
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.gallery-item-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 35px rgba(46, 155, 50, 0.2);
+}
+
+.gallery-item-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.gallery-item-card:hover img {
+  transform: scale(1.1);
+}
+
+/* --- Overlays & Content --- */
+.item-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  display: flex;
+  align-items: flex-end;
+  padding: 20px;
+  opacity: 0.9; /* Slightly visible always, deepens on hover */
+  transition: opacity 0.3s ease;
+}
+
+.item-text h3 {
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.item-text span {
+  color: #d4ffcc;
+  font-size: 0.8rem;
+}
+
+/* --- Video Specific --- */
+.play-button-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(46, 155, 50, 0.9);
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.video-type:hover .play-button-circle {
+  background: #1a3d1a;
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* --- Responsive Layout --- */
+@media (max-width: 992px) {
+  .gallery-grid-row {
+    grid-template-columns: repeat(2, 1fr); /* 2 columns for tablets */
+  }
+}
+
+@media (max-width: 600px) {
+  .gallery-grid-row {
+    grid-template-columns: 1fr; /* Stack on mobile */
+  }
+}
+</style>
+
+<section class="hero-section">
+  <div class="hero-content">
+    <h1>
+      നെടുംകുന്നം കൃഷിഭവൻ <span>കാർഷിക സേവനങ്ങൾ</span>
+    </h1>
+    <p>
+      നെടുംകുന്നം കൃഷിഭവനിലേക്ക് സ്വാഗതം. കർഷകർക്കായി മികച്ച സേവനങ്ങളും
+      നവീന കൃഷിമാർഗ്ഗങ്ങളും ഞങ്ങൾ ഏകോപിപ്പിച്ചു നൽകുന്നു.
+    </p>
+    <a href="#about" class="btn-action">കൂടുതൽ അറിയുക</a>
   </div>
-  
-  
 
-  <!-- <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d320.83440397628357!2d76.66408768041985!3d9.507877405270795!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0631ea40d530d9%3A0x844257e38ff90a77!2sKrishi%20Bhavan%20Nedumkunnam!5e1!3m2!1sen!2sin!4v1766335763729!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> -->
-</div>
+  <div class="hero-image-container">
+    <img src="{% static 'images/hero.jpg' %}" alt="Nedumkunnam Krishibhavan">
+  </div>
+</section>
+
+<section id="about" style="padding: 60px 8%; background: white;">
+  <div style="max-width: 900px; margin: 0 auto; text-align: center;">
+    <h2 style="color: #2e9b32; font-size: 2rem; margin-bottom: 30px;">ഞങ്ങളെക്കുറിച്ച്</h2>
+    <p style="font-size: 1.2rem; color: #666; line-height: 2;">
+      സംസ്ഥാന സർക്കാരിന്റെ നിയന്ത്രണത്തിലുള്ള കാർഷികവികസന സംവിധാനമാണ് നെടുംകുന്നം കൃഷിഭവൻ.
+      നല്ലയിനം വിത്തുകൾ, വളം, കാർഷികോപകരണങ്ങൾ തുടങ്ങിയവ കൃഷിക്കാർക്ക് ലഭ്യമാക്കുക എന്നതാണ് ഞങ്ങളുടെ ലക്ഷ്യം.
+    </p>
+  </div>
+</section>
+
+<section id="gallery-section" class="home-gallery-container" style="padding: 60px 8%;">
+  <div class="section-header">
+    <h2 class="section-title">{% trans "Our Gallery" %}</h2>
+    <p class="section-subtitle">നെടുംകുന്നം കൃഷിഭവനിലെ പ്രധാന പ്രവർത്തനങ്ങളും കാഴ്ചകളും.</p>
+  </div>
+
+  {% if images %}
+  <div class="gallery-grid-row">
+    {% for item in images %}
+      <div class="gallery-item-card" onclick="openMedia('{{ item.image.url }}', 'image')">
+        <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+        <div class="item-overlay">
+          <div class="item-text">
+            <h3>{{ item.title|default:"Krishibhavan Activity" }}</h3>
+            <span>{{ item.uploaded_at|date:"M d, Y" }}</span>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty-state">No recent photos available.</p>
+{% endif %}
+
+  <div class="gallery-footer">
+    <a href="{% url 'farmer:gallery' %}" class="gallery-btn">
+      {% trans "Gallery" %}
+      <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor">
+        <path d="m600-200-57-56 184-184H80v-80h647L544-704l57-56 280 280-280 280Z" />
+      </svg>
+    </a>
+  </div>
+</section>
+
+<section class="map-section">
+  <div class="map-wrapper">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3699.3190966631105!2d76.66144711028649!3d9.507867490534526!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0631ea40d530d9%3A0x844257e38ff90a77!2sKrishi%20Bhavan%20Nedumkunnam!5e1!3m2!1sen!2sin!4v1769265524375!5m2!1sen!2sin"
+      width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</section>
+<script>
+  // Smooth scroll and Header color toggle
+  window.addEventListener('scroll', function () {
+    const header = document.querySelector('.app-header');
+    if (window.scrollY > 80) {
+      header.classList.add('header-scrolled');
+    } else {
+      header.classList.remove('header-scrolled');
+    }
+  });
+</script>
 {% endblock %}

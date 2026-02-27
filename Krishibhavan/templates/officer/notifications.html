@@ -1,0 +1,19 @@
+{% extends "officer/base.html" %}
+
+{% block content %}
+<div class="page-header" style="background: white; padding: 1.5rem; border-radius: 16px; margin-bottom: 2rem; border: 1px solid #e2e8f0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h1 style="margin:0; font-size: 1.5rem; color: #132a13;">Official Notifications</h1>
+            <p style="color: #64748b;">View and manage circulars and public alerts</p>
+        </div>
+        <a href="{% url 'officer:notification-add' %}" class="btn-setup" style="background: #132a13; color:white; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600;">
+            + Create New
+        </a>
+    </div>
+</div>
+
+<div id="notification-results">
+    {% include "officer/partials/notification_table.html" %}
+</div>
+{% endblock %}

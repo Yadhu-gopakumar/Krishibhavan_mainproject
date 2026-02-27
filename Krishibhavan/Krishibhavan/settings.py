@@ -18,6 +18,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
+MANDI_API_KEY = os.getenv("MANDI_API_KEY")
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -28,7 +30,12 @@ SECRET_KEY = 'django-insecure-gulxa+xulmob(6&2#6s^l$n5#iigjemem_i#_cvh3q-ryj@vk3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'web', '0.0.0.0', '*']
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://cousinly-burseraceous-vicente.ngrok-free.dev',
+]
+
 
 
 OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
@@ -36,6 +43,16 @@ OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 # Application definition
 
 INSTALLED_APPS = [
+    # Project apps
+    'apps.accounts.apps.AccountsConfig',
+    'apps.farmer.apps.FarmerConfig',
+    'apps.weather.apps.WeatherConfig',
+    'apps.officer.apps.OfficerConfig',
+    'apps.market.apps.MarketConfig',
+    'apps.ekart.apps.EkartConfig',
+    'apps.chatbot.apps.ChatbotConfig',
+
+
 
     "admin_interface",
     "colorfield",
@@ -47,32 +64,71 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # Project apps
-    'apps.accounts.apps.AccountsConfig',
-    'apps.farmer.apps.FarmerConfig',
-    'apps.weather.apps.WeatherConfig',
-    'apps.officer.apps.OfficerConfig',
 
+    'allauth',
+    'allauth.account',
+    'allauth.mfa',  # The engine for 2FA
+
+   
 ]
 AUTH_USER_MODEL = "accounts.User"
-
+SITE_ID = 1
 
 X_FRAME_OPTIONS = "SAMEORIGIN"
 SILENCED_SYSTEM_CHECKS = ["security.W019"]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'Krishibhavan.urls'
 
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
 
 
+
+MFA_SUPPORTED_TYPES = ['totp']
+MFA_TOTP_ISSUER = "nk-krishibhavan"
+# ACCOUNT_ADAPTER = 'apps.accounts.adapters.MyRoleBasedAdapter'
+# settings.py
+ACCOUNT_ALLOW_ASYNC_UNAUTHENTICATED_ACCESS = True # Helpful for HTMX flows
+ACCOUNT_ALLOW_REGISTRATION = False
+# settings.py
+LOGIN_REDIRECT_URL = "accounts.account_redirect_view"
+LOGIN_URL = '/accounts/login/'
+# If you don't want officers to have to click a link in an email to login:
+ACCOUNT_EMAIL_VERIFICATION = "none" 
+
+# Ensure this is the correct path to your adapter
+# ACCOUNT_ADAPTER = 'apps.accounts.adapters.AccountAdapter'
+ACCOUNT_ADAPTER = "apps.accounts.adapters.AccountAdapter"
+MFA_ADAPTER = "apps.accounts.adapters.MyMFAAdapter"
+
+ACCOUNT_AUTHENTICATED_LOGIN_REDIRECTS = True
+# settings.py
+# ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*']
+
+# This is the key: if you aren't sending verification emails, 
+# Allauth needs to be told to trust the email provided.
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+# Allauth settings
+# ACCOUNT_AUTHENTICATION_METHOD = "email"
+# ACCOUNT_EMAIL_REQUIRED = True
+# ACCOUNT_USERNAME_REQUIRED = False
+# ACCOUNT_USER_MODEL_USERNAME_FIELD = "username" # Your custom User model field
+
+# Important: This prevents allauth from hijacking your Farmer login URLs
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -86,6 +142,10 @@ TEMPLATES = [
             ],
         },
     },
+]
+
+LOCALE_PATHS = [
+    BASE_DIR / "locale",
 ]
 
 WSGI_APPLICATION = 'Krishibhavan.wsgi.application'
@@ -102,6 +162,12 @@ DATABASES = {
 }
 
 # DATABASES = {
+#     'default': dj_database_url.config(
+#         default=os.environ.get('DATABASE_URL', 'sqlite:///db.sqlite3')
+#     )
+# }
+
+# DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.mysql',
 #         'NAME': 'krishibhavan_db',
@@ -115,6 +181,12 @@ DATABASES = {
 #         },
 #     }
 # }
+
+# Celery Configuration
+CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = CELERY_BROKER_URL
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -144,7 +216,7 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
 
-AXES_FAILURE_LIMIT = 5
+AXES_FAILURE_LIMIT = 500
 AXES_COOLOFF_TIME = 0.01  # 30 minutes
 AXES_LOCKOUT_TEMPLATE = "axes/lockout.html"
 
@@ -161,7 +233,15 @@ LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
 
+LANGUAGE_CODE = "ml"
+
+LANGUAGES = [
+    ("ml", "Malayalam"),
+    ("en", "English"),
+]
+
 USE_I18N = True
+
 
 USE_TZ = True
 
@@ -169,8 +249,23 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']    
+
+# STATIC_URL = '/static/'
+
+# STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+STATIC_URL = '/static/'
+
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+
+# production
+# STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+# STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+
+ENCRYPTION_KEY = '73Y-Z5K8Cqltb3AHsFtKHBixNj4p8T0-bAlfvkRcGD0='
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT =os.path.join(BASE_DIR, 'media')

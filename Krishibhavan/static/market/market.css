@@ -1,0 +1,120 @@
+/* Page wrapper */
+.page-container {
+    max-width: 900px;
+    margin: auto;
+    background: #f7f7f7;
+    min-height: 100vh;
+}
+
+/* Header Container */
+.page-header {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    /* Pushes the date picker to the far right automatically */
+    justify-content: space-between; 
+}
+
+/* --- FIX: Aligns Button and Title Side-by-Side --- */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0;
+    color: #333;
+}
+
+/* Date Picker (Right Side) */
+.filter-card {
+    /* No margin needed if using justify-content: space-between on parent */
+    display: flex;
+    align-items: center;
+}
+
+.date-input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* Table Styles */
+.table-card {
+    margin: 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+thead {
+    background: #f1f5f9;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    font-weight: 600;
+    color: #4a5568;
+    vertical-align: bottom;
+}
+
+/* Unit Text (₹/Quintal) */
+th small {
+    display: block;
+    font-size: 11px;
+    color: #718096;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+/* Highlight Modal Price */
+.price-highlight {
+    font-weight: 700;
+    color: #2f855a;
+    background-color: #f0fff4;
+}
+
+tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+.no-data {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 600px) {
+    .page-header {
+        flex-direction: row; /* Keep row even on mobile */
+        flex-wrap: wrap;     /* Allow wrapping if title is very long */
+        gap: 10px;
+    }
+}

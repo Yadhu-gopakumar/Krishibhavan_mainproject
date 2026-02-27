@@ -1,0 +1,566 @@
+msgid ""
+msgstr ""
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-02-17 00:13+0530\n"
+"Language: ml\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ===== Weather =====
+#: apps/weather/templates/weather/dashboard.html:6
+msgid "Weather – Nedumkunnam Krishi Bhavan"
+msgstr "കാലാവസ്ഥ – നെടുങ്കുന്നം കൃഷിഭവൻ"
+
+#: apps/weather/templates/weather/dashboard.html:10
+msgid "Loading weather..."
+msgstr "കാലാവസ്ഥ ലോഡ് ചെയ്യുന്നു..."
+
+#: apps/weather/templates/weather/dashboard.html:15
+msgid "Analyzing soil & climate data..."
+msgstr "മണ്ണിന്റെയും കാലാവസ്ഥയുടെയും വിവരങ്ങൾ വിശകലനം ചെയ്യുന്നു..."
+
+#: apps/weather/templates/weather/dashboard.html:20
+msgid "Temp & Rainfall Trends (Last 30 Days)"
+msgstr "താപനിലയും മഴയും (കഴിഞ്ഞ 30 ദിവസങ്ങൾ)"
+
+#: apps/weather/templates/weather/dashboard.html:25
+msgid "Loading forecast..."
+msgstr "പ്രവചനം ലോഡ് ചെയ്യുന്നു..."
+
+#: apps/weather/templates/weather/partials/current.html:4
+msgid "Current Status"
+msgstr "നിലവിലെ സ്ഥിതി"
+
+#: apps/weather/templates/weather/partials/current.html:8
+msgid "Temperature"
+msgstr "താപനില"
+
+#: apps/weather/templates/weather/partials/current.html:12
+msgid "Humidity"
+msgstr "ആർദ്രത"
+
+#: apps/weather/templates/weather/partials/current.html:16
+msgid "Conditions"
+msgstr "കാലാവസ്ഥാ അവസ്ഥ"
+
+#: apps/weather/templates/weather/partials/current.html:20
+msgid "Wind Speed"
+msgstr "കാറ്റിന്റെ വേഗത"
+
+#: apps/weather/templates/weather/partials/current.html:26
+msgid "Farm Advisory"
+msgstr "കൃഷി ഉപദേശം"
+
+#: apps/weather/templates/weather/partials/forecast.html:3
+msgid "5-Day Forecast"
+msgstr "5 ദിവസത്തെ പ്രവചനം"
+
+#: apps/weather/templates/weather/partials/recommendation.html:4
+msgid "AI Crop Suggestion"
+msgstr "AI വിള നിർദ്ദേശം"
+
+#: apps/weather/templates/weather/partials/recommendation.html:7
+msgid "Collecting more data..."
+msgstr "കൂടുതൽ ഡാറ്റ ശേഖരിക്കുന്നു..."
+
+#: apps/weather/templates/weather/partials/recommendation.html:10
+msgid "Recommended"
+msgstr "ശുപാർശ ചെയ്തത്"
+
+#: apps/weather/templates/weather/partials/recommendation.html:11
+msgid "Based on last 6 months of climate trends."
+msgstr "കഴിഞ്ഞ 6 മാസത്തെ കാലാവസ്ഥാ പ്രവണതകൾ അടിസ്ഥാനമാക്കി."
+
+#: templates/admin/submit_line.html:37
+msgid "Save"
+msgstr ""
+
+#: templates/admin/submit_line.html:41
+msgid "Save and add another"
+msgstr ""
+
+#: templates/admin/submit_line.html:45
+msgid "Save and continue editing"
+msgstr ""
+
+#: templates/admin/submit_line.html:56 templates/ekart/ekart_page.html:290
+msgid "Delete"
+msgstr "ഒഴിവാക്കുക"
+
+#: templates/components/header.html:47
+msgid "Profile"
+msgstr "പ്രൊഫൈൽ"
+
+#: templates/components/header.html:53
+msgid "Logout"
+msgstr "ലോഗ് ഔട്ട്"
+
+# ===== Navigation =====
+#: templates/components/sidebar.html:11
+msgid "Home"
+msgstr "ഹോം"
+
+#: templates/components/sidebar.html:20
+msgid "Weather"
+msgstr "കാലാവസ്ഥ"
+
+#: templates/components/sidebar.html:28
+msgid "Market Rate"
+msgstr "വിപണി നിരക്ക്"
+
+#: templates/components/sidebar.html:37
+msgid "E-Market"
+msgstr "ഇ-വിപണി"
+
+#: templates/components/sidebar.html:47
+msgid "More"
+msgstr "കൂടുതൽ"
+
+#: templates/components/sidebar.html:57 templates/components/sidebar.html:123
+#: templates/pages/notifications.html:4 templates/pages/notifications.html:7
+msgid "Notifications"
+msgstr "അറിയിപ്പുകൾ"
+
+#: templates/components/sidebar.html:64 templates/components/sidebar.html:131
+msgid "Krishi Muthassan"
+msgstr "കൃഷി മുത്തശ്ശൻ"
+
+#: templates/components/sidebar.html:73 templates/components/sidebar.html:147
+msgid "My Crops"
+msgstr "എന്റെ വിളകൾ"
+
+#: templates/components/sidebar.html:80 templates/components/sidebar.html:138
+msgid "Schemes"
+msgstr "പദ്ധതികൾ"
+
+#: templates/components/sidebar.html:88 templates/components/sidebar.html:156
+msgid "Forms"
+msgstr "ഫോമുകൾ"
+
+#: templates/components/sidebar.html:99 templates/components/sidebar.html:166
+#: templates/pages/gallery_view_page.html:165 templates/pages/homepage.html:427
+msgid "Gallery"
+msgstr "ശേഖരം"
+
+#: templates/components/sidebar.html:106 templates/components/sidebar.html:174
+msgid "Contact"
+msgstr "ബന്ധപ്പെടുക"
+
+#: templates/ekart/add_ekart_page.html:52
+msgid "Add Planting Material"
+msgstr "നടീൽ വസ്തുക്കൾ ചേർക്കുക"
+
+#: templates/ekart/add_ekart_page.html:58
+msgid "Crop / Material Name"
+msgstr "വിള / വസ്തുവിന്റെ പേര്"
+
+#: templates/ekart/add_ekart_page.html:59
+msgid "Eg: Banana sapling"
+msgstr "ഉദാ: വാഴത്തൈ"
+
+#: templates/ekart/add_ekart_page.html:63
+msgid "Price (₹)"
+msgstr "വില (₹)"
+
+#: templates/ekart/add_ekart_page.html:64
+msgid "Eg: 50"
+msgstr "ഉദാ: 50"
+
+#: templates/ekart/add_ekart_page.html:69 templates/ekart/ekart_page.html:252
+msgid "Quantity"
+msgstr "അളവ്"
+
+#: templates/ekart/add_ekart_page.html:74
+msgid "Unit"
+msgstr "യൂണിറ്റ്"
+
+#: templates/ekart/add_ekart_page.html:76
+msgid "Select"
+msgstr "തിരഞ്ഞെടുക്കുക"
+
+#: templates/ekart/add_ekart_page.html:77
+msgid "Kg"
+msgstr "കിലോ"
+
+#: templates/ekart/add_ekart_page.html:78
+msgid "Nos"
+msgstr "എണ്ണം"
+
+#: templates/ekart/add_ekart_page.html:79
+msgid "Bundle"
+msgstr "കെട്ട്"
+
+#: templates/ekart/add_ekart_page.html:80
+msgid "Plant"
+msgstr "തൈ"
+
+#: templates/ekart/add_ekart_page.html:86 templates/ekart/ekart_page.html:251
+msgid "Location"
+msgstr "സ്ഥലം"
+
+#: templates/ekart/add_ekart_page.html:87
+msgid "Village / Panchayat"
+msgstr "ഗ്രാമം / പഞ്ചായത്ത്"
+
+#: templates/ekart/add_ekart_page.html:91
+msgid "Contact Number"
+msgstr "ഫോൺ നമ്പർ"
+
+#: templates/ekart/add_ekart_page.html:92
+msgid "10-digit mobile number"
+msgstr "10 അക്ക മൊബൈൽ നമ്പർ"
+
+#: templates/ekart/add_ekart_page.html:96
+msgid "Description"
+msgstr "വിവരണം"
+
+#: templates/ekart/add_ekart_page.html:97
+msgid "Quality, age, variety, etc."
+msgstr "ഗുണമേന്മ, പ്രായം, ഇനം തുടങ്ങിയവ."
+
+#: templates/ekart/add_ekart_page.html:101
+msgid "Image (optional)"
+msgstr "ചിത്രം (നിർബന്ധമില്ല)"
+
+#: templates/ekart/add_ekart_page.html:106
+msgid "Post Item"
+msgstr "പോസ്റ്റ് ചെയ്യുക"
+
+#: templates/ekart/add_ekart_page.html:107
+msgid "Cancel"
+msgstr "റദ്ദാക്കുക"
+
+# ===== eKart =====
+#: templates/ekart/ekart_page.html:222
+msgid "Planting Materials eKart"
+msgstr "നടീൽ വസ്തുക്കളുടെ ഇ-കാർട്ട്"
+
+#: templates/ekart/ekart_page.html:224
+msgid "Buy & sell seeds, saplings, and crops directly from farmers"
+msgstr "വിത്തുകൾ, തൈകൾ, വിളകൾ എന്നിവ നേരിട്ട് വാങ്ങുകയും വിൽക്കുകയും ചെയ്യാം"
+
+#: templates/ekart/ekart_page.html:229
+msgid "Add Item"
+msgstr "ഐറ്റം ചേർക്കുക"
+
+#: templates/ekart/ekart_page.html:263
+msgid "Seller"
+msgstr "വിൽപ്പനക്കാരൻ"
+
+#: templates/ekart/ekart_page.html:267
+msgid "Phone"
+msgstr "ഫോൺ"
+
+#: templates/ekart/ekart_page.html:271
+msgid "Call Seller"
+msgstr "വിൽപ്പനക്കാരനെ വിളിക്കുക"
+
+#: templates/ekart/ekart_page.html:275
+msgid "Login to view contact details"
+msgstr "ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ കാണാൻ ലോഗിൻ ചെയ്യുക"
+
+#: templates/ekart/ekart_page.html:279
+msgid "Login"
+msgstr "ലോഗിൻ"
+
+#: templates/ekart/ekart_page.html:287
+msgid "Are you sure you want to delete this item?"
+msgstr "ഈ ഐറ്റം ഒഴിവാക്കണമെന്ന് ഉറപ്പാണോ?"
+
+#: templates/ekart/ekart_page.html:298
+msgid "No items available right now."
+msgstr "ഇപ്പോൾ ഐറ്റങ്ങൾ ഒന്നും ലഭ്യമല്ല."
+
+#: templates/ekart/ekart_page.html:306
+msgid "Prev"
+msgstr "മുൻപത്തെ"
+
+#: templates/ekart/ekart_page.html:310
+msgid "Page"
+msgstr "പേജ്"
+
+#: templates/ekart/ekart_page.html:311
+msgid "of"
+msgstr "ആകെ"
+
+#: templates/ekart/ekart_page.html:315
+msgid "Next"
+msgstr "അടുത്തത്"
+
+#: templates/pages/gallery_view_page.html:165
+msgid "Photo"
+msgstr "ഫോട്ടോ"
+
+#: templates/pages/homepage.html:403
+msgid "Our Gallery"
+msgstr "ഞങ്ങളുടെ ചിത്രശേഖരം"
+
+#: templates/pages/notifications.html:20
+msgid "Download PDF"
+msgstr "PDF ഡൗൺലോഡ് ചെയ്യുക"
+
+#: templates/pages/notifications.html:26
+msgid "No notifications available"
+msgstr "ഇപ്പോൾ അറിയിപ്പുകൾ ഒന്നും ലഭ്യമല്ല"
+
+# ===== Profile =====
+msgid "Farmer Profile"
+msgstr "കർഷക പ്രൊഫൈൽ"
+
+msgid "Group Profile"
+msgstr "ഗ്രൂപ്പ് പ്രൊഫൈൽ"
+
+msgid "Citizen Profile"
+msgstr "വ്യക്തിഗത വിവരങ്ങൾ"
+
+msgid "Manage your account information and registration details"
+msgstr "നിങ്ങളുടെ അക്കൗണ്ട് വിവരങ്ങളും രജിസ്ട്രേഷൻ വിശദാംശങ്ങളും നിയന്ത്രിക്കുക"
+
+msgid "Member since"
+msgstr "അംഗമായത്"
+
+msgid "Land Information"
+msgstr "ഭൂമി സംബന്ധമായ വിവരങ്ങൾ"
+
+msgid "Bank Account Details"
+msgstr "ബാങ്ക് അക്കൗണ്ട് വിവരങ്ങൾ"
+
+msgid "Edit Profile"
+msgstr "പ്രൊഫൈൽ തിരുത്തുക"
+
+
+msgid "Add Plot"
+msgstr "പുതിയ സ്ഥലം ചേർക്കുക"
+
+msgid "Survey Details"
+msgstr "സർവേ വിവരങ്ങൾ"
+
+msgid "Date"
+msgstr "തീയതി"
+
+msgid "Count"
+msgstr "എണ്ണം"
+
+msgid "Edit"
+msgstr "തിരുത്തുക"
+
+
+
+msgid "Delete this crop?"
+msgstr "ഈ വിള ഒഴിവാക്കണോ?"
+
+msgid "No crops added"
+msgstr "ഇതുവരെ വിളകൾ ചേർത്തിട്ടില്ല"
+
+msgid "Type of land"
+msgstr "ഭൂമിയുടെ തരം"
+
+msgid "Total Extent"
+msgstr "ആകെ വിസ്തീർണ്ണം"
+
+msgid "acre"
+msgstr "ഏക്കർ"
+
+msgid "Ward number"
+msgstr "വാർഡ് നമ്പർ"
+
+msgid "Add Crop"
+msgstr "വിള ചേർക്കുക"
+
+msgid "Edit Plot"
+msgstr "സ്ഥലം തിരുത്തുക"
+
+msgid "Delete Plot"
+msgstr "സ്ഥലം ഒഴിവാക്കുക"
+
+msgid "Delete this plot and all crops?"
+msgstr "ഈ സ്ഥലവും അതിലെ എല്ലാ വിളകളും ഒഴിവാക്കണോ?"
+
+
+msgid "Add New Plot"
+msgstr "പുതിയ സ്ഥലം ചേർക്കുക"
+
+msgid "Select Ward"
+msgstr "വാർഡ് തിരഞ്ഞെടുക്കുക"
+
+msgid "Survey Block"
+msgstr "സർവേ ബ്ലോക്ക്"
+
+msgid "Enter Survey Block"
+msgstr "സർവേ ബ്ലോക്ക് നൽകുക"
+
+msgid "Survey Number"
+msgstr "സർവേ നമ്പർ"
+
+msgid "Enter Survey Number"
+msgstr "സർവേ നമ്പർ നൽകുക"
+
+msgid "Sub Survey Number"
+msgstr "സബ് സർവേ നമ്പർ"
+
+msgid "Enter Sub Survey Number"
+msgstr "സബ് സർവേ നമ്പർ നൽകുക"
+
+msgid "Type Of Land"
+msgstr "ഭൂമിയുടെ തരം"
+
+msgid "Select Type Of Land"
+msgstr "ഭൂമിയുടെ തരം തിരഞ്ഞെടുക്കുക"
+
+msgid "Total Extent Of Land"
+msgstr "ആകെ സ്ഥലത്തിന്റെ വിസ്തീർണ്ണം"
+
+msgid "Cent"
+msgstr "സെന്റ്"
+
+msgid "Enter the area and select the unit."
+msgstr "വിസ്തീർണ്ണം നൽകുകയും യൂണിറ്റ് തിരഞ്ഞെടുക്കുകയും ചെയ്യുക"
+
+
+msgid "Save Plot"
+msgstr "സേവ് ചെയ്യുക"
+
+
+msgid "Edit Farmer Profile"
+msgstr "കർഷക പ്രൊഫൈൽ തിരുത്തുക"
+
+msgid "Edit Group Profile"
+msgstr "ഗ്രൂപ്പ് പ്രൊഫൈൽ തിരുത്തുക"
+
+msgid "Edit Citizen Profile"
+msgstr "പൗരൻ പ്രൊഫൈൽ തിരുത്തുക"
+
+msgid "Back"
+msgstr "തിരികെ"
+
+msgid "First Name"
+msgstr "ആദ്യ പേര്"
+
+msgid "Last Name"
+msgstr "അവസാന പേര്"
+
+msgid "Group / SHG Name"
+msgstr "ഗ്രൂപ്പ് / SHG പേര്"
+
+msgid "Secretary Name"
+msgstr "സെക്രട്ടറിയുടെ പേര്"
+
+msgid "Email"
+msgstr "ഇമെയിൽ"
+
+msgid "Caste Category"
+msgstr "ജാതി വിഭാഗം"
+
+msgid "Address"
+msgstr "വിലാസം"
+
+msgid "Save Changes"
+msgstr "മാറ്റങ്ങൾ സംരക്ഷിക്കുക"
+
+msgid "Personal Details"
+msgstr "വ്യക്തിഗത വിവരങ്ങൾ"
+
+msgid "Contact & Address"
+msgstr "ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും വിലാസവും"
+
+msgid "Full Name"
+msgstr "പൂർണ്ണനാമം"
+
+msgid "Group Name"
+msgstr "ഗ്രൂപ്പിന്റെ പേര്"
+
+msgid "Age"
+msgstr "പ്രായം"
+
+msgid "Years"
+msgstr "വർഷം"
+
+msgid "Permanent Address"
+msgstr "സ്ഥിര വിലാസം"
+
+msgid "Group Office Address"
+msgstr "ഗ്രൂപ്പ് ഓഫീസ് വിലാസം"
+
+msgid "Bank"
+msgstr "ബാങ്ക്"
+
+msgid "IFSC"
+msgstr "IFSC"
+
+msgid "Account Number"
+msgstr "അക്കൗണ്ട് നമ്പർ"
+
+msgid "Total Land Area"
+msgstr "ആകെ ഭൂമി"
+
+msgid "cents"
+msgstr "സെന്റ്"
+
+msgid "Success"
+msgstr "വിജയിച്ചു"
+
+msgid "Logging you in..."
+msgstr "ലോഗിൻ ചെയ്യുന്നു..."
+
+msgid "Welcome Back"
+msgstr "വീണ്ടും സ്വാഗതം"
+
+msgid "Login to continue"
+msgstr "തുടരുന്നതിന് ലോഗിൻ ചെയ്യുക"
+
+msgid "4-Digit PIN"
+msgstr "4 അക്ക പിൻ"
+
+msgid "Processing..."
+msgstr "പ്രോസസ്സ് ചെയ്യുന്നു..."
+
+msgid "Don’t have an account?"
+msgstr "അക്കൗണ്ട് ഇല്ലേ?"
+
+msgid "Register"
+msgstr "രജിസ്റ്റർ"
+
+msgid "Are you an officer?"
+msgstr "നിങ്ങൾ ഒരു ഓഫീസറാണോ?"
+
+msgid "Please enter a valid 10-digit mobile number starting with 6-9"
+msgstr "6-9 മുതൽ തുടങ്ങുന്ന ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക"
+
+msgid "1. Farmer / Group (Farmer/Group):"
+msgstr "1. കർഷകൻ / ഗ്രൂപ്പ് (Farmer/Group):"
+
+msgid "2. Citizen:"
+msgstr "2. സാധാരണ പൗരൻ:"
+
+msgid "Got it (Continue)"
+msgstr "മനസ്സിലായി (തുടരുക)"
+
+msgid "Create Account"
+msgstr "അക്കൗണ്ട് സൃഷ്ടിക്കുക"
+
+msgid "Individual Farmer Registration"
+msgstr "വ്യക്തിഗത കർഷക രജിസ്ട്രേഷൻ"
+
+msgid "Farmer"
+msgstr "കർഷകൻ"
+
+msgid "Citizen"
+msgstr "പൗരൻ"
+
+msgid "Group / SHG"
+msgstr "ഗ്രൂപ്പ് / SHG"
+
+msgid "Already registered?"
+msgstr "നിലവിൽ അക്കൗണ്ട് ഉണ്ടോ?"
+
+msgid "Branch"
+msgstr "ബ്രാഞ്ച്"
+
+msgid "IFSC Code"
+msgstr "IFSC കോഡ്"
+
+msgid "Create 4-Digit PIN"
+msgstr "4 അക്ക പിൻ സൃഷ്ടിക്കുക"
+
+msgid "Confirm PIN"
+msgstr "പിൻ സ്ഥിരീകരിക്കുക"

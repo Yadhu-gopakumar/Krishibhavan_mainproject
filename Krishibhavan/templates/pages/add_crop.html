@@ -3,13 +3,12 @@
 {% block title %}Add Crop Information{% endblock %}
 
 {% block content %}
-
 <div class="add-crop-page">
 
   <!-- Header -->
   <div class="form-header">
     <button onclick="history.back()" data-no-loader="true" class="back-btn">←</button>
-    <h1 class="form-title">Add Crop Information</h1>
+    <h1 class="form-title">വിള വിവരങ്ങൾ ചേർക്കുക</h1>
   </div>
 
   <!-- Form -->
@@ -24,57 +23,57 @@
     <!-- Plot Info -->
     <div class="info-card">
       <p>
-        <b>Plot Details :</b>
+        <b>പ്ലോട്ട് വിവരങ്ങൾ :</b>
         {{ plot.ward_no }}/{{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }}
       </p>
-      <p><b>Land Type :</b> {{ plot.type_of_land|title }}</p>
+      <p><b>ഭൂമിയുടെ തരം :</b> {{ plot.type_of_land|title }}</p>
     </div>
 
     <!-- Crop Name -->
     <div class="form-group">
-      <label>Crop Name <span class="required">*</span></label>
+      <label>വിളയുടെ പേര് <span class="required">*</span></label>
       <select name="crop_name" id="crop_name" required>
-        <option value="">Select Crop Name</option>
-        <option value="black_pepper">Black Pepper</option>
-        <option value="coconut">Coconut</option>
-        <option value="rubber">Rubber</option>
-        <option value="banana">Banana</option>
+        <option value="">വിള തിരഞ്ഞെടുക്കുക</option>
+        <option value="black_pepper">കുരുമുളക്</option>
+        <option value="coconut">തേങ്ങ</option>
+        <option value="rubber">റബർ</option>
+        <option value="banana">വാഴ</option>
       </select>
     </div>
 
     <!-- Planting Date -->
     <div class="form-group">
-      <label>Planting Date <span class="required">*</span></label>
+      <label>നടീൽ തീയതി <span class="required">*</span></label>
       <input type="date" name="planting_date" id="planting_date" required>
     </div>
 
     <!-- Harvest Date -->
     <div class="form-group">
-      <label>Tentative Harvest Date</label>
+      <label>കണക്കാക്കിയ കൊയ്ത്ത് തീയതി</label>
       <input type="text" name="harvest_date" id="harvest_date" readonly
              class="readonly"
-             placeholder="Calculated automatically">
+             placeholder="സ്വയം കണക്കാക്കുന്നതാണ്">
       <p class="helper-text">
-        Calculated based on crop type and planting date
+        വിളയുടെ തരം, നടീൽ തീയതി എന്നിവയെ അടിസ്ഥാനമാക്കി കണക്കാക്കും
       </p>
     </div>
 
     <!-- Number of Plants -->
     <div class="form-group">
-      <label>Number of Plants <span class="required">*</span></label>
+      <label>ചെടികളുടെ എണ്ണം <span class="required">*</span></label>
       <input type="number" name="number_of_plants" min="1" required
-             placeholder="Enter number of plants">
+             placeholder="ചെടികളുടെ എണ്ണം നൽകുക">
     </div>
 
     <!-- Buttons -->
     <div class="form-actions">
       <button type="button" onclick="history.back()" data-no-loader="true"
               class="btn cancel">
-        Cancel
+        റദ്ദാക്കുക
       </button>
 
       <button type="submit" class="btn submit">
-        Save Crop
+        വിള സംരക്ഷിക്കുക
       </button>
     </div>
 
@@ -82,4 +81,44 @@
 
 </div>
 
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const cropSelect = document.getElementById('crop_name');
+    const plantingDateInput = document.getElementById('planting_date');
+    const harvestDateInput = document.getElementById('harvest_date');
+
+    // Average growth duration in months for each crop
+    const growthPeriods = {
+      'black_pepper': 9,  // Approx 9 months to harvest
+      'coconut': 12,      // Yearly/Continuous (Setting 12 for initial harvest)
+      'rubber': 84,       // Rubber takes approx 7 years (84 months)
+      'banana': 10        // Approx 10-12 months
+    };
+
+    function calculateHarvestDate() {
+      const crop = cropSelect.value;
+      const plantingDateVal = plantingDateInput.value;
+
+      if (crop && plantingDateVal && growthPeriods[crop]) {
+        const plantingDate = new Date(plantingDateVal);
+        
+        // Add the months to the planting date
+        plantingDate.setMonth(plantingDate.getMonth() + growthPeriods[crop]);
+
+        // Format to YYYY-MM-DD
+        const yyyy = plantingDate.getFullYear();
+        const mm = String(plantingDate.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+        const dd = String(plantingDate.getDate()).padStart(2, '0');
+
+        harvestDateInput.value = `${yyyy}-${mm}-${dd}`;
+      } else {
+        harvestDateInput.value = "";
+      }
+    }
+
+    // Listen for changes on both inputs
+    cropSelect.addEventListener('change', calculateHarvestDate);
+    plantingDateInput.addEventListener('change', calculateHarvestDate);
+  });
+</script>
 {% endblock %}

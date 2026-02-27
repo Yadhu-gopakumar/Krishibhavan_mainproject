@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: krishibhavan_db
+      POSTGRES_USER: kb_user
+      POSTGRES_PASSWORD: kb_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  web:
+    build: .
+    command: gunicorn Krishibhavan.asgi:application --bind 0.0.0.0:8000 --workers 4 --worker-class uvicorn.workers.UvicornWorker
+    volumes:
+      - .:/app
+    environment:
+      - DJANGO_SETTINGS_MODULE=Krishibhavan.settings
+      - DATABASE_URL=postgres://kb_user:kb_password@db:5432/krishibhavan_db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      - db
+      - redis
+
+  celery_worker:
+    build: .
+    command: celery -A Krishibhavan worker --loglevel=info
+    volumes:
+      - .:/app
+    environment:
+      - DJANGO_SETTINGS_MODULE=Krishibhavan.settings
+      - DATABASE_URL=postgres://kb_user:kb_password@db:5432/krishibhavan_db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      - web
+      - redis
+      - db
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./Krishibhavan/static:/app/Krishibhavan/static
+      - ./Krishibhavan/media:/app/Krishibhavan/media
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
