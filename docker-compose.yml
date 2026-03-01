@@ -17,27 +17,52 @@ services:
       - .env
     restart: unless-stopped
 
+  # web:
+  #   build: .
+  #   command: >
+  #     gunicorn Krishibhavan.wsgi:application
+  #     --bind 0.0.0.0:8000
+  #     --workers 4
+  #   volumes:
+  #     - .:/app
+  #   env_file:
+  #     - .env
+  #   environment:
+  #     - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  #     - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+  #   depends_on:
+  #     - db
+  #     - redis
+  #   restart: unless-stopped
+
   web:
     build: .
     command: >
-      gunicorn Krishibhavan.wsgi:application
+      gunicorn Krishibhavan.asgi:application
       --bind 0.0.0.0:8000
-      --workers 4
+      --workers 2
+      --worker-class uvicorn.workers.UvicornWorker
+      --max-requests 1000
+      --max-requests-jitter 100
     volumes:
       - .:/app
-    env_file:
-      - .env
     environment:
-      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - DJANGO_SETTINGS_MODULE=Krishibhavan.settings
+      - DATABASE_URL=postgres://kb_user:kb_password@db:5432/krishibhavan_db
+      - CELERY_BROKER_URL=redis://redis:6379/0
     depends_on:
       - db
       - redis
     restart: unless-stopped
+    
 
   celery_worker:
     build: .
-    command: celery -A Krishibhavan worker --loglevel=info
+    command: >
+      celery -A Krishibhavan worker
+      --loglevel=info
+      --concurrency=2
+      --max-tasks-per-child=200
     volumes:
       - .:/app
     env_file:
