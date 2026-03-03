@@ -76,11 +76,16 @@ SITE_ID = 1
 
 X_FRAME_OPTIONS = "SAMEORIGIN"
 SILENCED_SYSTEM_CHECKS = ["security.W019"]
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',
+
+    'Krishibhavan.middleware.ForceDefaultLanguageMiddleware',
+
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
+
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -190,6 +195,14 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_ACKS_LATE = True
 
+# for the wether fetching
+CELERY_BEAT_SCHEDULE = {
+    'refresh-weather-every-3-hours': {
+        'task': 'weather.tasks.update_weather_data_task',
+        'schedule': 10800.0, # 3 hours in seconds
+    },
+}
+
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
@@ -231,16 +244,16 @@ SESSION_SAVE_EVERY_REQUEST = True
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
+LANGUAGE_COOKIE_NAME = "django_language"
 
 LANGUAGE_CODE = "ml"
 
 LANGUAGES = [
-    ("ml", "Malayalam"),
-    ("en", "English"),
+    ('en', 'English'),
+    ('ml', 'Malayalam'),
 ]
+
 
 USE_I18N = True
 

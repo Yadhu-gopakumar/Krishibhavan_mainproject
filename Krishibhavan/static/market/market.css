@@ -1,8 +1,7 @@
 /* Page wrapper */
 .page-container {
-    max-width: 900px;
+    max-width: 100%;
     margin: auto;
-    background: #f7f7f7;
     min-height: 100vh;
 }
 
@@ -47,6 +46,7 @@
 }
 
 .date-input {
+    margin-left: 8px;
     padding: 8px;
     border: 1px solid #ccc;
     border-radius: 6px;
@@ -55,7 +55,7 @@
 
 /* Table Styles */
 .table-card {
-    margin: 16px;
+    margin: 16px 0;
     background: white;
     border-radius: 12px;
     box-shadow: 0 1px 6px rgba(0,0,0,0.1);
@@ -117,4 +117,66 @@ tbody tr:nth-child(even) {
         flex-wrap: wrap;     /* Allow wrapping if title is very long */
         gap: 10px;
     }
+}
+
+/* District Label Style */
+.district-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #38a169; /* Agriculture Green */
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.page-title {
+    font-size: 1.4rem !important;
+    color: #2d3748;
+}
+
+/* Modal Price Styling */
+.price-highlight {
+    font-weight: 800 !important;
+    color: #22543d !important;
+    background-color: #f0fff4 !important;
+    border-left: 2px solid #38a169;
+}
+
+/* Empty State Styling */
+.no-data-container {
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    opacity: 0.3;
+}
+
+.no-data-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #4a5568;
+}
+
+.no-data-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 15px;
+    padding: 6px 12px;
+    background: #edf2f7;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: #4a5568;
+}
+
+/* Sticky Header logic */
+.page-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    background: rgba(255, 255, 255, 0.9);
 }

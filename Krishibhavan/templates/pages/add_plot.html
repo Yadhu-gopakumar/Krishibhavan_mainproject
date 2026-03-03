@@ -1,89 +1,77 @@
 {% extends "components/base.html" %}
 {% load i18n %}
-{% block title %}{% trans "Add New Plot" %}{% endblock %}
+
+{% block title %}{% trans "പുതിയ സ്ഥലം ചേർക്കുക" %} | NK-Krishibhavan{% endblock %}
 
 {% block content %}
+<div class="form-page-container">
 
-<div class="add-plot-page">
-
-    <!-- Header -->
-    <div class="form-header">
-        <button onclick="history.back()" data-no-loader="true" class="back-btn">
-            ←
+    <div class="form-page-header">
+        <button onclick="history.back()" data-no-loader="true" class="back-circle-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
         </button>
-
-        <h1 class="form-title">{% trans "Add New Plot" %}</h1>
+        <div class="header-text">
+            <h1 class="form-title">{% trans "പുതിയ സ്ഥലം" %}</h1>
+            <p class="form-subtitle">{% trans "കൃഷിഭൂമിയുടെ വിവരങ്ങൾ രേഖപ്പെടുത്തുക" %}</p>
+        </div>
     </div>
 
-    <!-- HTMX Target -->
-    <div id="plots-container"></div>
+    <div class="form-card">
+        <form class="krishi-form" hx-post="{% url 'farmer:add-plot' %}" hx-target="#plots-container" hx-indicator="#htmx-loader">
+            {% csrf_token %}
+            <div id="plots-container"></div>
 
-    <!-- Form -->
-    <form class="plot-form" hx-post="{% url 'farmer:add-plot' %}" hx-target="#plots-container" hx-swap="beforeend">
-
-        {% csrf_token %}
-
-        <!-- Ward -->
-        <select name="ward" required class="form-select">
-            <option value="">{% trans "Select Ward" %}</option>
-            {% for value, name in wards %}
-            <option value="{{ name }}">{{ name }}</option>
-            {% endfor %}
-        </select>
-
-        <!-- Survey Block -->
-        <div class="form-group">
-            <label>{% trans "Survey Block" %} <span class="required">*</span></label>
-            <input type="text" name="survey_block" required placeholder="{% trans 'Enter Survey Block' %}">
-        </div>
-
-        <!-- Survey Number -->
-        <div class="form-group">
-            <label>{% trans "Survey Number" %} <span class="required">*</span></label>
-            <input type="text" name="survey_number" required placeholder="{% trans 'Enter Survey Number' %}">
-        </div>
-
-        <!-- Sub Survey Number -->
-        <div class="form-group">
-            <label>{% trans "Sub Survey Number" %} <span class="required">*</span></label>
-            <input type="text" name="sub_survey_number" required placeholder="{% trans 'Enter Sub Survey Number' %}">
-        </div>
-
-        <!-- Land Type -->
-        <div class="form-group">
-            <label>{% trans "Type Of Land" %} <span class="required">*</span></label>
-            <select name="land_type" required class="form-select">
-                <option value="">{% trans "Select Type Of Land" %}</option>
-                {% for value, label in land_types %}
-                <option value="{{ value }}">{{ label }}</option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label>{% trans "Total Extent Of Land" %} <span class="required">*</span></label>
-            <div class="extent-row">
-                <input type="number" step="0.01" name="area" required placeholder="{% trans '0.00' %}">
-                <select name="area_unit" class="unit-selector">
-                    <option value="cent" selected>{% trans "Cent" %}</option>
+            <div class="input-group">
+                <label>{% trans "വാർഡ് തിരഞ്ഞെടുക്കുക" %} <span>*</span></label>
+                <select name="ward" required>
+                    <option value="">{% trans "വാർഡ് തിരഞ്ഞെടുക്കുക" %}</option>
+                    {% for value, name in wards %}
+                    <option value="{{ name }}">{{ name }}</option>
+                    {% endfor %}
                 </select>
             </div>
-            <p class="helper-text">{% trans "Enter the area and select the unit." %}</p>
-        </div>
 
-        <!-- Buttons -->
-        <div class="form-actions">
-            <button type="button" onclick="history.back()" data-no-loader="true" class="btn cancel">
-                {% trans "Cancel" %}
-             </button>
+            <div class="survey-grid">
+                <div class="input-group">
+                    <label>{% trans "ബ്ലോക്ക്" %} <span>*</span></label>
+                    <input type="text" name="survey_block" required placeholder="Ex: 12">
+                </div>
+                <div class="input-group">
+                    <label>{% trans "സർവ്വേ നം." %} <span>*</span></label>
+                    <input type="text" name="survey_number" required placeholder="Ex: 405">
+                </div>
+                <div class="input-group">
+                    <label>{% trans "സബ് നം." %} <span>*</span></label>
+                    <input type="text" name="sub_survey_number" required placeholder="Ex: 2">
+                </div>
+            </div>
 
-             <button type="submit" class="btn submit">
-                {% trans "Save Plot" %}
-            </button>
-        </div>
+            <div class="input-group">
+                <label>{% trans "ഭൂമിയുടെ തരം" %} <span>*</span></label>
+                <select name="land_type" required>
+                    <option value="">{% trans "ഭൂമിയുടെ തരം തിരഞ്ഞെടുക്കുക" %}</option>
+                    {% for value, label in land_types %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-    </form>
+            <div class="input-group">
+                <label>{% trans "ആകെ വിസ്തീർണ്ണം (സെന്റ്)" %} <span>*</span></label>
+                <div class="extent-input-wrapper">
+                    <input type="number" step="0.01" name="area" required placeholder="0.00">
+                    <span class="unit-badge">{% trans "Cent" %}</span>
+                </div>
+                <p class="hint">{% trans "സ്ഥലത്തിന്റെ ആകെ വിസ്തീർണ്ണം സെന്റിൽ രേഖപ്പെടുത്തുക." %}</p>
+            </div>
 
+            <div class="form-footer-actions">
+                <button type="submit" class="btn-submit-main">
+                    <span>{% trans "സ്ഥലം സംരക്ഷിക്കുക" %}</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
-
 {% endblock %}

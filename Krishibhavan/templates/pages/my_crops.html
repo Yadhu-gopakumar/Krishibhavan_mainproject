@@ -1,115 +1,105 @@
 {% extends "components/base.html" %}
 {% load i18n %}
 
-{% block title %}Home | NK-Krishibhavan{% endblock %}
+{% block title %}My Farm | NK-Krishibhavan{% endblock %}
 
 {% block content %}
+<div id="modal" class="modal-backdrop hidden" onclick="if(event.target==this) this.classList.add('hidden')"></div>
 
-<!-- MODAL BACKDROP -->
-<div id="modal" class="modal-backdrop hidden">
-  <!-- Modal content will be loaded here -->
-</div>
-
-<div id="plots-container" class="plots-container">
-
-  <!-- Add Plot Button -->
-  <div class="add-plot-bar">
-    <a href="{% url 'farmer:add-plot' %}" class="add-plot-btn">
-      ➕ <span>{% trans "Add Plot" %}</span>
-    </a>
+<div class="farm-container">
+  <div class="farm-header">
+      <h2 class="page-title">{% trans "My Registered Lands" %}</h2>
+      <a href="{% url 'farmer:add-plot' %}" class="btn-add-main">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>{% trans "Add New Plot" %}</span>
+      </a>
   </div>
 
   {% for plot in plots %}
-  <div class="plot-card">
-
-    <!-- HEADER -->
-    <h3 class="plot-title">
-      {% trans "Survey Details" %} :
-      <span>
-        {{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }}
-      </span>
-    </h3>
-
-    <!-- ===================== CROPS ===================== -->
-    {% if plot.crops.count %}
-    <div class="crop-scroll">
-
-      {% for crop in plot.crops.all %}
-      <div class="crop-card">
-
-        <div class="crop-icon">🌱</div>
-
-        <div class="crop-info">
-          <h3 class="crop-name">{{ crop.crop_name|title }}</h3>
-
-          <div class="crop-meta">
-            <div>
-              <p class="label">{% trans "Date" %}</p>
-              <p>{{ crop.planting_date|date:"d.m.y" }}</p>
-            </div>
-
-            <div>
-              <p class="label">{% trans "Count" %}</p>
-              <p>{{ crop.number_of_plants }}</p>
-            </div>
+  <div class="land-card">
+      <div class="land-card-header">
+          <div class="survey-info">
+              <span class="tag-survey">{% trans "SURVEY" %}</span>
+              <span class="survey-id">{{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }}</span>
           </div>
-        </div>
-
-        <!-- Crop Actions -->
-        <div class="crop-actions">
-          <button hx-get="{% url 'farmer:edit-crop' crop.id %}" hx-target="#modal" hx-swap="innerHTML"
-            hx-on::after-request="document.getElementById('modal').classList.remove('hidden')" class="btn btn-gray">
-            ✏ {% trans "Edit" %}
-          </button>
-
-          <button hx-delete="{% url 'farmer:delete-crop' crop.id %}" hx-confirm="Delete this crop?"
-            hx-target="closest .crop-card" hx-swap="outerHTML" class="btn btn-red">
-            🗑 {% trans "Delete" %}
-          </button>
-        </div>
-
+          <div class="land-type">🌱 {{ plot.type_of_land }}</div>
       </div>
-      {% endfor %}
 
-    </div>
-    {% else %}
-    <p class="muted-text">{% trans "No crops added" %}</p>
-    {% endif %}
+      <div class="land-stats">
+          <div class="stat-item">
+              <label>{% trans "Ward" %}</label>
+              <p>{{ plot.ward_no }}</p>
+          </div>
+          <div class="stat-item">
+              <label>{% trans "Area" %}</label>
+              <p>{{ plot.area }} {% trans "acre" %}</p>
+          </div>
+          <div class="stat-item action-header">
+            <button hx-get="{% url 'farmer:edit-plot' plot.id %}" hx-target="#modal" 
+                    hx-on::after-request="document.getElementById('modal').classList.remove('hidden')" 
+                    class="btn-text-only">
+               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
+               {% trans "Edit Plot" %}
+            </button>
+         </div>
+      </div>
 
-    <!-- ===================== LAND INFO ===================== -->
-    <div class="plot-info">
-      <p><b>{% trans "Type of land" %}</b> {{ plot.type_of_land }}</p>
-      <p><b>{% trans "Total Extent" %}</b> {{ plot.area }} {% trans "acre" %}</p>
-      <p><b>{% trans "Ward number" %}</b> {{ plot.ward_no }}</p>
-    </div>
+      <div class="crops-wrapper">
+          <div class="crops-header">
+              <h3>{% trans "Cultivated Crops" %}</h3>
+              <a href="{% url 'farmer:add-crop' plot.id %}" class="btn-mini-add">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>{% trans "Add Crop" %}</span>
+              </a>
+          </div>
 
-    <!-- ===================== ACTIONS ===================== -->
-    <div class="plot-actions">
-      <a href="{% url 'farmer:add-crop' plot.id %}" class="action-card">
-        ➕ <span>{% trans "Add Crop" %}</span>
-      </a>
+          {% if plot.crops.count %}
+          <div class="crops-vertical-list">
+              {% for crop in plot.crops.all %}
+              <div class="crop-row">
+                  <div class="crop-main">
+                      <span class="crop-emoji">🍃</span>
+                      <div class="crop-text">
+                          <h4>{{ crop.crop_name|title }}</h4>
+                          <div class="crop-meta-row">
+                              <span>{{ crop.planting_date|date:"d.m.y" }}</span>
+                              <span>{{ crop.number_of_plants }} {% trans "Plants" %}</span>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="crop-btns">
+                      <button hx-get="{% url 'farmer:edit-crop' crop.id %}" hx-target="#modal" 
+                              hx-on::after-request="document.getElementById('modal').classList.remove('hidden')" 
+                              class="btn-circle edit">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
+                      </button>
+                      
+                      <button hx-delete="{% url 'farmer:delete-crop' crop.id %}" hx-confirm="{% trans 'Delete this crop?' %}"
+                              hx-target="closest .crop-row" hx-swap="outerHTML" 
+                              class="btn-circle delete">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                      </button>
+                  </div>
+              </div>
+              {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">
+              <p>{% trans "No crops added to this plot yet." %}</p>
+          </div>
+          {% endif %}
+      </div>
 
-      <button hx-get="{% url 'farmer:edit-plot' plot.id %}" hx-target="#modal" hx-swap="innerHTML"
-        hx-on::after-request="document.getElementById('modal').classList.remove('hidden')" class="action-card">
-        ✏ <span>{% trans "Edit Plot" %}</span>
-      </button>
-
-      <form method="post" action="{% url 'farmer:delete-plot' plot.id %}">
-        {% csrf_token %}
-        <button
-          type="submit"
-          onclick="return confirm('Delete this plot and all crops?')"
-          class="action-card danger">
-          🗑 Delete Plot
-        </button>
-      </form>
-      
-
-    </div>
-
+      <div class="land-card-footer">
+          <form method="post" action="{% url 'farmer:delete-plot' plot.id %}">
+              {% csrf_token %}
+              <button type="submit" onclick="return confirm('Delete plot?')" class="btn-delete-plot">
+                  {% trans "Remove Plot Records" %}
+              </button>
+          </form>
+      </div>
   </div>
   {% endfor %}
-
 </div>
 
 <style>

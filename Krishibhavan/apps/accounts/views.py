@@ -18,11 +18,11 @@ from django.urls import reverse_lazy
 from django.utils.encoding import force_str
 import re
 
+
 User = get_user_model()
 
 def login_view(request):
     if request.method == "POST":
-        # In your system, phone number is stored in the 'username' field
         phone = request.POST.get("identifier", "").strip()
         pin = request.POST.get("password", "").strip()
 
@@ -35,13 +35,15 @@ def login_view(request):
         if not phone or len(pin) != 4:
             return htmx_error("Please enter a valid phone number and 4-digit PIN")
 
-        # 2. Fetch User by Phone (username) and Verify Role
+        # 2. Fetch User and Check Role
         try:
             user = User.objects.get(username=phone)
             
-            # Reject if the user exists but is an officer
-            if hasattr(user, 'role') and user.role != "farmer":
-                return htmx_error("This login is for Farmers only. Officers please use the Officer Portal.")
+            # Explicitly block staff/officers from using the public portal
+            if hasattr(user, 'role') and user.role in ["officer", "sub_officer"]:
+                return htmx_error("Officers must use the Officer Portal.")
+            
+            # Note: We are NO LONGER rejecting Citizens or Groups here.
                 
         except User.DoesNotExist:
             return htmx_error("No account found with this phone number")
@@ -52,12 +54,13 @@ def login_view(request):
         if auth_user:
             login(request, auth_user)
 
-            # SUCCESS: Redirect to farmer home
+            # 4. Redirect everyone to the common home
+            # The Sidebar (aside) will handle what they actually see.
             response = HttpResponse(status=200)
             response["HX-Trigger"] = json.dumps({
                 "loginSuccess": {
                     "url": reverse("farmer:home"),
-                    "name": auth_user.first_name or "Farmer"
+                    "name": auth_user.first_name or "User"
                 }
             })
             return response
@@ -101,6 +104,7 @@ def account_redirect_view(request):
         return redirect("officer:officer-home")
     return redirect("farmer:home")
 
+
 def register_view(request):
     if request.method == "POST":
         data = request.POST
@@ -110,8 +114,8 @@ def register_view(request):
             response["HX-Trigger"] = json.dumps({"registrationError": msg})
             return response
 
-        # 1. Identify the Role
-        role = data.get("user_role", "farmer")
+        # 1. Identify the Role (Defaulting to citizen now)
+        role = data.get("user_role", "citizen")
 
         # 2. Extract Common Data
         email = data.get("email", "").strip()
@@ -122,13 +126,21 @@ def register_view(request):
         confirm_pin = data.get("password1", "")
 
         # 3. COMMON VALIDATION
+        # Name Validation
         name_regex = r"^[a-zA-Z\s.]+$"
         if not first_name or not re.match(name_regex, first_name) or len(first_name) < 2:
-            return htmx_error(f"{'Group' if role == 'group' else 'First'} name is invalid.")
+            return htmx_error(f"{'Group' if role == 'group' else 'Full'} name is invalid.")
 
-        if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
+        # --- EMAIL VALIDATION FIX ---
+        if not email or not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
             return htmx_error("Enter a valid email address.")
+        
+        # Check if email is already used
+        if User.objects.filter(email=email).exists():
+            return htmx_error("This email is already registered. Please login.")
+        # ----------------------------
 
+        # Phone & PIN Validation
         if not phone.isdigit() or len(phone) != 10:
             return htmx_error("Phone number must be 10 digits.")
         
@@ -138,87 +150,70 @@ def register_view(request):
         if pin != confirm_pin or not pin.isdigit() or len(pin) != 4:
             return htmx_error("PINs must match and be exactly 4 digits.")
 
+
         # 4. ROLE-SPECIFIC EXTRACTION & VALIDATION
         address = data.get("address", "").strip()
+        bank = data.get("bank_name", "").strip()
+        branch = data.get("branch", "").strip()
+        raw_acc = data.get("account_no", "").strip()
+        raw_ifsc = data.get("ifsc", "").strip()
         
-        # Initialize optional fields as None
-        age_val = None
-        house_num = None
-        caste_val = "General"
-        bank = None
-        branch = None
         encrypted_ifsc = None
         encrypted_acc = None
-        
-        if role == "farmer":
-            house_num = data.get("house_number", "").strip()
-            caste_val = data.get("caste", "General")
+
+        # Group-specific checks (Citizens skip this entirely)
+        if role == "group":
+            if not address:
+                return htmx_error("Group office address is required.")
+            if not last_name:
+                return htmx_error("Secretary Name is required for groups.")
+            if not bank or not branch or not raw_acc or not raw_ifsc:
+                return htmx_error("Complete bank details are required for subsidies.")
             
-            raw_acc = data.get("account_no", "").strip()
-            raw_ifsc = data.get("ifsc", "").strip()
-            bank = data.get("bank_name", "").strip()
-            branch = data.get("branch", "").strip()
-            # 2. Encrypt sensitive fields
-            bank = data.get("bank_name", "").strip()
-            branch = data.get("branch", "").strip()
-            
-            raw_acc = data.get("account_no", "").strip()
-            raw_ifsc = data.get("ifsc", "").strip()
-            
-            # Encrypt
+            # Encrypt sensitive banking fields
             encrypted_acc = encrypt_data(raw_acc)
             encrypted_ifsc = encrypt_data(raw_ifsc)
 
-            if not address or not house_num:
-                return htmx_error("Address and House Number are required.")
-            try:
-                age_val = int(data.get("age", 0))
-                if age_val < 18: return htmx_error("Farmer must be 18+.")
-            except ValueError:
-                return htmx_error("Enter a valid age.")
-
-        elif role == "group":
-            if not address:
-                return htmx_error("Group office address/location is required.")
 
         # 5. DATABASE CREATION (Atomic)
         try:
             with transaction.atomic():
+                # Both Citizen and Group get a core User account
                 user = User.objects.create_user(
-                    username=phone,
+                    username=phone,  # Using phone as login ID
                     password=pin,
                     email=email,
                     first_name=first_name,
                     last_name=last_name, 
                     role=role 
-
                 )
 
-                if role in ["farmer", "group"]:
+                # ONLY create the extended profile if it's a Group
+                if role == "group":
                     FarmerProfile.objects.create(
                         user=user,
                         phone=phone,
                         address=address,
-                        house_number=house_num, # Will be None for groups
-                        caste=caste_val if role == "farmer" else None,
-                        age=age_val,
                         bank_name=bank,
                         branch=branch,
                         ifsc_code=encrypted_ifsc,
                         account_no=encrypted_acc,
+                        # Set farmer-specific fields to None/Defaults since we removed them
+                        house_number=None,
+                        caste=None,
+                        age=None, 
                     )
 
+            # Success Response
             response = HttpResponse(status=204)
             response["HX-Trigger"] = json.dumps({"registrationSuccess": True})
             return response
 
         except Exception as e:
-            # For debugging, you can print(e) here
-            print(f"DEBUG ERROR: {e}") # This shows the real error in your VS Code / Terminal
+            print(f"DEBUG ERROR: {e}") # Look at your terminal if this triggers
             return htmx_error("Server error. Please try again.")
 
     return render(request, "accounts/auth/register_page.html")
-
 
 
 

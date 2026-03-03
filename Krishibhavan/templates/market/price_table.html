@@ -1,33 +1,41 @@
+{% load i18n %}
+
 <div class="table-card">
     <div class="table-responsive">
         {% if prices %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Commodity</th>
-                    <th>Variety</th>
-                    <th>Min Price <br><small>(₹/Quintal)</small></th>
-                    <th>Max Price <br><small>(₹/Quintal)</small></th>
-                    <th>Modal Price <br><small>(₹/Quintal)</small></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in prices %}
-                <tr>
-                    <td>{{ item.commodity }}</td>
-                    <td>{{ item.variety }}</td>
-                    <td>{{ item.min_price }}</td>
-                    <td>{{ item.max_price }}</td>
-                    <td class="price-highlight">{{ item.modal_price }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>{% trans "Commodity" %}</th>
+                        <th>{% trans "Variety" %}</th>
+                        <th class="text-right">{% trans "Min" %}</th>
+                        <th class="text-right">{% trans "Max" %}</th>
+                        <th class="text-right">{% trans "Modal" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in prices %}
+                    <tr>
+                        <td class="font-bold">{{ item.commodity }}</td>
+                        <td class="text-muted">{{ item.variety }}</td>
+                        <td class="text-right">₹{{ item.min_price }}</td>
+                        <td class="text-right">₹{{ item.max_price }}</td>
+                        <td class="price-highlight text-right">₹{{ item.modal_price }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="unit-info">{% trans "* All prices in ₹ per Quintal" %}</p>
         {% else %}
             {% if is_empty %}
-            <div class="no-data">
-                <p>No market data found for this date.</p>
-                <small>Try selecting a previous date.</small>
+            <div class="no-data-container">
+                <div class="empty-icon">📅</div>
+                <h3 class="no-data-title">{% trans "No Data Found" %}</h3>
+                <p class="no-data-text">{% trans "Market data for this date is not yet available." %}</p>
+                <div class="no-data-hint">
+                    <i class="fas fa-info-circle"></i>
+                    {% trans "Try selecting a previous working day." %}
+                </div>
             </div>
             {% endif %}
         {% endif %}

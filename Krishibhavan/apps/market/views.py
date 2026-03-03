@@ -32,7 +32,40 @@ def market_prices_table(request):
         }
     )
 
+# from django.utils import timezone
+# from .models import MarketPrice
 
+# def market_page(request):
+#     # Set the calendar to the REAL current date
+#     today_date = timezone.now().date()
+    
+#     # We still fetch the latest date just to show a "Last Updated" hint if we want
+#     latest = MarketPrice.objects.order_by('-arrival_date').first()
+#     latest_date = latest.arrival_date if latest else None
+    
+#     return render(request, "market/market.html", {
+#         "today": today_date,
+#         "latest_data_date": latest_date
+#     })
+
+# def market_prices_table(request):
+#     selected_date = request.GET.get('date')
+    
+#     if not selected_date:
+#         # Default to today, but farmers usually want the last available day
+#         latest = MarketPrice.objects.order_by('-arrival_date').first()
+#         selected_date = latest.arrival_date if latest else timezone.now().date()
+
+#     prices = MarketPrice.objects.filter(arrival_date=selected_date)
+
+#     return render(
+#         request,
+#         "market/price_table.html",
+#         {
+#             "prices": prices, 
+#             "is_empty": not prices.exists() 
+#         }
+#     )
 # params = {
 #         "api-key": settings.MANDI_API_KEY,
 #         "format": "json",

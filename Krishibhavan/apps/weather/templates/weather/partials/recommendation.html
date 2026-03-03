@@ -1,14 +1,86 @@
 {% load i18n %}
 
-<div class="rec-content">
-    <h3 class="weather-card-title">🌱 {% trans "AI Crop Suggestion" %}</h3>
-    <div class="rec-result">
-        {% if crop == "Insufficient Data" %}
-            <p class="rec-warning">{% trans "Collecting more data..." %}</p>
+<div class="ai-insight-card {{ crop|slugify }}">
+    <div class="insight-header">
+        <div class="ai-status">
+            <span class="pulse-dot"></span>
+            <span class="ai-label">{% trans "AI Recommendation" %}</span>
+        </div>
+        <small class="model-tag">LSTM-v1</small>
+    </div>
+
+    <div class="insight-body">
+        {% if crop == "Insufficient Data" or crop == "Model not loaded" %}
+            <div class="loading-state">
+                <div class="mini-spinner"></div>
+                <p>{% trans "Analyzing seasonal trends..." %}</p>
+            </div>
         {% else %}
-            <span class="rec-icon">🌾</span>
-            <p class="rec-name">{% trans "Recommended" %}: <strong>{{ crop }}</strong></p>
-            <p class="rec-note">{% trans "Based on last 6 months of climate trends." %}</p>
+            <div class="result-row">
+                <div class="crop-icon-circle">🌾</div>
+                <div class="crop-info">
+                    <h2 class="crop-name">{{ crop }}</h2>
+                    <p class="crop-desc">{% trans "Best suited for current climate" %}</p>
+                </div>
+            </div>
         {% endif %}
     </div>
 </div>
+
+<style>
+    .ai-insight-card {
+        background: #ffffff;
+        border: 1px solid #edf2f7;
+        border-radius: 16px;
+        padding: 1.25rem;
+        max-width: 100%;
+        margin: 1rem 0;
+    }
+
+    .insight-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .ai-status { display: flex; align-items: center; gap: 8px; }
+    
+    .pulse-dot {
+        width: 8px; height: 8px;
+        background: #3182ce; border-radius: 50%;
+        animation: pulse-blue 2s infinite;
+    }
+
+    @keyframes pulse-blue {
+        0% { box-shadow: 0 0 0 0 rgba(49, 130, 206, 0.5); }
+        70% { box-shadow: 0 0 0 8px rgba(49, 130, 206, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(49, 130, 206, 0); }
+    }
+
+    .ai-label { font-size: 0.75rem; font-weight: 700; color: #718096; text-transform: uppercase; }
+    .model-tag { font-size: 0.65rem; color: #a0aec0; background: #f7fafc; padding: 2px 6px; border-radius: 4px; }
+
+    .result-row { display: flex; align-items: center; gap: 1rem; }
+    .crop-icon-circle {
+        width: 48px; height: 48px;
+        background: #ebf8ff; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    }
+
+    .crop-name { font-size: 1.5rem; font-weight: 800; color: #2d3748; margin: 0; }
+    .crop-desc { font-size: 0.85rem; color: #718096; margin: 0; }
+
+    /* Loading Spinner */
+    .mini-spinner {
+        width: 18px; height: 18px;
+        border: 2px solid #e2e8f0; border-top-color: #3182ce;
+        border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+        .crop-name { font-size: 1.25rem; }
+        .ai-insight-card { padding: 1rem; }
+    }
+</style>
