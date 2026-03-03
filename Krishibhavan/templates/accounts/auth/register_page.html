@@ -6,8 +6,8 @@
 {% block header_action %}
 <a href="{% url 'accounts:login' %}" class="btn-outline green">{% trans "Login" %}</a>
 {% endblock %}
-{% block content %}
 
+{% block content %}
 <style>
   /* Hide loading text by default */
   .loading-text {
@@ -17,7 +17,6 @@
   /* When the form is being submitted... */
   .htmx-request #submit-btn {
     background-color: #1b4332 !important;
-    /* Darker green */
     cursor: wait;
   }
 
@@ -31,13 +30,11 @@
   }
 
   /* Modal Styling */
-  /* Overlay with a soft blur */
   .modal-overlay {
     position: fixed;
     inset: 0;
     background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(12px);
-    /* Makes it look premium */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -49,24 +46,19 @@
     background: #ffffff;
     padding: 2.5rem 2rem;
     border-radius: 24px;
-    /* Softer corners */
     text-align: center;
     width: 300px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
-    /* Soft, deep shadow */
     border: 1px solid rgba(0, 0, 0, 0.03);
     transform: translateY(0);
     animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* The Green Accent Icon */
   .success-icon-container {
     width: 56px;
     height: 56px;
     background: #f0fdf4;
-    /* Very light green */
     color: #22c55e;
-    /* Success Green */
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -79,7 +71,6 @@
     height: 24px;
   }
 
-  /* Typography */
   .modal-content-minimal h3 {
     font-size: 1.25rem;
     font-weight: 700;
@@ -93,10 +84,8 @@
     margin-bottom: 2rem;
   }
 
-  /* Action Button */
   .btn-goto {
     background: #113600;
-    /* Dark charcoal/black */
     color: #ffffff;
     border: none;
     padding: 0.875rem 1.5rem;
@@ -114,7 +103,6 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
-  /* Simple Animations */
   @keyframes fadeIn {
     from {
       opacity: 0;
@@ -144,11 +132,13 @@
     padding: 4px;
     border-radius: 14px;
     margin-bottom: 2rem;
-    position: relative;
   }
 
   .role-tab {
     flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 10px 5px;
     border: none;
     background: none;
@@ -156,8 +146,7 @@
     font-weight: 600;
     color: #64748b;
     cursor: pointer;
-    z-index: 1;
-    transition: color 0.3s ease;
+    transition: all 0.3s ease;
     border-radius: 10px;
   }
 
@@ -171,7 +160,6 @@
   .conditional-field {
     display: block;
     margin-top: -1rem;
-    /* max-height: 500px; */
     opacity: 1;
     overflow: hidden;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -188,7 +176,7 @@
     margin: 1rem auto;
   }
 
-  /* Styling for the instruction text */
+  /* Instruction Text */
   .text-left {
     text-align: left;
   }
@@ -205,7 +193,91 @@
     border-left-width: 4px;
   }
 
-  /* Existing modal styles will handle the overlay and centering */
+
+  /* Base Input Style */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    outline: none;
+  }
+
+  /* Style when user clicks (Focus) */
+  input:focus {
+    border-color: #48bb78;
+    /* Krishibhavan Green */
+    box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.1);
+  }
+
+  /* --- VALIDATION STYLING --- */
+
+  /* Only start showing errors AFTER the user starts typing */
+  input:not(:placeholder-shown):invalid {
+    border-color: #f56565;
+    /* Red */
+    background-color: #fff5f5;
+  }
+
+  input:not(:placeholder-shown):valid {
+    border-color: #48bb78;
+    /* Green */
+    background-color: #f0fff4;
+  }
+
+  /* Show error hint only when invalid */
+  .error-hint {
+    display: none;
+    font-size: 0.75rem;
+    color: #e53e3e;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  input:not(:placeholder-shown):invalid+.error-hint {
+    display: block;
+  }
+
+  /* Success icon using background-image (Optional) */
+  input:not(:placeholder-shown):valid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%2348bb78' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 20px;
+    padding-right: 40px;
+  }
+
+  .match-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 10px;
+    height: 1.2rem;
+    /* Prevents layout jumping */
+    transition: all 0.3s ease;
+  }
+
+  .match-hint.success {
+    color: #16a34a;
+    /* Green */
+  }
+
+  .match-hint.error {
+    color: #dc2626;
+    /* Red */
+  }
+
+  /* Focus effect for the active cell */
+  .pin-input:focus,
+  .confirm-pin-input:focus {
+    border-color: #113600;
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
 </style>
 
 <div id="instructionModal" class="modal-overlay" style="display: flex;">
@@ -220,18 +292,17 @@
     <h3 class="text-xl font-bold mb-4">രജിസ്ട്രേഷൻ സഹായി</h3>
 
     <div class="text-left space-y-4 text-gray-700 text-sm leading-relaxed">
-      <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
-        <strong class="text-green-800">1. കർഷകൻ / ഗ്രൂപ്പ് (Farmer/Group):</strong>
-        <p>നെടുംകുന്നം കൃഷിഭവന് കീഴിലുള്ള കർഷകർ അല്ലെങ്കിൽ സ്വയം സഹായ ഗ്രൂപ്പുകൾ (SHG) ഈ ഓപ്ഷൻ തിരഞ്ഞെടുക്കുക.</p>
-      </div>
-
       <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-        <strong class="text-blue-800">2. സാധാരണ പൗരൻ (Citizen):</strong>
-        <p>കൃഷിഭവൻ പരിധിക്ക് പുറത്തുള്ളവർ അല്ലെങ്കിൽ മറ്റ് ആവശ്യങ്ങൾക്കായി ലോഗിൻ ചെയ്യുന്നവർ Citizen തിരഞ്ഞെടുക്കുക.</p>
+        <strong class="text-blue-800">1. സാധാരണ പൗരൻ (Citizen):</strong>
+        <p>കൃഷിഭവൻ സേവനങ്ങൾ ആവശ്യമായ പൊതുജനങ്ങൾക്കായുള്ള രജിസ്ട്രേഷൻ.</p>
+      </div>
+      <div class="p-3 bg-purple-50 rounded-lg border-l-4 border-purple-500">
+        <strong class="text-purple-800">2. ഗ്രൂപ്പ് (Group / SHG):</strong>
+        <p>നെടുംകുന്നം കൃഷിഭവന് കീഴിലുള്ള സ്വയം സഹായ ഗ്രൂപ്പുകൾ (SHG), പാടശേഖര സമിതികൾ.</p>
       </div>
     </div>
 
-    <button onclick="closeInstructions()" class="btn-goto mt-6">മനസ്സിലായി (Continue)</button>
+    <button onclick="closeInstructions()" class="btn-goto mt-6">മനസ്സിലായി (തുടരുക)</button>
   </div>
 </div>
 
@@ -249,25 +320,29 @@
   </div>
 </div>
 
-
 <div class="role-tabs">
-  <button type="button" class="role-tab active" onclick="setRole('farmer', this)">
-    {% trans "Farmer" %}
-  </button>
-  <button type="button" class="role-tab" onclick="setRole('citizen', this)">
+  <button type="button" class="role-tab active" onclick="setRole('citizen', this)">
+    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
+      <path
+        d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q560-607 560-640t-23.5-56.5Q513-720 480-720t-56.5 23.5Q400-673 400-640t23.5 56.5Q447-560 480-560t56.5-23.5ZM480-640Zm0 400Z" />
+    </svg>
     {% trans "Citizen" %}
   </button>
   <button type="button" class="role-tab" onclick="setRole('group', this)">
+    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
+      <path
+        d="m160-419 101-101-101-101L59-520l101 101Zm540-21 100-160 100 160H700Zm-220-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-160q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640Zm0 40ZM0-240v-63q0-44 44.5-70.5T160-400q13 0 25 .5t23 2.5q-14 20-21 43t-7 49v65H0Zm240 0v-65q0-65 66.5-105T480-450q108 0 174 40t66 105v65H240Zm560-160q72 0 116 26.5t44 70.5v63H780v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5Zm-320 30q-57 0-102 15t-53 35h311q-9-20-53.5-35T480-370Zm0 50Z" />
+    </svg>
     {% trans "Group / SHG" %}
   </button>
 </div>
 
 <form hx-post="{% url 'accounts:register' %}" hx-swap="none">
   {% csrf_token %}
-  <input type="hidden" name="user_role" id="userRole" value="farmer">
+  <input type="hidden" name="user_role" id="userRole" value="citizen">
 
   <h2 id="formTitle">{% trans "Create Account" %}</h2>
-  <p class="subtitle" id="formSubtitle">{% trans "Individual Farmer Registration" %}</p>
+  <p class="subtitle" id="formSubtitle">{% trans "General Citizen Registration" %}</p>
 
   <div class="form-group">
     <label>{% trans "Email" %}</label>
@@ -275,93 +350,86 @@
   </div>
 
   <div class="form-group">
-    <label id="nameLabel">{% trans "First Name" %}</label>
+    <label id="nameLabel">{% trans "Full Name" %}</label>
     <input name="first_name" required>
   </div>
 
-  <div class="form-group" id="lastNameSection">
-    <label id="lastnameLabel">
-      {% trans "Last Name" %} <span style="color:#888;">(Optional)</span>
-    </label>
-    <input name="last_name">
+  <div class="form-group" id="lastNameSection" style="display: none;">
+    <label id="lastnameLabel">{% trans "Secretary Name" %}</label>
+    <input name="last_name" disabled>
   </div>
 
   <div class="form-group">
     <label>{% trans "Phone" %}</label>
-    <input type="text" name="phone" pattern="[0-9]{10}" title="Please enter 10 digits" required>
+    <input type="text" name="phone" id="phone-input" required inputmode="tel" pattern="[6-9][0-9]{9}"
+      title="{% trans 'Please enter a valid 10-digit mobile number starting with 6-9' %}" autocomplete="tel"
+      placeholder="9876543210">
+    <span class="error-hint">{% trans "Number must start with 6-9" %}</span>
   </div>
-  <div id="farmerOnlyFields" class="conditional-field">
 
+  <div id="groupOnlyFields" class="conditional-field" style="display: none;">
     <div class="form-group" id="addressSection">
-      <label>{% trans "Address" %}</label>
-      <textarea name="address" rows="2" required></textarea>
+      <label>{% trans "Group Address" %}</label>
+      <textarea name="address" rows="2" disabled></textarea>
     </div>
 
-    <div class="form-group" id="houseNumSection">
-      <label>{% trans "House Number" %}</label>
-      <input name="house_number" id="house_number" required>
-    </div>
-
-    <!-- <div class="form-group" id="landAreaSection">
-      <label>Land Area (acres)</label>
-      <input type="number" step="0.01" name="landarea" required>
-    </div> -->
     <div class="form-group">
-      <label>{% trans "Bank" %}</label>
-      <input name="bank_name" required>
+      <label>{% trans "Bank Name" %}</label>
+      <input name="bank_name" disabled>
     </div>
+
     <div class="grid grid-cols-2 gap-4">
       <div class="form-group">
         <label>{% trans "Branch" %}</label>
-        <input name="branch" required>
+        <input name="branch" disabled>
       </div>
       <div class="form-group">
         <label>{% trans "IFSC Code" %}</label>
-        <input name="ifsc" required>
+        <input name="ifsc" disabled>
       </div>
     </div>
+
     <div class="form-group">
       <label>{% trans "Account Number" %}</label>
-      <input type="text" name="account_no" required>
-    </div>
-
-    <div class="form-group" id="casteSection">
-      <label>{% trans "Caste Category" %}</label>
-      <select name="caste" required>
-        <option value="General">General</option>
-        <option value="OBC">OBC</option>
-        <option value="SC">SC</option>
-        <option value="ST">ST</option>
-      </select>
-    </div>
-
-    <div class="form-group" id="ageSection">
-      <label>{% trans "Age" %}</label>
-      <input type="number" name="age" required>
+      <input type="text" name="account_no" disabled>
     </div>
   </div>
-  <!-- PIN -->
 
   <div class="form-group">
     <label>{% trans "Create 4-Digit PIN" %}</label>
     <div class="pin-grid">
-      <input maxlength="1" class="pin-input" oninput="collectPin()">
-      <input maxlength="1" class="pin-input" oninput="collectPin()">
-      <input maxlength="1" class="pin-input" oninput="collectPin()">
-      <input maxlength="1" class="pin-input" oninput="collectPin()">
+      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
+        oninput="collectPin(this)">
+      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
+        oninput="collectPin(this)">
+      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
+        oninput="collectPin(this)">
+      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
+        oninput="collectPin(this)">
     </div>
     <input type="hidden" name="password" id="pinValue">
   </div>
 
   <div class="form-group">
     <label>{% trans "Confirm PIN" %}</label>
-    <input type="password" name="password1" maxlength="4" required>
-  </div>
-  <button type="submit" id="submit-btn" class="btn-primary" hx-disabled-elt="this">
+    <div class="pin-grid">
+      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
+        oninput="collectConfirmPin(this)">
+      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
+        oninput="collectConfirmPin(this)">
+      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
+        oninput="collectConfirmPin(this)">
+      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
+        oninput="collectConfirmPin(this)">
+    </div>
+    <input type="hidden" name="password1" id="confirmPinValue" required>
 
+    <div id="match-indicator" class="match-hint"></div>
+  </div>
+
+  <button type="submit" id="submit-btn" class="btn-primary" hx-disabled-elt="this">
     <span class="btn-text">{% trans "Register" %}</span>
     <span class="loading-text">{% trans "Processing..." %}</span>
-
   </button>
 </form>
 
@@ -371,13 +439,10 @@
 </p>
 
 <script>
-
   function closeInstructions() {
     const modal = document.getElementById('instructionModal');
     modal.style.opacity = '0';
-    setTimeout(() => {
-      modal.style.display = 'none';
-    }, 300);
+    setTimeout(() => { modal.style.display = 'none'; }, 300);
   }
 
   window.onload = function () {
@@ -387,117 +452,138 @@
       localStorage.setItem('instructionsShown', 'true');
     }
   };
-  function setRole(role, btn) {
-    // 1. Update Tab UI
-    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-
-    // 2. Element References
-    const roleInput = document.getElementById('userRole');
-    const nameLabel = document.getElementById('nameLabel');
-    const lastnameLabel = document.getElementById('lastnameLabel');
-    const formSubtitle = document.getElementById('formSubtitle');
-
-    const farmerOnlyContainer = document.getElementById('farmerOnlyFields');
-    const addressSection = document.getElementById('addressSection');
-    const houseNumSection = document.getElementById('houseNumSection');
-    const landAreaSection = document.getElementById('landAreaSection');
-    const casteSection = document.getElementById('casteSection');
-    const ageSection = document.getElementById('ageSection');
-    const lastNameSection = document.getElementById('lastNameSection');
-
-    roleInput.value = role;
-
-
-
-    // Default Labels
-    nameLabel.innerText = "First Name";
-    lastnameLabel.innerHTML = 'Last Name <span style="color: #888; font-weight: 400;">(Optional)</span>';
-
-    // 1. THE RESET: Make sure everything starts as VISIBLE
-    const allSections = [houseNumSection, landAreaSection, casteSection, ageSection, addressSection, farmerOnlyFields, lastNameSection];
-    allSections.forEach(sec => {
-      if (sec) {
-        sec.style.display = 'block';
-        sec.classList.remove('hidden');
-        toggleSection(sec, true);
-      }
-    });
-
-    // 2. THE SPECIAL LOGIC
-    if (role === 'farmer') {
-      formSubtitle.innerText = "Individual Farmer Registration";
-      nameLabel.innerText = "First Name";
-      lastnameLabel.innerHTML = 'Last Name <span style="color: #888;">(Optional)</span>';
-    }
-    else if (role === 'citizen') {
-      formSubtitle.innerText = "General Citizen Registration";
-      // Hide specific sections for Citizen
-      [farmerOnlyFields, lastNameSection].forEach(sec => {
-        if (sec) {
-          sec.style.display = 'none';
-          toggleSection(sec, false);
-        }
-      });
-    }
-    else if (role === 'group') {
-      formSubtitle.innerText = "Group / SHG Registration";
-      nameLabel.innerText = "Group Name";
-      lastnameLabel.innerText = "Secretary Name";
-
-      // Hide specific sections for Group
-      [houseNumSection, landAreaSection, casteSection, ageSection].forEach(sec => {
-        if (sec) {
-          sec.style.display = 'none';
-          toggleSection(sec, false);
-        }
-      });
-    }
-  }
-
 
   function toggleSection(container, isRequired) {
     if (!container) return;
-
     const controls = container.querySelectorAll('input, select, textarea');
 
     controls.forEach(control => {
       if (isRequired) {
+        control.removeAttribute('disabled');
         control.setAttribute('required', '');
       } else {
+        control.setAttribute('disabled', 'true');
         control.removeAttribute('required');
-        control.value = "";
+        control.value = ""; // Clear data when hiding
       }
     });
   }
 
+  function setRole(role, btn) {
+    // 1. UI Tabs
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('userRole').value = role;
 
+    // 2. Headings (These NEED JS translation because they change per role)
+    const formSubtitle = document.getElementById('formSubtitle');
+    const nameLabel = document.getElementById('nameLabel');
+
+    if (role === 'citizen') {
+      formSubtitle.innerText = "{% trans 'General Citizen Registration' %}";
+      nameLabel.innerText = "{% trans 'Full Name' %}";
+
+      // Hide Group fields - Labels will stay translated in HTML
+      const groupFields = document.getElementById('groupOnlyFields');
+      groupFields.style.display = 'none';
+      toggleSection(groupFields, false);
+
+    } else if (role === 'group') {
+      formSubtitle.innerText = "{% trans 'Group / SHG Registration' %}";
+      nameLabel.innerText = "{% trans 'Group Name' %}";
+
+      // Show Group fields
+      const groupFields = document.getElementById('groupOnlyFields');
+      groupFields.style.display = 'block';
+      toggleSection(groupFields, true);
+    }
+  }
+  // 1. Unified Grid Handler
+  function handleGridInput(current, selector, hiddenId) {
+    let combinedValue = '';
+    const inputs = document.querySelectorAll(selector);
+
+    // Auto-advance logic
+    if (current.value.length === 1) {
+      let next = current.nextElementSibling;
+      if (next && next.classList.contains(current.classList[0])) {
+        next.focus();
+      }
+    }
+
+    // Update the hidden field for Django
+    inputs.forEach(input => combinedValue += input.value);
+    document.getElementById(hiddenId).value = combinedValue;
+
+    // Always check for a match if we're in the confirm grid
+    if (selector.includes('confirm')) {
+      checkPinMatch();
+    }
+  }
+
+  // 2. Trigger functions for the HTML oninput events
+  function collectPin(current) {
+    handleGridInput(current, '.pin-input', 'pinValue');
+  }
+
+  function collectConfirmPin(current) {
+    handleGridInput(current, '.confirm-pin-input', 'confirmPinValue');
+  }
+
+  // 3. Live Matching Logic
+  function checkPinMatch() {
+    const pin = document.getElementById('pinValue').value;
+    const confirm = document.getElementById('confirmPinValue').value;
+    const hint = document.getElementById('match-indicator');
+
+    if (!hint) return;
+
+    if (confirm.length === 4) {
+      if (pin === confirm) {
+        hint.innerText = "{% trans 'PINs match' %} ✓";
+        hint.className = "match-hint success";
+      } else {
+        hint.innerText = "{% trans 'PINs do not match' %} ✗";
+        hint.className = "match-hint error";
+      }
+    } else {
+      hint.innerText = "";
+    }
+  }
+
+  // 4. Enhanced Backspace & Navigation
+  document.addEventListener('keydown', (e) => {
+    const isPinInput = e.target.classList.contains('pin-input') ||
+      e.target.classList.contains('confirm-pin-input');
+
+    if (!isPinInput) return;
+
+    if (e.key === 'Backspace' && e.target.value === '') {
+      let prev = e.target.previousElementSibling;
+      if (prev && prev.tagName === 'INPUT') {
+        prev.focus();
+      }
+    }
+  });
+  // HTMX Success Handling
   document.body.addEventListener("registrationSuccess", function (evt) {
     const form = document.querySelector("form");
     if (form) {
       form.reset();
       document.getElementById("pinValue").value = "";
     }
-    const currentLang = localStorage.getItem('preferredLang') || 'en';
-    switchLanguage(currentLang);
 
     const modal = document.getElementById("successModal");
-
-    // Show modal
     modal.style.setProperty('display', 'flex', 'important');
-
     document.getElementById("submit-btn").style.display = "none";
-
 
     setTimeout(function () {
       window.location.href = "{% url 'accounts:login' %}";
     }, 5000);
   });
 
-
   function goToLogin() {
     window.location.href = "{% url 'accounts:login' %}";
   }
 </script>
-
 {% endblock %}

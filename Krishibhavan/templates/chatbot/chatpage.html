@@ -182,6 +182,18 @@
         outline: none;
     }
 
+    @media (max-width: 768px) {
+        .chat-input {
+            font-size: 10px;
+        }
+
+        .msg {
+
+            font-size: 10px;
+            line-height: 1;
+        }
+    }
+
     .action-btn {
         background: none;
         border: none;
@@ -300,6 +312,10 @@
         background: var(--primary-green);
         color: white;
     }
+
+    .app-header {
+        display: none !important;
+    }
 </style>
 
 <div class="container-fluid">
@@ -390,11 +406,11 @@
         </div>
     </div>
 </div>
+
 <script>
 
-
     const farmerCrops = {{ farmer_crops | safe }};
-
+    const userRole = "{{ request.user.role }}";
     let diagnosisData = {};
 
     let diagnosisActive = false;
@@ -415,7 +431,9 @@
 
         "Powder": "വെള്ളപ്പൊടി രൂപത്തിൽ",
         "Rust": "തുരുമ്പ് പിടിച്ചപോലെ",
-        "Sticky": "ഒട്ടിപ്പിടിക്കുന്നു"
+        "Sticky": "ഒട്ടിപ്പിടിക്കുന്നു",
+
+        "None": "ഒന്നുമില്ല"
     };
     function disableTextInput() {
         const input = document.getElementById("user-input");
@@ -460,29 +478,65 @@
         chatWindow.appendChild(msg);
         scrollBottom();
     }
+    // Map technical keys to Malayalam Display Labels
+    const cropLabels = {
+        "black_pepper": "കുരുമുളക്", "cardamom": "ഏലം", "coffee": "കാപ്പി", "rubber": "റബ്ബർ",
+        "coconut": "തെങ്ങ്", "arecanut": "കവുങ്ങ്", "banana": "വാഴ", "mango": "മാവ്",
+        "papaya": "പപ്പായ", "pineapple": "കൈതച്ചക്ക", "guava": "പേരയ്ക്ക", "dragonfruit": "ഡ്രാഗൺ ഫ്രൂട്ട്",
+        "passionfruit": "പാഷൻ ഫ്രൂട്ട്", "tomato": "തക്കാളി", "brinjal": "വഴുതന", "okra": "വെണ്ട",
+        "chilli": "മുളക്", "beans": "പയർ", "cabbage": "കാബേജ്", "carrot": "കാരറ്റ്",
+        "bitter_gourd": "പാവയ്ക്ക", "snake_gourd": "പടവലങ്ങ", "turmeric": "മഞ്ഞൾ", "ginger": "ഇഞ്ചി"
+    };
 
     function startDiagnosis() {
         diagnosisData = {};
         diagnosisActive = true;
-
         disableTextInput();
 
-        let cropButtons = farmerCrops.map(crop =>
-            `<button class="sugg-chip" onclick="selectCrop('${crop}')">${crop}</button>`
+        // Check role passed from Django
+        const isCitizen = (userRole === 'citizen');
+        let displayCrops = [];
+
+        if (isCitizen) {
+            // Show all 24 technical keys for Citizens
+            displayCrops = [
+                "black_pepper", "cardamom", "coffee", "rubber", "coconut", "arecanut",
+                "banana", "mango", "papaya", "pineapple", "guava", "dragonfruit",
+                "passionfruit", "tomato", "brinjal", "okra", "chilli", "beans",
+                "cabbage", "carrot", "bitter_gourd", "snake_gourd", "turmeric", "ginger"
+            ];
+
+            addBotMessage(`👋 <b>നമസ്കാരം!</b><br>താങ്കൾക്ക് ഏത് വിളയുടെ രോഗനിർണ്ണയമാണ് വേണ്ടത്?`);
+        } else {
+            // Farmer/Group logic
+            if (!farmerCrops || farmerCrops.length === 0) {
+                addBotMessage(`
+                ⚠️ <b>വിളകൾ ഒന്നും കണ്ടെത്തിയില്ല!</b><br>
+                രോഗനിർണ്ണയത്തിനായി ദയവായി നിങ്ങളുടെ വിളകൾ 'My Crops' വിഭാഗത്തിൽ ചേർക്കുക.
+                <br><br>
+                <a href="/farmer/my-crops/" class="btn-sugg" style="text-decoration:none;">➕ വിളകൾ ചേർക്കുക</a>
+            `);
+                return;
+            }
+            displayCrops = farmerCrops;
+            addBotMessage(`🌾 നിങ്ങളുടെ വിളകളിൽ ഒന്ന് തിരഞ്ഞെടുക്കുക:`);
+        }
+
+        // Generate the buttons using the labels
+        let cropButtons = displayCrops.map(crop =>
+            `<button class="sugg-chip" onclick="selectCrop('${crop}')">${cropLabels[crop] || crop}</button>`
         ).join(" ");
 
-        addBotMessage(`
-        🌾 ദയവായി നിങ്ങളുടെ വിള തിരഞ്ഞെടുക്കുക:<br><br>
-        ${cropButtons}
-    `);
+        setTimeout(() => {
+            addBotMessage(`<div class="crop-grid-container">${cropButtons}</div>`);
+        }, 500);
     }
 
     function selectCrop(crop) {
+        if (!diagnosisActive) return; // 🔥 Block if diagnosis is finished
         diagnosisData = {};
         diagnosisData["Crop_" + crop] = 1;
-
-        addUserMessage(`🌾 ${crop}`);
-
+        addUserMessage(`🌾 ${cropLabels[crop] || crop}`);
         askColor();
     }
     function askColor() {
@@ -496,6 +550,7 @@
 
 
     function answerColor(val) {
+        if (!diagnosisActive) return;
         diagnosisData["Color"] = val;
 
         addUserMessage(val ? "ഉണ്ട്" : "ഇല്ല");
@@ -515,7 +570,7 @@
         }
     }
     function setColorType(type) {
-
+        if (!diagnosisActive) return;
         diagnosisData["Uniform_Yellow"] = 0;
         diagnosisData["Vein_Yellow"] = 0;
         diagnosisData["Brown_Edges"] = 0;
@@ -536,6 +591,7 @@
 
 
     function answerSpots(val) {
+        if (!diagnosisActive) return;
         diagnosisData["Spots"] = val;
 
         addUserMessage(val ? "ഉണ്ട്" : "ഇല്ല");
@@ -557,7 +613,7 @@
         }
     }
     function setSpotType(type) {
-
+        if (!diagnosisActive) return;
         diagnosisData["Circular"] = 0;
         diagnosisData["Irregular"] = 0;
         diagnosisData["Yellow_Halo"] = 0;
@@ -578,7 +634,7 @@
     `);
     }
     function answerShape(type) {
-
+        if (!diagnosisActive) return;
         diagnosisData["Curling"] = 0;
         diagnosisData["Mosaic"] = 0;
         diagnosisData["Wilting"] = 0;
@@ -587,7 +643,8 @@
             diagnosisData[type] = 1;
         }
 
-        addUserMessage(featureLabels[type]);
+        // Use || type as a fallback so it prints 'None' instead of 'undefined'
+        addUserMessage(featureLabels[type] || type);
         askSurface();
     }
     function askSurface() {
@@ -600,7 +657,7 @@
     `);
     }
     function answerSurface(type) {
-
+        if (!diagnosisActive) return;
         diagnosisData["Powder"] = 0;
         diagnosisData["Rust"] = 0;
         diagnosisData["Sticky"] = 0;
@@ -609,13 +666,14 @@
             diagnosisData[type] = 1;
         }
 
-        addUserMessage(featureLabels[type]);
+        // Same fallback here
+        addUserMessage(featureLabels[type] || type);
 
         sendToServer();
     }
 
     function sendToServer() {
-
+        diagnosisActive = false; // Lock immediately to prevent double-clicks
         fetch("{% url 'chatbot:predict_api' %}", {
             method: "POST",
             headers: {
@@ -626,7 +684,8 @@
         })
             .then(response => response.json())
             .then(data => {
-
+                const chatWindow = document.getElementById("chat-window");
+                chatWindow.querySelectorAll('.sugg-chip').forEach(chip => chip.remove());
                 addBotMessage(`
                     🌿 രോഗം: <b>${data.disease}</b><br>
                     📊 ആത്മവിശ്വാസം: ${data.confidence}%<br>
@@ -644,7 +703,7 @@
                 diagnosisData = {};
             })
             .catch(error => {
-                console.error(error);
+                diagnosisActive = true;
                 addBotMessage("⚠️ Server error. Please try again.");
             });
         diagnosisData = {};

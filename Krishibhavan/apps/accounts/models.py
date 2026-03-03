@@ -1,8 +1,8 @@
-import barcode
+# import barcode
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
-from barcode.writer import ImageWriter
+# from barcode.writer import ImageWriter
 from io import BytesIO
 # from tables import File
 from django.core.files import File

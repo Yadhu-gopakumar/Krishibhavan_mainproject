@@ -293,7 +293,7 @@ msgstr "ഫോട്ടോ"
 
 #: templates/pages/homepage.html:403
 msgid "Our Gallery"
-msgstr "ഞങ്ങളുടെ ചിത്രശേഖരം"
+msgstr "ഞങ്ങളുടെ ചിത്രങ്ങൾ"
 
 #: templates/pages/notifications.html:20
 msgid "Download PDF"
@@ -564,3 +564,192 @@ msgstr "4 അക്ക പിൻ സൃഷ്ടിക്കുക"
 
 msgid "Confirm PIN"
 msgstr "പിൻ സ്ഥിരീകരിക്കുക"
+
+msgid "Nedumkunnam Krishibhavan <span>Agricultural Services</span>"
+msgstr "നെടുംകുന്നം കൃഷിഭവൻ <span>കാർഷിക സേവനങ്ങൾ</span>"
+
+msgid "Welcome to Nedumkunnam Krishibhavan. We provide coordinated services and modern farming methods for farmers."
+msgstr "നെടുംകുന്നം കൃഷിഭവനിലേക്ക് സ്വാഗതം. കർഷകർക്കായി മികച്ച സേവനങ്ങളും നവീന കൃഷിമാർഗ്ഗങ്ങളും ഞങ്ങൾ ഏകോപിപ്പിച്ചു നൽകുന്നു."
+
+msgid "Learn More"
+msgstr "കൂടുതൽ അറിയുക"
+
+msgid "Nedumkunnam Krishibhavan"
+msgstr "നെടുംകുന്നം കൃഷിഭവൻ"
+
+msgid "About Us"
+msgstr "ഞങ്ങളെക്കുറിച്ച്"
+
+msgid "Nedumkunnam Krishibhavan is an agricultural development system under the control of the State Government. Our goal is to provide farmers with quality seeds, fertilizers, and agricultural equipment."
+msgstr "സംസ്ഥാന സർക്കാരിന്റെ നിയന്ത്രണത്തിലുള്ള കാർഷികവികസന സംവിധാനമാണ് നെടുംകുന്നം കൃഷിഭവൻ. നല്ലയിനം വിത്തുകൾ, വളം, കാർഷികോപകരണങ്ങൾ തുടങ്ങിയവ കൃഷിക്കാർക്ക് ലഭ്യമാക്കുക എന്നതാണ് ഞങ്ങളുടെ ലക്ഷ്യം."
+
+msgid "Key activities and glimpses of Nedumkunnam Krishibhavan."
+msgstr "നെടുംകുന്നം കൃഷിഭവനിലെ പ്രധാന പ്രവർത്തനങ്ങളും കാഴ്ചകളും."
+
+msgid "Krishibhavan Activity"
+msgstr "കൃഷിഭവൻ പ്രവർത്തനങ്ങൾ"
+
+msgid "No recent photos available."
+msgstr "സമീപകാല ചിത്രങ്ങളൊന്നും ലഭ്യമല്ല."
+
+msgid "View Full Gallery"
+msgstr "കൂടുതൽ ചിത്രങ്ങൾ"
+
+
+# Clouds
+msgid "Clear Sky"
+msgstr "തെളിഞ്ഞ ആകാശം"
+
+msgid "Few Clouds"
+msgstr "അല്പം മേഘാവൃതമാണ്"
+
+msgid "Scattered Clouds"
+msgstr "ചിതറിക്കിടക്കുന്ന മേഘങ്ങൾ"
+
+msgid "Broken Clouds"
+msgstr "അവിടവിടെയായി മേഘാവൃതം"
+
+msgid "Overcast Clouds"
+msgstr "പൂർണ്ണമായും മേഘാവൃതം"
+
+# Rain
+msgid "Light Rain"
+msgstr "നേരിയ മഴ"
+
+msgid "Moderate Rain"
+msgstr "മിതമായ മഴ"
+
+msgid "Heavy Intensity Rain"
+msgstr "ശക്തമായ മഴ"
+
+msgid "Very Heavy Rain"
+msgstr "അതിശക്തമായ മഴ"
+
+msgid "Extreme Rain"
+msgstr "അതീവ തീവ്രമായ മഴ"
+
+msgid "Shower Rain"
+msgstr "ചാറ്റൽ മഴ"
+
+# Thunderstorm
+msgid "Thunderstorm with Rain"
+msgstr "ഇടിമിന്നലോടു കൂടിയ മഴ"
+
+msgid "Thunderstorm"
+msgstr "ഇടിമിന്നൽ"
+
+# Atmosphere
+msgid "Mist"
+msgstr "മൂടൽമഞ്ഞ്"
+
+msgid "Haze"
+msgstr "മങ്ങിയ അന്തരീക്ഷം"
+
+msgid "Fog"
+msgstr "കടുത്ത മൂടൽമഞ്ഞ്"
+
+# Advisories (CRITICAL for your issue)
+msgid "Heavy rain expected. Avoid pesticide spraying."
+msgstr "ശക്തമായ മഴയ്ക്ക് സാധ്യതയുണ്ട്. കീടനാശിനി പ്രയോഗം ഒഴിവാക്കുക."
+
+msgid "High temperature. Ensure adequate irrigation."
+msgstr "ഉയർന്ന താപനില. കൃഷിയിടങ്ങളിൽ കൃത്യമായ ജലസേചനം ഉറപ്പാക്കുക."
+
+msgid "Weather conditions are suitable for farming."
+msgstr "കൃഷിപ്പണികൾക്ക് അനുയോജ്യമായ കാലാവസ്ഥയാണ്."
+
+msgid "Office Location"
+msgstr "ഓഫീസ് സ്ഥാനം"
+
+msgid "Open Maps"
+msgstr "മാപ്പ് തുറക്കുക"
+
+msgid "Get Directions"
+msgstr "വഴി അറിയാൻ"
+
+msgid "Click to view interactive map"
+msgstr "മാപ്പ് കാണുന്നതിനായി ഇവിടെ ക്ലിക്ക് ചെയ്യുക"
+
+msgid "Krishibhavan Nedumkunnam"
+msgstr "നെടുംകുന്നം കൃഷിഭവൻ"
+
+msgid "NK-Krishibhavan"
+msgstr "നെടുംകുന്നം കൃഷിഭവൻ"
+
+msgid "Supporting farmers with trusted resources and services."
+msgstr "കർഷകർക്ക് മികച്ച സേവനങ്ങളും അറിവുകളും ഉറപ്പാക്കുന്നു."
+
+msgid "Quick Links"
+msgstr "ലിങ്കുകൾ"
+
+msgid "About"
+msgstr "വിവരങ്ങൾ"
+
+msgid "Services"
+msgstr "സേവനങ്ങൾ"
+
+msgid "Kerala, India"
+msgstr "കേരളം, ഇന്ത്യ"
+
+msgid "NK-Krishibhavan. All rights reserved."
+msgstr "എൻ.കെ-കൃഷിഭവൻ. എല്ലാ അവകാശങ്ങളും സംരക്ഷിതം."
+
+msgid "Kottayam Market Rates"
+msgstr "കോട്ടയം വിപണി നിരക്കുകൾ"
+
+msgid "Kottayam District"
+msgstr "കോട്ടയം ജില്ല"
+
+msgid "Select Date"
+msgstr "തീയതി തിരഞ്ഞെടുക്കുക"
+
+msgid "Commodity"
+msgstr "വിളകൾ"
+
+msgid "Variety"
+msgstr "ഇനം"
+
+msgid "Min"
+msgstr "കുറഞ്ഞ വില"
+
+msgid "Max"
+msgstr "കൂടിയ വില"
+
+msgid "Modal"
+msgstr "വിപണി വില"
+
+msgid "No Data Found"
+msgstr "വിവരങ്ങൾ ലഭ്യമല്ല"
+
+msgid "* All prices in ₹ per Quintal"
+msgstr "* എല്ലാ വിലകളും ക്വിന്റലിന് (₹)"
+
+msgid "Market Rates"
+msgstr "വിപണി നിരക്കുകൾ"
+
+msgid "Market data for this date is not yet available."
+msgstr "ഈ ദിവസത്തെ വിപണി വിവരങ്ങൾ നിലവിൽ ലഭ്യമല്ല."
+
+msgid "Try selecting a previous working day."
+msgstr "മുൻപുള്ള പ്രവൃത്തി ദിവസങ്ങളിലെ വില പരിശോധിക്കുക."
+
+msgid "Group Address"
+msgstr "ഗ്രൂപ്പ് വിലാസം"
+
+msgid "Bank Name"
+msgstr "ബാങ്കിന്റെ പേര്"
+
+msgid "Group / SHG Registration"
+msgstr "ഗ്രൂപ്പ് / SHG രജിസ്ട്രേഷൻ"
+
+msgid "General Citizen Registration"
+msgstr "സാധാരണ പൗരൻ രജിസ്ട്രേഷൻ"
+
+msgid "Please enter a valid 10-digit mobile number starting with 6-9"
+msgstr "6-9ൽ തുടങ്ങുന്ന 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക"
+
+msgid "Number must start with 6-9"
+msgstr "നമ്പർ 6-9ൽ തുടങ്ങണം"
+
+msgid "My Registered Lands"
+msgstr "എന്റെ കൃഷിഭൂമികൾ"

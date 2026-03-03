@@ -1,12 +1,15 @@
 {% load i18n %}
 <div class="weather-card forecast-card">
-  <h3 class="weather-card-title" data-i18n="forecast_title">📅 {% trans "5-Day Forecast" %}</h3>
+  <h3 class="weather-card-title">📅 {% trans "5-Day Forecast" %}</h3>
 
   <div class="forecast-grid">
     {% for day in forecast %}
-      <div class="forecast-day">
+      <div class="forecast-day" style="background-color: rgba(152, 255, 120, 0.63);">
         <p class="forecast-date">{{ day.date }}</p>
-        <p class="forecast-temp">{{ day.temp }}°C</p>
+        
+        <img src="{{ day.icon_url }}" alt="{{ day.condition }}" class="forecast-icon">
+        
+        <p class="forecast-temp"><strong>{{ day.temp }}°C</strong></p>
         <p class="forecast-condition">{{ day.condition }}</p>
       </div>
     {% endfor %}

@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand
 from django.conf import settings
 from datetime import datetime
 from apps.market.models import MarketPrice
+from django.utils import timezone
 
 class Command(BaseCommand):
     help = 'Fetches data where District=Kottayam OR Market=Kottayam'
@@ -44,7 +45,7 @@ class Command(BaseCommand):
                     try:
                         date_obj = datetime.strptime(item['arrival_date'], "%d/%m/%Y").date()
                     except ValueError:
-                        date_obj = datetime.today().date()
+                        date_obj = timezone.now().date()
 
                     obj, created = MarketPrice.objects.update_or_create(
                         market=item['market'],
