@@ -62,7 +62,7 @@
   }
 
   .hero-content h1 {
-    font-size: clamp(2.5rem, 5vw, 4.2rem);
+    font-size: clamp(2rem, 5vw, 4.2rem);
     line-height: 1.05;
     font-weight: 800;
     color: #1a3d1a;
@@ -219,9 +219,8 @@
 
     .hero-content {
       width: 90%;
-      padding-left: 5%;
       text-align: center;
-      margin: 0 auto;
+      margin: 0;
     }
 
     .btn-action {
@@ -356,7 +355,84 @@
   background: #1a3d1a;
   transform: translate(-50%, -50%) scale(1.1);
 }
+  .map-section { margin-top: 2rem; }
 
+  .map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+    padding: 0 5px;
+  }
+
+  .sub-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #38a169;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: block;
+  }
+
+  .map-title { font-size: 1.4rem; font-weight: 800; color: #2d3748; margin: 0; }
+
+  .map-action-btn {
+    padding: 10px 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #4a5568;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .map-action-btn:hover { background: #f7fafc; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+  .map-wrapper {
+    height: 450px;
+    background: #f8fafc;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #edf2f7;
+  }
+
+  /* Placeholder Styling */
+  .map-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+    background-size: 20px 20px; /* Subtle grid pattern */
+  }
+
+  .placeholder-content { text-align: center; color: #718096; }
+  
+  .map-icon-circle {
+    width: 60px;
+    height: 60px;
+    background: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    font-size: 1.5rem;
+    color: #38a169;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  }
+
+  .placeholder-content p { font-size: 0.9rem; font-weight: 600; }
+
+  @media (max-width: 600px) {
+    .map-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+    .map-wrapper { height: 350px; }
+  }
 /* --- Responsive Layout --- */
 @media (max-width: 992px) {
   .gallery-grid-row {
@@ -374,43 +450,43 @@
 <section class="hero-section">
   <div class="hero-content">
     <h1>
-      നെടുംകുന്നം കൃഷിഭവൻ <span>കാർഷിക സേവനങ്ങൾ</span>
+      {% blocktrans %}Nedumkunnam Krishibhavan <span>Agricultural Services</span>{% endblocktrans %}
     </h1>
     <p>
-      നെടുംകുന്നം കൃഷിഭവനിലേക്ക് സ്വാഗതം. കർഷകർക്കായി മികച്ച സേവനങ്ങളും
-      നവീന കൃഷിമാർഗ്ഗങ്ങളും ഞങ്ങൾ ഏകോപിപ്പിച്ചു നൽകുന്നു.
+      {% trans "Welcome to Nedumkunnam Krishibhavan. We provide coordinated services and modern farming methods for farmers." %}
     </p>
-    <a href="#about" class="btn-action">കൂടുതൽ അറിയുക</a>
+    <a href="#about" class="btn-action">{% trans "Learn More" %}</a>
   </div>
 
   <div class="hero-image-container">
-    <img src="{% static 'images/hero.jpg' %}" alt="Nedumkunnam Krishibhavan">
+    <img src="{% static 'images/hero.jpg' %}" alt="{% trans 'Nedumkunnam Krishibhavan' %}">
   </div>
 </section>
 
-<section id="about" style="padding: 60px 8%; background: white;">
+<section id="about" style="padding: 30px 8% ; background: white;">
   <div style="max-width: 900px; margin: 0 auto; text-align: center;">
-    <h2 style="color: #2e9b32; font-size: 2rem; margin-bottom: 30px;">ഞങ്ങളെക്കുറിച്ച്</h2>
+    <h2 style="color: #2e9b32; font-size: 2rem; margin-bottom: 30px;">
+        {% trans "About Us" %}
+    </h2>
     <p style="font-size: 1.2rem; color: #666; line-height: 2;">
-      സംസ്ഥാന സർക്കാരിന്റെ നിയന്ത്രണത്തിലുള്ള കാർഷികവികസന സംവിധാനമാണ് നെടുംകുന്നം കൃഷിഭവൻ.
-      നല്ലയിനം വിത്തുകൾ, വളം, കാർഷികോപകരണങ്ങൾ തുടങ്ങിയവ കൃഷിക്കാർക്ക് ലഭ്യമാക്കുക എന്നതാണ് ഞങ്ങളുടെ ലക്ഷ്യം.
+      {% trans "Nedumkunnam Krishibhavan is an agricultural development system under the control of the State Government. Our goal is to provide farmers with quality seeds, fertilizers, and agricultural equipment." %}
     </p>
   </div>
 </section>
-
-<section id="gallery-section" class="home-gallery-container" style="padding: 60px 8%;">
+<section id="gallery-section" class="home-gallery-container" style="padding:0px 8% 30px 8%;">
   <div class="section-header">
-    <h2 class="section-title">{% trans "Our Gallery" %}</h2>
-    <p class="section-subtitle">നെടുംകുന്നം കൃഷിഭവനിലെ പ്രധാന പ്രവർത്തനങ്ങളും കാഴ്ചകളും.</p>
+    <h2 class="section-title" style="font-size:x-large;">{% trans "Our Gallery" %}</h2>
+    <p class="section-subtitle">{% trans "Key activities and glimpses of Nedumkunnam Krishibhavan." %}</p>
   </div>
 
   {% if images %}
   <div class="gallery-grid-row">
     {% for item in images %}
       <div class="gallery-item-card" onclick="openMedia('{{ item.image.url }}', 'image')">
-        <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+        <img src="{{ item.image.url }}" alt = "{{ item.title }}" loading = "lazy">
         <div class="item-overlay">
           <div class="item-text">
+            {# Use the filter for dynamic database titles #}
             <h3>{{ item.title|default:"Krishibhavan Activity" }}</h3>
             <span>{{ item.uploaded_at|date:"M d, Y" }}</span>
           </div>
@@ -419,27 +495,52 @@
     {% endfor %}
   </div>
 {% else %}
-  <p class="empty-state">No recent photos available.</p>
+  <p class="empty-state">{% trans "No recent photos available." %}</p>
 {% endif %}
 
   <div class="gallery-footer">
     <a href="{% url 'farmer:gallery' %}" class="gallery-btn">
-      {% trans "Gallery" %}
+      {% trans "View Full Gallery" %}
       <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor">
         <path d="m600-200-57-56 184-184H80v-80h647L544-704l57-56 280 280-280 280Z" />
       </svg>
     </a>
   </div>
 </section>
-
 <section class="map-section">
-  <div class="map-wrapper">
-    <iframe
-      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3699.3190966631105!2d76.66144711028649!3d9.507867490534526!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0631ea40d530d9%3A0x844257e38ff90a77!2sKrishi%20Bhavan%20Nedumkunnam!5e1!3m2!1sen!2sin!4v1769265524375!5m2!1sen!2sin"
-      width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy"
-      referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div class="map-header">
+    <div class="header-main">
+      <span class="sub-label">{% trans "Office Location" %}</span>
+      <h2 class="map-title">{% trans "Krishibhavan Nedumkunnam" %}</h2>
+    </div>
+    <div class="header-side">
+      <a href="https://www.google.com/maps/dir//Nedumkunnam+Krishi+Bhavan" target="_blank" class="map-action-btn">
+        <i class="fas fa-directions"></i> {% trans "Get Directions" %}
+      </a>
+    </div>
+  </div>
+
+  <div class="map-wrapper" id="mapContainer">
+    <div class="map-placeholder" onclick="loadMap()">
+      <div class="placeholder-content">
+        <div class="map-icon-circle">
+          <i class="fas fa-map-marked-alt"></i>
+        </div>
+        <p>{% trans "Click to view interactive map" %}</p>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  function loadMap() {
+    const container = document.getElementById('mapContainer');
+    container.innerHTML = `<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3499.4943267936487!2d76.66144710996511!3d9.507872781271269!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0631ea40d530d9%3A0x844257e38ff90a77!2sKrishi%20Bhavan%20Nedumkunnam!5e1!3m2!1sen!2sin!4v1772555054720!5m2!1sen!2sin"
+       width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+        </iframe>`;
+  }
+</script>
+
 <script>
   // Smooth scroll and Header color toggle
   window.addEventListener('scroll', function () {

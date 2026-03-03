@@ -46,14 +46,17 @@ a {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem 1.5rem;
+    padding: 1rem 0.5rem;
     background-color: #16a34a;
     color: white;
 }
 
 .auth-header a {
     color: white;
-    font-size: 1.2rem;
+    /* font-size: 1.2rem; */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
 }
 
@@ -79,15 +82,17 @@ a {
     padding: 0.5rem 0.5rem;
     border-radius: 0.75rem;
     border: 2px solid white;
-    color: var(--primary);
+    background-color: rgb(207, 255, 207);
     text-decoration: none;
     font-weight: 600;
     transition: all 0.2s ease;
     display: grid;
     place-items: center;
-    width: 100px;
-}
 
+}
+.btn-outline:nth-child(2){
+    color: var(--text);
+}
 .btn-outline:hover {
     background: var(--primary);
     color: #fff;
@@ -183,17 +188,34 @@ select:focus {
     margin-top: 0.25rem;
 }
 
-.pin-input {
+.pin-input ,.confirm-pin-input{
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    /* 🔑 KEY FIX */
     height: 56px;
     text-align: center;
     font-size: 1.6rem;
-    /* slightly reduced */
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
+.pin-input:focus, .confirm-pin-input:focus {
+    border-color: #38a169;
+    background-color: #f0fff4;
+    box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.1);
+    outline: none;
+  }
 
+  /* Match Hint UI */
+  .match-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 8px;
+    min-height: 1.2rem;
+    transition: color 0.3s ease;
+  }
+  
+  .match-hint.success { color: #2f855a; }
+  .match-hint.error { color: #e53e3e; }
 @media (max-width: 480px) {
     .pin-input {
         height: 52px;

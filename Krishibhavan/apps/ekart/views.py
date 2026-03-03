@@ -10,7 +10,6 @@ from django.http import HttpResponseForbidden
 # ===============================
 def ekart_home(request):
     items = EkartItem.objects.select_related("user").order_by("-created_at")
-
     paginator = Paginator(items, 8)  # 8 items per page
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)

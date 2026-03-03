@@ -1,21 +1,24 @@
 {% extends "components/base.html" %}
 {% load static %}
+{% load i18n %}
 
-{% block title %}Kottayam Market Prices{% endblock %}
+{% block title %}{% trans "Kottayam Market Rates" %}{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'market/market.css' %}">
-<script src="https://unpkg.com/htmx.org@1.9.10"></script>
 
 <div class="page-container">
-
     <div class="page-header">
         <div class="header-left">
-            <button class="back-btn" onclick="history.back()">←</button>
-            <h1>Kottayam Mandi Prices</h1>
+            <button class="back-btn" onclick="history.back()"><i class="fas fa-arrow-left"></i></button>
+            <div class="title-group">
+                <span class="district-label">{% trans "Kottayam District" %}</span>
+                <h1 class="page-title">{% trans "Market Rates" %}</h1>
+            </div>
         </div>
 
         <div class="filter-card">
+            <label for="date-picker">{% trans "Select Date" %}</label>
             <input 
                 type="date" 
                 id="date-picker" 
@@ -30,8 +33,13 @@
     </div>
 
     <div id="price-table">
-        <p class="loading-text">Loading market data...</p>
+        <div class="skeleton-loader">{% trans "Loading market data..." %}</div>
     </div>
-
 </div>
+<script>
+    // Prevent selecting future dates in the calendar
+    const dateInput = document.getElementById('date-picker');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('max', today);
+</script>
 {% endblock %}

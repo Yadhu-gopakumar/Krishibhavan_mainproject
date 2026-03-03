@@ -27,20 +27,20 @@
 
     .language-switcher {
       position: fixed;
-      bottom: 5rem;
+      top: 5.5rem;
       right: 1rem;
       display: flex;
       background: white;
       padding: 4px;
       border-radius: 30px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      z-index: 1000;
+      z-index: 199;
     }
 
     .lang-btn {
-      padding: 6px 16px;
+      /* padding: 6px 16px; */
       border-radius: 25px;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       border: none;
@@ -71,14 +71,14 @@
 
     <main class="main-content"> 
      
-
-
       {% load i18n %}
       {% get_current_language as LANGUAGE_CODE %}
+      {% get_available_languages as LANGUAGES %}
+      {% get_language_info_list for LANGUAGES as languages %}
       
       <form action="{% url 'set_language' %}" method="post" class="language-switcher">
         {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
       
         <button
           type="submit"
@@ -107,13 +107,15 @@
   {% include "components/footer.html" %}
 
   <!-- HTMX Loader -->
-  <div id="htmx-loader">
-    <div class="loader-spinner"></div>
-  </div>
-  <!-- Global Loader -->
-  <div id="page-loader" class="page-loader">
-    <div class="loader-spinner"></div>
-    <p>Loading…</p>
+  <div id="page-loader" class="krishi-premium-loader">
+    <div class="loader-content">
+      <div class="leaf-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,11 11,8 17,8Z" />
+        </svg>
+      </div>
+      <div class="pulse-ring"></div>
+    </div>
   </div>
 
   <!-- Modal -->
@@ -137,40 +139,42 @@
     });
   </script>
 
-  <script>
-    document.addEventListener("click", function (e) {
-      if (e.target.closest("[data-no-loader]")) return;
+<script>
+  const fullLoader = document.getElementById("page-loader");
 
-      const link = e.target.closest("a");
-      if (!link) return;
+  function showLoader() {
+    fullLoader?.classList.add("active");
+  }
 
-      if (link.hasAttribute("hx-get") || link.hasAttribute("hx-post")) return;
+  function hideLoader() {
+    fullLoader?.classList.remove("active");
+  }
 
-      const href = link.getAttribute("href");
-      if (
-        !href ||
-        href === "#" ||
-        href.startsWith("#") ||
-        href.startsWith("javascript") ||
-        link.target === "_blank" ||
-        link.hasAttribute("download")
-      ) return;
+  // 1. Monitor regular link clicks
+  document.addEventListener("click", function (e) {
+    const link = e.target.closest("a");
+    if (!link) return;
 
-      document.getElementById("page-loader")?.classList.add("show");
-    });
+    // Filter out HTMX, new tabs, and hashes
+    const href = link.getAttribute("href");
+    if (
+      link.hasAttribute("hx-get") || 
+      link.hasAttribute("hx-post") || 
+      link.target === "_blank" || 
+      !href || href.startsWith("#")
+    ) return;
 
-    window.addEventListener("pageshow", () => {
-      document.getElementById("page-loader")?.classList.remove("show");
-      document.getElementById("htmx-loader")?.classList.remove("show");
-    });
-    window.addEventListener("popstate", function () {
-      const loader = document.getElementById("page-loader");
-      if (loader) {
-        loader.style.display = "none";
-      }
-    });
+    showLoader();
+  });
 
-  </script>
+  // 2. Monitor HTMX Requests (prevents double spinners)
+  document.addEventListener("htmx:beforeRequest", showLoader);
+  document.addEventListener("htmx:afterRequest", hideLoader);
+
+  // 3. Prevent "Sticky" loader on Back Button
+  window.addEventListener("pageshow", hideLoader);
+  window.addEventListener("popstate", hideLoader);
+</script>
 </body>
 
 </html>

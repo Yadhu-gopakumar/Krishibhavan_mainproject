@@ -42,6 +42,8 @@ LAND_TYPES = [
 ]
 # Create your views here.
 def farmer_home(request):
+    time.sleep(3)  # ⏳ delay in seconds
+    
     images = GalleryItem.objects.filter(media_type='image').order_by('-uploaded_at')[:3]    
     return render(request, "pages/homepage.html", {
         "images": images 
