@@ -71,16 +71,22 @@ def application_form_check(request):
     count = plots.count()
 
     if count == 0:
-        # Optional: Trigger a simple JS alert if no plots exist
+        # Note: alert() is a bit jarring; consider a Django message + redirect
         return HttpResponse('<script>alert("Please add a plot first!");</script>')
 
     if count == 1:
-        # Only one plot? Tell HTMX to redirect the whole page
-        response = HttpResponse()
-        response['HX-Redirect'] = f"{reverse('farmer:application_form')}?plot_id={plots.first().id}"
-        return response
+        plot_id = plots.first().id
+        target_url = f"{reverse('farmer:application_form')}?plot_id={plot_id}"
+        
+        # If it's an HTMX request, tell HTMX to redirect the parent window
+        if request.headers.get('HX-Request'):
+            response = HttpResponse()
+            response['HX-Redirect'] = target_url
+            return response
+        
+        # If it's a normal browser click, do a standard 302 redirect
+        return redirect(target_url)
 
-    # Multiple plots? Return the Modal HTML
     return render(request, "partials/plot_selection_modal.html", {"plots": plots})
 
 @login_required
@@ -93,8 +99,11 @@ def application_form(request):
     all_plots = FarmerPlot.objects.filter(farmer=request.user)
 
     # Get the specific plot selected via GET parameter
+    # selected_plot_id = request.GET.get('plot_id')
+    # selected_plot = None
     selected_plot_id = request.GET.get('plot_id')
-    selected_plot = None
+    selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user) if selected_plot_id else None
+
     if selected_plot_id:
         selected_plot = all_plots.filter(id=selected_plot_id).first()
 
