@@ -9,22 +9,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}NK-Krishibhavan{% endblock %}</title>
-
-
-
   <!-- Custom CSS -->
   <link rel="stylesheet" href="{% static 'css/base_styles.css' %}">
 
   <!-- HTMX -->
   <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
-
-
-
-  
   <style>
-  
-
     .language-switcher {
       position: fixed;
       top: 5.5rem;
@@ -69,36 +60,30 @@
 
     {% include "components/sidebar.html" %}
 
-    <main class="main-content"> 
-     
+    <main class="main-content">
+
       {% load i18n %}
       {% get_current_language as LANGUAGE_CODE %}
       {% get_available_languages as LANGUAGES %}
       {% get_language_info_list for LANGUAGES as languages %}
-      
+
       <form action="{% url 'set_language' %}" method="post" class="language-switcher">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.path }}">
-      
-        <button
-          type="submit"
-          name="language"
-          value="en"
+
+        <button type="submit" name="language" value="en"
           class="lang-btn {% if LANGUAGE_CODE == 'en' %}active{% endif %}">
           English
         </button>
-      
-        <button
-          type="submit"
-          name="language"
-          value="ml"
+
+        <button type="submit" name="language" value="ml"
           class="lang-btn {% if LANGUAGE_CODE == 'ml' %}active{% endif %}">
           മലയാളം
         </button>
       </form>
-      
-      
-      
+
+
+
       {% block content %}{% endblock %}
     </main>
 
@@ -111,7 +96,8 @@
     <div class="loader-content">
       <div class="leaf-icon">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,11 11,8 17,8Z" />
+          <path
+            d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,11 11,8 17,8Z" />
         </svg>
       </div>
       <div class="pulse-ring"></div>
@@ -120,11 +106,21 @@
 
   <!-- Modal -->
   <div id="modal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4"></div>
-  
+  <!-- profile dropdown closing method -->
+  <script id="f1t8xv">
+    document.addEventListener("click", function (e) {
+      const dropdown = document.querySelector(".profile-menu");
+
+      if (!dropdown.contains(e.target)) {
+        dropdown.removeAttribute("open");
+      }
+    });
+  </script>
+  <!-- profile dropdown closing method -->
 
   <script>
     document.body.addEventListener("htmx:beforeRequest", (e) => {
-      // 🚫 Skip loader for chat form
+      // Skip loader for chat form
       if (e.target.closest("[data-no-loader]")) return;
 
       document.getElementById("htmx-loader")?.classList.add("show");
@@ -139,42 +135,42 @@
     });
   </script>
 
-<script>
-  const fullLoader = document.getElementById("page-loader");
+  <script>
+    const fullLoader = document.getElementById("page-loader");
 
-  function showLoader() {
-    fullLoader?.classList.add("active");
-  }
+    function showLoader() {
+      fullLoader?.classList.add("active");
+    }
 
-  function hideLoader() {
-    fullLoader?.classList.remove("active");
-  }
+    function hideLoader() {
+      fullLoader?.classList.remove("active");
+    }
 
-  // 1. Monitor regular link clicks
-  document.addEventListener("click", function (e) {
-    const link = e.target.closest("a");
-    if (!link) return;
+    // 1. Monitor regular link clicks
+    document.addEventListener("click", function (e) {
+      const link = e.target.closest("a");
+      if (!link) return;
 
-    // Filter out HTMX, new tabs, and hashes
-    const href = link.getAttribute("href");
-    if (
-      link.hasAttribute("hx-get") || 
-      link.hasAttribute("hx-post") || 
-      link.target === "_blank" || 
-      !href || href.startsWith("#")
-    ) return;
+      // Filter out HTMX, new tabs, and hashes
+      const href = link.getAttribute("href");
+      if (
+        link.hasAttribute("hx-get") ||
+        link.hasAttribute("hx-post") ||
+        link.target === "_blank" ||
+        !href || href.startsWith("#")
+      ) return;
 
-    showLoader();
-  });
+      showLoader();
+    });
 
-  // 2. Monitor HTMX Requests (prevents double spinners)
-  document.addEventListener("htmx:beforeRequest", showLoader);
-  document.addEventListener("htmx:afterRequest", hideLoader);
+    // 2. Monitor HTMX Requests (prevents double spinners)
+    document.addEventListener("htmx:beforeRequest", showLoader);
+    document.addEventListener("htmx:afterRequest", hideLoader);
 
-  // 3. Prevent "Sticky" loader on Back Button
-  window.addEventListener("pageshow", hideLoader);
-  window.addEventListener("popstate", hideLoader);
-</script>
+    // 3. Prevent "Sticky" loader on Back Button
+    window.addEventListener("pageshow", hideLoader);
+    window.addEventListener("popstate", hideLoader);
+  </script>
 </body>
 
 </html>

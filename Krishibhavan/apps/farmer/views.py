@@ -41,9 +41,7 @@ LAND_TYPES = [
     ("dry", "മെട്ടഭൂമി / ഉണങ്ങിയ ഭൂമി"), # Dry Land
 ]
 # Create your views here.
-def farmer_home(request):
-    time.sleep(3)  # ⏳ delay in seconds
-    
+def farmer_home(request):    
     images = GalleryItem.objects.filter(media_type='image').order_by('-uploaded_at')[:3]    
     return render(request, "pages/homepage.html", {
         "images": images 
@@ -85,26 +83,61 @@ def application_form_check(request):
     # Multiple plots? Return the Modal HTML
     return render(request, "partials/plot_selection_modal.html", {"plots": plots})
 
+# @login_required
+# def application_form(request):
+#     profile = get_object_or_404(FarmerProfile, user=request.user)
+
+#     # Decrypt values
+#     raw_account = decrypt_data(profile.account_no)
+#     decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
+#     all_plots = FarmerPlot.objects.filter(farmer=request.user)
+
+#     # Get the specific plot selected via GET parameter
+#     selected_plot_id = request.GET.get('plot_id')
+#     selected_plot = None
+#     if selected_plot_id:
+#         selected_plot = all_plots.filter(id=selected_plot_id).first()
+
+#     # Mask account number
+#     if raw_account and len(raw_account) > 4:
+#         masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
+#     else:
+#         masked_account = raw_account or ""
+
+#     return render(
+#         request,
+#         "pages/application_form.html",
+#         {
+#             "profile": profile,
+#             "today": date.today(),
+#             "all_plots": all_plots,
+#             "selected_plot": selected_plot,
+#             "masked_account": masked_account,
+#             "decrypted_ifsc": decrypted_ifsc,
+#         }
+#     )
+
 @login_required
 def application_form(request):
     profile = get_object_or_404(FarmerProfile, user=request.user)
-
-    # Decrypt values
-    raw_account = decrypt_data(profile.account_no)
-    decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
     all_plots = FarmerPlot.objects.filter(farmer=request.user)
 
-    # Get the specific plot selected via GET parameter
-    selected_plot_id = request.GET.get('plot_id')
-    selected_plot = None
-    if selected_plot_id:
-        selected_plot = all_plots.filter(id=selected_plot_id).first()
+    selected_plot_id = request.GET.get("plot_id")
 
-    # Mask account number
-    if raw_account and len(raw_account) > 4:
-        masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
-    else:
-        masked_account = raw_account or ""
+    if not selected_plot_id:
+        if all_plots.count() == 1:
+            return redirect(f"{reverse('farmer:application_form')}?plot_id={all_plots.first().id}")
+        elif all_plots.count() > 1:
+            return render(request, "partials/plot_selection_modal.html", {"plots": all_plots})
+        else:
+            return HttpResponse("Please add a plot first.")
+
+    selected_plot = get_object_or_404(all_plots, id=selected_plot_id)
+
+    raw_account = decrypt_data(profile.account_no)
+    decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
+
+    masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:] if raw_account and len(raw_account) > 4 else raw_account or ""
 
     return render(
         request,
@@ -116,13 +149,16 @@ def application_form(request):
             "selected_plot": selected_plot,
             "masked_account": masked_account,
             "decrypted_ifsc": decrypted_ifsc,
-        }
+        },
     )
 
 def application_form_pdf(request):
     profile = get_object_or_404(FarmerProfile, user=request.user)
 
     selected_plot_id = request.GET.get('plot_id')
+    if not selected_plot_id:
+        return HttpResponse("Plot not selected", status=400)
+
     selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user)
     
     raw_account = decrypt_data(profile.account_no)
@@ -387,16 +423,23 @@ def edit_plot(request, plot_id):
     )
     
 
-def schemes(request):
-    farmer_caste = request.user.farmerprofile.caste
+# def schemes(request):
+#     farmer_caste = request.user.farmerprofile.caste
 
-    schemes = Scheme.objects.filter(
-        Q(castes__icontains="all") |
-        Q(castes__icontains=farmer_caste)
-    )
+#     schemes = Scheme.objects.filter(
+#         Q(castes__icontains="all") |
+#         Q(castes__icontains=farmer_caste)
+#     )
 
-    return render(request, "pages/schemes.html", {"schemes": schemes})
+#     return render(request, "pages/schemes.html", {"schemes": schemes})
 
+def farmer_schemes_view(request):
+    # Fetch schemes where the current logged-in user is enrolled
+    applied_schemes = Scheme.objects.filter(enrolled_farmers=request.user)
+    
+    return render(request, 'pages/schemes.html', {
+        'schemes': applied_schemes
+    })
 
 
 

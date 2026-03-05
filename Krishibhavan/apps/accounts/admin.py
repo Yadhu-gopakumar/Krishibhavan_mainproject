@@ -33,7 +33,6 @@ class FarmerProfileAdmin(admin.ModelAdmin):
         "phone",
         "address",
         "house_number",
-        "land_area",
         "caste",
         "age",
     )

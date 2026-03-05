@@ -143,7 +143,7 @@
         <span>Age</span>
         <span>Caste</span>
         <span>Location</span>
-        <span>Area</span>
+        <span>email</span>
         <span style="text-align: right;">Actions</span>
     </div>
 
@@ -174,16 +174,9 @@
             {{ farmer.address|truncatechars:25 }}
         </div>
 
-        <div class="cell-name" style="color: #166534;">
-            <span class="cell-mobile-label">Area</span>
-            {% if farmer.land_area and farmer.land_area > 0 %}
-            {{ farmer.land_area }} <small>Acres</small>
-            {% else %}
-            <span
-                style="background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; border: 1px dashed #cbd5e1;">
-                ⚠️ Pending
-            </span>
-            {% endif %}
+        <div class="cell-name">
+            <span class="cell-mobile-label">Email</span>
+            {{farmer.user.email}}
         </div>
 
         <div class="cell-actions">

@@ -1,22 +1,63 @@
 {% extends "components/base.html" %}
 {% load i18n %}
-{% block title %}Schemes{% endblock %}
+{% block title %}{% trans "My Schemes" %}{% endblock %}
 
 {% block content %}
+<style>
+  .scheme-dashboard { max-width: 900px; margin: 2rem auto; font-family: 'Meera', 'Gayathri', sans-serif; }
+  .tabs { display: flex; border-bottom: 1px solid #ddd; margin-bottom: 20px; }
+  .tab-item { padding: 10px 20px; text-decoration: none; color: #555; border-bottom: 2px solid transparent; }
+  .tab-item.active { border-bottom-color: #2c3e50; color: #000; font-weight: 600; }
+  
+  .scheme-row { 
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 15px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 10px;
+  }
+  .external-btn { color: #2563eb; font-weight: 500; margin-left: auto; }
+  .status-tag { padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+  .approved { background: #e8f5e9; color: #2e7d32; }
+  .applied { background: #fff3e0; color: #ef6c00; }
+</style>
 
-{% for scheme in schemes %}
-<div class="notification-card">
-  <p class="notification-title">{{ scheme.title }}</p>
+<div class="scheme-dashboard">
+  <nav class="tabs">
+    <a href="#" class="tab-item active">{% trans "My Applications" %}</a>
+    <a href="https://external-portal.gov.in" class="tab-item external-btn" target="_blank">
+      {% trans "Browse All Schemes" %} ↗
+    </a>
+  </nav>
 
-  <div class="notification-body">
-    <p class="notification-text">{{ scheme.description }}</p>
+  <h2>{% trans "Your Applied Schemes" %}</h2>
 
-    {% if scheme.document %}
-      <a href="{{ scheme.document.url }}" class="download-btn">
-        ⬇ {% trans "Download PDF" %}
-      </a>
-    {% endif %}
-  </div>
+  {% if schemes %}
+    {% for scheme in schemes %}
+      <div class="scheme-row">
+        <div>
+          <h4 style="margin: 0;">{{ scheme.title }}</h4>
+          <p style="margin: 5px 0; font-size: 0.9rem; color: #666;">
+            {% trans "Applied on" %}: {{ scheme.created_at|date:"d M Y" }}
+          </p>
+        </div>
+
+        <div style="text-align: right;">
+          {% if scheme.is_approved %}
+            <span class="status-tag approved">{% trans "Approved" %}</span>
+          {% else %}
+            <span class="status-tag applied">{% trans "Applied" %}</span>
+          {% endif %}
+          
+          {% if scheme.document %}
+            <a href="{{ scheme.document.url }}" style="font-size: 0.8rem; display: block; margin-top: 5px;">
+              📄 {% trans "View Document" %}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div style="text-align: center; padding: 40px; color: #888;">
+      <p>{% trans "You haven't applied for any schemes yet." %}</p>
+    </div>
+  {% endif %}
 </div>
-{% endfor %}
 {% endblock %}

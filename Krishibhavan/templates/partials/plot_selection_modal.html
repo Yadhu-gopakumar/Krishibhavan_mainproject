@@ -14,10 +14,9 @@
                 </a>
             {% endfor %}
         </div>
-
-        <button onclick="document.getElementById('plot-modal').remove()" 
-                style="background:#ccc; border:none; padding:8px 15px; border-radius:4px; cursor:pointer;">
-            {% trans "Cancel" %}
+        <button onclick="document.getElementById('plot-modal').remove(); window.location.href='{% url 'farmer:home' %}'"
+        style="background:#ccc; border:none; padding:8px 15px; border-radius:4px; cursor:pointer;">
+        {% trans "Cancel" %}
         </button>
     </div>
 </div>

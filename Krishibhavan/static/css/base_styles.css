@@ -180,12 +180,8 @@ body.app-body {
   justify-items: center;
   gap: 5px;
   font-weight: bold;
+  font-size: 2rem;
 }
-.header-brand svg{
-  /* fill: #bef264 !important; */
-  fill: #ffef00 !important;
-}
-
 
 /* Remove default browser arrows from details/summary */
 .profile-menu summary::-webkit-details-marker,
@@ -219,7 +215,7 @@ body.app-body {
 
 .profile-role {
   font-size: 0.8rem;
-  color: #000000b0 !important;
+  color: #ffffff !important;
 }
 
 /* ========== 2. PROFILE DROPDOWN (Vertical Fix) ========== */
@@ -303,7 +299,6 @@ body.app-body {
 
   .brand-text {
     font-size: 1rem;
-    max-width: 45vw;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -561,15 +556,16 @@ body.app-body {
   /* Bottom nav items */
   .sidebar-link {
     flex-direction: column;
-    justify-content: space-evenly;
+    justify-content: center;
     align-items: center;
-    padding: 0;
-    gap:0;
-    padding-bottom:3px;
-    font-size: 0.7rem;
+    padding: 5px 0;
+    gap:5px;
+    /* font-size: 0.7rem; */
     border-radius: 0;
+    font-size: 0.7rem;
+    margin: 0;
+    text-align: center;
   }
-
   /* Hide desktop-only links */
   .sidebar-link.mobile-extra {
     display: none !important;
@@ -578,8 +574,10 @@ body.app-body {
   /* Active indicator */
   .sidebar-link.active {
     background: none;
-    border-top: 4px solid #547558;
+    border-top: 5px solid #547558;
     color: #547558;
+    background-color: #a4ffc51a;
+    margin: 0 2px;
   }
 
   /* Push content above bottom nav */

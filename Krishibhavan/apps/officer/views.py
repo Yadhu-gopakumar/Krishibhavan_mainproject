@@ -1,7 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from allauth.mfa.utils import is_mfa_enabled
 from .models import Scheme,Notification,CashMemo,FieldVisit,EnrollmentDetail
-from django.http import HttpResponseForbidden, HttpResponse
 from apps.accounts.utils import decrypt_data
 from apps.accounts.models import FarmerProfile
 from django.utils import timezone
@@ -12,9 +11,8 @@ from django.core.paginator import Paginator
 from .forms import SchemeForm,NotificationForm
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta,date
 from decimal import Decimal
-from datetime import date
 from django.views.decorators.http import require_POST
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
@@ -24,6 +22,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Count
 from .models import WorkDiaryEntry
 from .forms import WorkDiaryForm
+from django.http import HttpResponse, HttpResponseForbidden
 
 
 User = get_user_model()
@@ -54,9 +53,10 @@ def officer_home(request):
 
     # 3. Today's Field Visits (Farmers registered today needing verification)
     # Alternatively: Farmers with land_area as 0 or null
-    today_visits = FarmerProfile.objects.filter(
-        Q(land_area__isnull=True) | Q(land_area=0)
-    ).count()
+    today_visits = FieldVisit.objects.filter(
+        officer=request.user,
+        visit_date=date.today()
+    ).order_by("visit_time")
 
     # 4. Cash Memo Status
     today_memo = CashMemo.objects.filter(date=timezone.now().date()).first()
@@ -150,62 +150,64 @@ def export_farmers_excel(request):
 
 TEMP_DIARY = []
 
-import openpyxl
-from openpyxl.styles import Font, Alignment, Border, Side
-from django.shortcuts import render, redirect
-from django.http import HttpResponse, HttpResponseForbidden
-from django.contrib.auth.decorators import login_required
-from datetime import datetime
-from .models import WorkDiaryEntry
-from .forms import WorkDiaryForm
-
+from django.core.paginator import Paginator
 @login_required
 def work_diary(request):
     if request.user.role not in ["officer", "sub_officer"]:
         return HttpResponseForbidden("Access denied")
 
-    # 1. Get Month/Year from GET params, default to current
     today = datetime.today()
     selected_month = int(request.GET.get('month', today.month))
     selected_year = int(request.GET.get('year', today.year))
 
+    # --- FIX START: Define the form ---
     if request.method == "POST":
         form = WorkDiaryForm(request.POST)
         if form.is_valid():
             entry = form.save(commit=False)
             entry.user = request.user
             entry.save()
-            # Redirect back to the same filtered view
             return redirect(f"{request.path}?month={selected_month}&year={selected_year}")
     else:
-        # Pre-set the date for the user's convenience
-        initial_date = datetime(selected_year, selected_month, 1).date()
+        # Pre-set the date for the user's convenience based on selected month/year
+        try:
+            initial_date = datetime(selected_year, selected_month, 1).date()
+        except ValueError:
+            initial_date = today.date()
         form = WorkDiaryForm(initial={'date': initial_date})
+    # --- FIX END ---
 
-    # 2. Filter Entries
-    entries = WorkDiaryEntry.objects.filter(
+    # 1. Get the full queryset for this month
+    all_entries = WorkDiaryEntry.objects.filter(
         user=request.user,
         date__month=selected_month,
         date__year=selected_year
     ).order_by("date", "time_from")
 
+    # 2. Setup Paginator
+    paginator = Paginator(all_entries, 7) 
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
     # 3. Abstract Calculations
-    total_days = entries.values("date").distinct().count()
-    holidays = entries.filter(day_type="HOLIDAY").values("date").distinct().count()
-    casual_leave = entries.filter(day_type="CASUAL_LEAVE").values("date").distinct().count()
-    tour_days = entries.exclude(place_to__isnull=True).exclude(place_to="").values("date").distinct().count()
+    total_days = all_entries.values("date").distinct().count()
+    holidays = all_entries.filter(day_type="HOLIDAY").values("date").distinct().count()
+    casual_leave = all_entries.filter(day_type="CASUAL_LEAVE").values("date").distinct().count()
+    tour_days = all_entries.exclude(place_to__isnull=True).exclude(place_to="").values("date").distinct().count()
     office_days = total_days - holidays - casual_leave
 
-    # Lists for the dropdown selectors
-    months_list = [(i, datetime(2000, i, 1).strftime('%B')) for i in range(1, 13)]
-    years_list = range(today.year - 5, today.year + 2)
-
     context = {
-        "form": form, "entries": entries,
-        "selected_month": selected_month, "selected_year": selected_year,
-        "months_list": months_list, "years_list": years_list,
-        "total_days": total_days, "holidays": holidays,
-        "tour_days": tour_days, "office_days": office_days, "casual_leave": casual_leave,
+        "form": form, # Now 'form' is guaranteed to exist!
+        "page_obj": page_obj, 
+        "selected_month": selected_month, 
+        "selected_year": selected_year,
+        "months_list": [(i, datetime(2000, i, 1).strftime('%B')) for i in range(1, 13)],
+        "years_list": range(today.year - 5, today.year + 2),
+        "total_days": total_days, 
+        "holidays": holidays,
+        "tour_days": tour_days, 
+        "office_days": office_days, 
+        "casual_leave": casual_leave,
     }
     return render(request, "officer/work_diary.html", context)
 
@@ -450,7 +452,7 @@ def scheme_list(request):
         )
 
     # Pagination: 20 records per page
-    paginator = Paginator(scheme_list, 20)
+    paginator = Paginator(scheme_list, 5)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
@@ -694,7 +696,7 @@ def notification_list(request):
     notif_list = Notification.objects.all().order_by('-created_at')
     
     # Pagination: 20 per page
-    paginator = Paginator(notif_list, 20)
+    paginator = Paginator(notif_list, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
@@ -723,26 +725,35 @@ def create_notification(request):
 
     return render(request, "officer/notification_form.html", {"form": form})
 
-
 @login_required
 def crop_list(request):
-    # 1. Overall Totals
+    # 1. Stats
     total_crops = Crop.objects.count()
-    total_plants = Crop.objects.aggregate(total=Sum('number_of_plants'))['total'] or 0
     unique_crops = Crop.objects.values('crop_name').distinct().count()
+    ward_stats = Crop.objects.values('plot__ward_no').annotate(count=Count('id')).order_by('plot__ward_no')
 
-    # 2. Ward-wise Statistics (Fixed: changed 'plot__ward' to 'plot__ward_no')
-    ward_stats = Crop.objects.values('plot__ward_no').annotate(
-        count=Count('id')
-    ).order_by('plot__ward_no')
+    # 2. Tab 1: Grouped Crop/Ward Summary
+    grouped_qs = Crop.objects.values('crop_name', 'plot__ward_no').annotate(
+        total_plants=Sum('number_of_plants'),
+        farmer_count=Count('plot__farmer', distinct=True)
+    ).order_by('crop_name')
+    
+    paginator_crops = Paginator(grouped_qs, 10)
+    crops = paginator_crops.get_page(request.GET.get('page_crops'))
 
-    # 3. Detailed List
-    crops = Crop.objects.select_related('plot').all().order_by('-planting_date')
+    # 3. Tab 2: Farmer-wise List (Paginated)
+    # We fetch the actual User objects so we can access .farmerprofile and .crops
+    farmers_qs = User.objects.filter(role='farmer', farmerplot__crops__isnull=False).distinct().prefetch_related(
+    'farmerplot_set__crops'
+    ).order_by('username')
+    
+    paginator_farmers = Paginator(farmers_qs, 5)
+    farmers = paginator_farmers.get_page(request.GET.get('page_farmers'))
 
     return render(request, "officer/crops.html", {
-        "crops": crops,
+        "crops": crops,         # Grouped data for Overview
+        "farmers": farmers,     # User objects for Farmer Directory
         "total_crops": total_crops,
-        "total_plants": total_plants,
         "unique_crops": unique_crops,
         "ward_stats": ward_stats,
     })
@@ -830,6 +841,8 @@ def cash_memo(request):
         "today_memo": today_memo,
     }
     return render(request, "officer/cash_memo.html", context)
+from django.core.paginator import Paginator
+from django.utils import timezone
 
 @login_required
 def schedule_visit_view(request):
@@ -852,22 +865,27 @@ def schedule_visit_view(request):
     current_month = today.month
     current_year = today.year
 
-    # 1. Fetch Today's Visits
+    # 1. Fetch Today's Visits (Keep this un-paginated)
     todays_visits = FieldVisit.objects.filter(
         officer=request.user, 
         visit_date=today
     ).exclude(status='cancelled')
 
-    # 2. Fetch This Month's Visits
-    monthly_visits = FieldVisit.objects.filter(
+    # 2. Fetch This Month's Visits for Pagination
+    visits_list = FieldVisit.objects.filter(
         officer=request.user,
         visit_date__month=current_month,
         visit_date__year=current_year
-    ).order_by('-visit_date')
+    ).order_by('-visit_date', '-visit_time')
+
+    # 3. Pagination Logic
+    paginator = Paginator(visits_list, 10) # 10 records per page
+    page_number = request.GET.get('page')
+    monthly_visits = paginator.get_page(page_number)
 
     return render(request, "officer/schedule_visit.html", {
         "todays_visits": todays_visits,
-        "monthly_visits": monthly_visits,
+        "monthly_visits": monthly_visits, # This is now a Page object
     })
 
 @login_required

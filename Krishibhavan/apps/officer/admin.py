@@ -212,9 +212,12 @@ class SchemeAdminForm(forms.ModelForm):
 
 @admin.register(Scheme)
 class SchemeAdmin(admin.ModelAdmin):
-    form = SchemeAdminForm
-    list_display = ("title", "castes", "created_at")
+    list_display = ("title", "castes", "created_at", "enrolled_farmers_count")
 
+    def enrolled_farmers_count(self, obj):
+        return obj.enrolled_farmers.count()
+
+    enrolled_farmers_count.short_description = "Enrolled Farmers"
 
 
 @admin.register(WorkDiaryEntry)

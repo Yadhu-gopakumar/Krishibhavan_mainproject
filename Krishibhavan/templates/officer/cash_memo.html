@@ -255,6 +255,7 @@
 </div>
 
 <script>
+    // Logic for the Edit Modal
     function openEditModal() {
         document.getElementById("editModal").style.display = "flex";
     }
@@ -262,41 +263,51 @@
         document.getElementById("editModal").style.display = "none";
     }
 
-    let pendingForm = null;
+    // Logic for the Confirmation/Closing Modal
+    let activeForm = null;
 
     function handleCloseSubmit(event) {
-        event.preventDefault();
-        const form = event.target;
-        const amountInput = form.querySelector('input[name="amount"]');
+        event.preventDefault(); // Stop form from submitting immediately
+        activeForm = event.target;
+        
+        const amountInput = document.getElementById('closingInput');
+        const displayDiv = document.getElementById('modalAmountDisplay');
+        const modal = document.getElementById('confirmModal');
 
         if (!amountInput.value) return;
 
-        // Update Modal text with Indian numbering system (Lakhs/Crores)
+        // Convert to Indian Currency Format (₹)
         const amount = parseFloat(amountInput.value);
-        document.getElementById('modalAmount').innerText = amount.toLocaleString('en-IN', {
+        displayDiv.innerText = amount.toLocaleString('en-IN', {
+            maximumFractionDigits: 2,
+            minimumFractionDigits: 2,
             style: 'currency',
             currency: 'INR'
         });
 
-        document.getElementById('customModal').style.display = 'flex';
-        pendingForm = form;
+        // Show the confirmation modal
+        modal.style.display = 'flex';
     }
 
-    function closeModal() {
-        document.getElementById('customModal').style.display = 'none';
+    function closeConfirmModal() {
+        document.getElementById('confirmModal').style.display = 'none';
     }
 
-    document.getElementById('confirmBtn').addEventListener('click', function () {
-        if (pendingForm) {
-            // Change button text to show processing
-            this.innerText = "Processing...";
-            this.style.opacity = "0.7";
-            this.disabled = true;
-            pendingForm.submit();
+    // Event listener for the final "Lock Day" button
+    document.addEventListener('DOMContentLoaded', function() {
+        const finalBtn = document.getElementById('finalConfirmBtn');
+        
+        if (finalBtn) {
+            finalBtn.addEventListener('click', function () {
+                if (activeForm) {
+                    this.innerText = "Locking Ledger...";
+                    this.style.opacity = "0.7";
+                    this.disabled = true;
+                    activeForm.submit(); // Actually send the data to Django
+                }
+            });
         }
     });
-
-
 </script>
 
 {% endblock %}

@@ -148,15 +148,15 @@
 
     <div class="visit-card">
         <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #edf2f7; background: #f8fafc;">
-            <h3 style="margin: 0; color: #4a5568; font-size: 1rem;">🗓️ Monthly Activity Log</h3>
+            <h3 style="margin: 0; color: #4a5569; font-size: 1rem;">🗓️ Monthly Activity Log</h3>
         </div>
         <div class="table-container">
             <table class="custom-table">
                 <thead>
                     <tr style="background: #f1f5f9;">
-                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em;">DATE</th>
-                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em;">OBJECTIVE</th>
-                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em;">STATUS</th>
+                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em; text-align: left;">DATE</th>
+                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em; text-align: left;">OBJECTIVE</th>
+                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em; text-align: left;">STATUS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -178,7 +178,39 @@
                 </tbody>
             </table>
         </div>
+
+        {% if monthly_visits.has_other_pages %}
+        <div style="display: flex; justify-content: center; align-items: center; gap: 15px; padding: 1.5rem; border-top: 1px solid var(--border-gray); background: white;">
+            
+            {% if monthly_visits.has_previous %}
+                <a href="?page={{ monthly_visits.previous_page_number }}" 
+                   style="text-decoration: none; padding: 8px 16px; background: #fff; color: var(--text-dark); border: 1px solid var(--border-gray); border-radius: 8px; font-weight: 600; font-size: 0.9rem;">
+                   &laquo; Previous
+                </a>
+            {% else %}
+                <span style="padding: 8px 16px; background: #f7fafc; color: #cbd5e0; border: 1px solid var(--border-gray); border-radius: 8px; font-size: 0.9rem; cursor: not-allowed;">
+                    &laquo; Previous
+                </span>
+            {% endif %}
+
+            <div style="font-weight: 700; color: var(--text-dark); font-size: 0.9rem; background: #ebf8ff; padding: 6px 14px; border-radius: 20px; border: 1px solid #bee3f8;">
+                {{ monthly_visits.number }} / {{ monthly_visits.paginator.num_pages }}
+            </div>
+
+            {% if monthly_visits.has_next %}
+                <a href="?page={{ monthly_visits.next_page_number }}" 
+                   style="text-decoration: none; padding: 8px 16px; background: #fff; color: var(--text-dark); border: 1px solid var(--border-gray); border-radius: 8px; font-weight: 600; font-size: 0.9rem;">
+                   Next &raquo;
+                </a>
+            {% else %}
+                <span style="padding: 8px 16px; background: #f7fafc; color: #cbd5e0; border: 1px solid var(--border-gray); border-radius: 8px; font-size: 0.9rem; cursor: not-allowed;">
+                    Next &raquo;
+                </span>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
+
 </div>
 
 <div id="visitModal" class="modal-overlay">

@@ -131,27 +131,14 @@
             align-items: center;
 
         }
-
-        /* .barcode-container {
-            position: absolute;
-            top: 35px; 
-            right: 40px;
-            text-align: center;
-        }
-
-        .barcode-container img {
-            width: 100px; 
-            height: auto;
-            display: block;
-        }
-
-        .barcode-text {
-            font-size: 10px;
-            font-family: monospace;
-            margin-top: -2px;
-        } */
-
-        /* MOBILE VIEW */
+.barcode-container{
+    position: absolute; 
+    top: 32px;
+    right: 40px;
+}
+.barcode-container img{
+    width: 120px; height: auto;
+}
         @media screen and (max-width: 600px) {
             body {
                 padding: 10px;
@@ -189,6 +176,13 @@
                 bottom: 30px;
 
             }
+            .barcode-container{
+                top: 10px;
+                right: -40px;
+            }
+            .barcode-container img{
+                width: 80px;
+            }
         }
 
         @media print {
@@ -214,18 +208,21 @@
 </head>
 
 <body>
+    {% if selected_plot %}
     <div class="download-btn">
-    <a href="{% url 'farmer:application_form_pdf' %}?plot_id={{ selected_plot.id }}" style="text-decoration: none;">
-        <button>
-            Download Form
-        </button>
-    </a>
-</div>
+        <a href="{% url 'farmer:application_form_pdf' %}?plot_id={{ selected_plot.id }}" style="text-decoration: none;">
+            <button>
+                Download Form
+            </button>
+        </a>
+    </div>
+    {% endif %}
 
     <div class="form-container">
         {% if profile.barcode_image %}
-        <div class="barcode-container" style="position: absolute; top: 32px; right: 40px;">
-            <img src="{{ request.scheme }}://{{ request.get_host }}{{ profile.barcode_image.url }}" alt="Barcode" style="width: 120px; height: auto;">
+        <div class="barcode-container" >
+            <img src="{{ request.scheme }}://{{ request.get_host }}{{ profile.barcode_image.url }}" alt="Barcode"
+                >
         </div>
         {% endif %}
 
@@ -282,9 +279,12 @@
                 <td>
                     <div class="char-boxes">
                         {% for ch in masked_account %}
-                            <div class="char-box">{{ ch }}</div>
+                        <div class="char-box">{{ ch }}</div>
                         {% empty %}
-                        <div class="char-box"></div><div class="char-box"></div><div class="char-box"></div><div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
                         {% endfor %}
                     </div>
                 </td>
@@ -306,9 +306,12 @@
                 <td>
                     <div class="char-boxes">
                         {% for ch in decrypted_ifsc %}
-                            <div class="char-box">{{ ch }}</div>
+                        <div class="char-box">{{ ch }}</div>
                         {% empty %}
-                        <div class="char-box"></div><div class="char-box"></div><div class="char-box"></div><div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
+                        <div class="char-box"></div>
                         {% endfor %}
                     </div>
                 </td>
@@ -367,39 +370,34 @@
                                 <th>സർവേനമ്പർ</th>
                             </tr>
                         </thead>
-                        <p style="color: red;">
-    Debug: Plot ID: {{ selected_plot.id }} | 
-    Type: "{{ selected_plot.type_of_land }}" | 
-    Area: {{ selected_plot.area }}
-</p>
                         <tbody>
-                        <tr>
-                            <td style="height: 20px;">
-                                {% if selected_plot.type_of_land|lower == 'total' or selected_plot.type_of_land|lower == 'garden' %}
+                            <tr>
+                                <td style="height: 20px;">
+                                    {% if selected_plot.type_of_land|lower == 'total' or selected_plot.type_of_land|lower == 'garden' %}
                                     {{ selected_plot.area }}
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if selected_plot.type_of_land|lower == 'total' or selected_plot.type_of_land|lower == 'garden' %}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if selected_plot.type_of_land|lower == 'total' or selected_plot.type_of_land|lower == 'garden' %}
                                     {{ selected_plot.survey_number }} / {{ selected_plot.sub_survey_block }}
-                                {% endif %}
-                            </td>
+                                    {% endif %}
+                                </td>
 
-                            <td>
-                                {% if selected_plot.type_of_land == 'Intended' %}{{ selected_plot.area }}{% endif %}
-                            </td>
-                            <td>
-                                {% if selected_plot.type_of_land == 'Intended' %}{{ selected_plot.survey_number }}{% endif %}
-                            </td>
+                                <td>
+                                    {% if selected_plot.type_of_land == 'Intended' %}{{ selected_plot.area }}{% endif %}
+                                </td>
+                                <td>
+                                    {% if selected_plot.type_of_land == 'Intended' %}{{ selected_plot.survey_number }}{% endif %}
+                                </td>
 
-                            <td>
-                                {% if selected_plot.type_of_land == 'Leased' %}{{ selected_plot.area }}{% endif %}
-                            </td>
-                            <td>
-                                {% if selected_plot.type_of_land == 'Leased' %}{{ selected_plot.survey_number }}{% endif %}
-                            </td>
-                        </tr>
-                    </tbody>
+                                <td>
+                                    {% if selected_plot.type_of_land == 'Leased' %}{{ selected_plot.area }}{% endif %}
+                                </td>
+                                <td>
+                                    {% if selected_plot.type_of_land == 'Leased' %}{{ selected_plot.survey_number }}{% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
                     </table>
                 </td>
             </tr>

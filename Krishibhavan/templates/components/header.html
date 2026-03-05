@@ -3,7 +3,8 @@
 <header class="app-header">
   <nav class="header-nav">
 
-    <a {% if request.resolver_match.url_name != "home" %} href="{% url 'farmer:home' %}" {% endif %} hx-boost="false" data-hx-boost="false">
+    <a {% if request.resolver_match.url_name != "home" %} href="{% url 'farmer:home' %}" {% endif %} hx-boost="false"
+      data-hx-boost="false">
 
       <!--  Logo -->
       <div class="header-brand">
@@ -30,8 +31,8 @@
             <span class="profile-name">
               {{ request.user.first_name }} {{ request.user.last_name }}
             </span>
-            <span class="profile-role">( {{request.user.role}} )</span>
-          </div>
+            <span class="profile-role">({{ request.user.get_role_display }})</span>
+                    </div>
         </summary>
 
         <!--  Dropdown -->
