@@ -22,7 +22,6 @@ google-pasta==0.2.0
 grpcio==1.78.1
 h5py==3.15.1
 idna==3.11
-joblib==1.5.3
 keras==3.13.2
 libclang==18.1.1
 Markdown==3.10.2
@@ -31,7 +30,6 @@ MarkupSafe==3.0.3
 mdurl==0.1.2
 ml_dtypes==0.5.4
 namex==0.1.0
-numpy==2.4.2
 openpyxl==3.1.5
 opt_einsum==3.4.0
 optree==0.18.0
@@ -50,7 +48,6 @@ python-slugify==8.0.4
 qrcode==8.2
 requests==2.32.5
 rich==14.3.3
-scikit-learn==1.6.1
 scipy==1.17.0
 setuptools==82.0.0
 six==1.17.0

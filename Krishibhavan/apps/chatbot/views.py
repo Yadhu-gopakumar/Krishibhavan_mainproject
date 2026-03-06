@@ -1,14 +1,16 @@
-
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 import json
+import requests 
 from django.http import JsonResponse
-from apps.chatbot.ml_util import predict_disease
+
 from .models import ChatMessage
 from apps.farmer.models import Crop
 from apps.farmer.models import FarmerPlot
 from apps.officer.models import Notification
 from apps.weather.models import WeatherHistory
+
+FASTAPI_URL = "http://127.0.0.1:3000"
 
 def detect_intent(message):
     message = message.lower()
@@ -37,9 +39,8 @@ def detect_intent(message):
     return "unknown"
 
 
-
-
 def predict_api_view(request):
+
     if request.method == "POST":
         data = json.loads(request.body)
 
@@ -54,33 +55,34 @@ def predict_api_view(request):
         data["humidity"] = latest.humidity
         data["rainfall"] = latest.rainfall
        
-        result = predict_disease(data)
+        try:
+            # Send to FastAPI
+            response = requests.post(f"{FASTAPI_URL}/predict-disease", json=data)
+            result = response.json()
 
-        ChatMessage.objects.create(
-            user=request.user,
-            role="bot",
-            message=f"""
-                🌿 രോഗം: {result['disease']}
-                📊 ആത്മവിശ്വാസം: {result['confidence']}%
-                🧪 വിഭാഗം: {result.get('category', '')}
-                ⚠ ഗുരുതരം: {result.get('severity', '')}
+            ChatMessage.objects.create(
+                user=request.user,
+                role="bot",
+                message=f"""
+                    🌿 രോഗം: {result['disease']}
+                    📊 ആത്മവിശ്വാസം: {result['confidence']}%
+                    🧪 വിഭാഗം: {result.get('category', '')}
+                    ⚠ ഗുരുതരം: {result.get('severity', '')}
 
-                💊 നടപടി: {result['action']}
-                🛡 മുൻകരുതൽ: {result['precaution']}
+                    💊 നടപടി: {result['action']}
+                    🛡 മുൻകരുതൽ: {result['precaution']}
 
-                🌱 ജൈവ പരിഹാരം: {result.get('organic_solution', '')}
-                🧴 രാസപരിഹാരം: {result.get('chemical_solution', '')}
-                """
-                )
-
-        return JsonResponse(result)
-
-
+                    🌱 ജൈവ പരിഹാരം: {result.get('organic_solution', '')}
+                    🧴 രാസപരിഹാരം: {result.get('chemical_solution', '')}
+                    """
+            )
+            return JsonResponse(result)
+        except requests.exceptions.RequestException:
+            return JsonResponse({"error": "FastAPI server is down"}, status=503)
 
 
 @login_required
 def chat_home(request):
-
     farmer_crops_qs = Crop.objects.filter(
         plot__farmer=request.user
     ).values_list("crop_name", flat=True)
@@ -98,146 +100,135 @@ def chat_home(request):
         )
         intent = detect_intent(user_message)
 
-        greetings = {"hi","hello","hey","good morning","good afternoon","good evening","good night","ഹായ്","ഹലോ","നമസ്കാരം"}
-
         if intent == "greeting":
             bot_response = "നമസ്കാരം! 🌾 എങ്ങനെ സഹായിക്കാം?"
 
         elif intent == "weather":
-            weather =  WeatherHistory.objects.first()
-       
-            bot_response = f"""
-                🌤 <strong>ഇന്നത്തെ കാലാവസ്ഥ വിശകലനം</strong><br><br>
+            weather = WeatherHistory.objects.first()
+            if weather:
+                bot_response = f"""
+                    🌤 <strong>ഇന്നത്തെ കാലാവസ്ഥ വിശകലനം</strong><br><br>
 
-                💧 ഈർപ്പം: {weather.humidity}%<br>
-                🌡 താപനില: {weather.temp}°C<br>
-                🌧 മഴ: {weather.rainfall} mm<br><br>
+                    💧 ഈർപ്പം: {weather.humidity}%<br>
+                    🌡 താപനില: {weather.temp}°C<br>
+                    🌧 മഴ: {weather.rainfall} mm<br><br>
 
-                📌 നിർദേശം:
-                നാളത്തെ ജലസേചന പദ്ധതി തയ്യാറാക്കാം 🌾
-                """
-
+                    📌 നിർദേശം:
+                    നാളത്തെ ജലസേചന പദ്ധതി തയ്യാറാക്കാം 🌾
+                    """
+            else:
+                bot_response = "കാലാവസ്ഥാ വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല."
 
         elif intent == "disease":
-            weather =  WeatherHistory.objects.first()
+            # 1. Fetch current weather
+            weather = WeatherHistory.objects.first()
+            
+            # 2. Detect the crop from user message (same logic used in fertilizer)
+            detected_crop = "unknown"
+            for crop in farmer_crops:
+                if crop.lower() in user_message:
+                    detected_crop = crop.lower()
+                    break
 
+            # 3. Parse data & symptoms exactly as the model expects
             input_data = {
+                "Crop": detected_crop,
+                "Temperature": float(weather.temp) if weather else 30.0,
+                "Humidity": float(weather.humidity) if weather else 70.0,
+                "Rainfall": float(weather.rainfall) if weather else 20.0,
+
                 "Color": 1 if "മഞ്ഞ" in user_message else 0,
                 "Uniform_Yellow": 1 if "പൂർണ്ണമായി" in user_message else 0,
                 "Vein_Yellow": 1 if "ഞരമ്പ്" in user_message else 0,
                 "Brown_Edges": 1 if "തവിട്ട്" in user_message else 0,
-
                 "Spots": 1 if "പാട്" in user_message else 0,
                 "Circular": 1 if "വൃത്ത" in user_message else 0,
                 "Irregular": 1 if "ക്രമരഹിത" in user_message else 0,
                 "Yellow_Halo": 1 if "വലയ" in user_message else 0,
                 "Water_Soaked": 1 if "നനഞ്ഞ" in user_message else 0,
-
                 "Curling": 1 if "ചുരുള്" in user_message else 0,
                 "Mosaic": 1 if "മൊസൈക്" in user_message else 0,
                 "Wilting": 1 if "വാട" in user_message else 0,
-
                 "Powder": 1 if "പൊടി" in user_message else 0,
                 "Rust": 1 if "തുരുമ്പ്" in user_message else 0,
                 "Sticky": 1 if "ഒട്ടിപ്പിടി" in user_message else 0,
             }
 
+            # 4. Call FastAPI
+            try:
+                response = requests.post(f"{FASTAPI_URL}/predict-disease", json=input_data)
+                result = response.json()
+                
+                bot_response = f"""
+                🌿 രോഗനിർണയം: {result.get('disease', 'അറിയില്ല')} 
+                📊 ആത്മവിശ്വാസം: {result.get('confidence', 0)}%  
+                🧪 വിഭാഗം: {result.get('category', '')}
+                ⚠ ഗുരുതരം: {result.get('severity', '')}
 
-            result = predict_disease(input_data)
+                💊 നടപടി: {result.get('action', '')}
+                🛡 മുൻകരുതൽ: {result.get('precaution', '')}
 
-            bot_response = f"""
-            🌿 രോഗനിർണയം: {result['disease']} 
-            📊 ആത്മവിശ്വാസം: {result['confidence']}%  
-            🧪 വിഭാഗം: {result.get('category', '')}
-            ⚠ ഗുരുതരം: {result.get('severity', '')}
-
-            💊 നടപടി: {result['action']}
-            🛡 മുൻകരുതൽ: {result['precaution']}
-
-            🌱 ജൈവ പരിഹാരം: {result.get('organic_solution', '')}
-            🧴 രാസപരിഹാരം: {result.get('chemical_solution', '')}
-            """
+                🌱 ജൈവ പരിഹാരം: {result.get('organic_solution', '')}
+                🧴 രാസപരിഹാരം: {result.get('chemical_solution', '')}
+                """
+            except requests.exceptions.RequestException:
+                bot_response = "ക്ഷമിക്കണം, രോഗനിർണയ സെർവർ ഇപ്പോൾ ലഭ്യമല്ല. പിന്നീട് ശ്രമിക്കുക."
 
         elif intent == "crop_recommendation":
+            weather = WeatherHistory.objects.first()
+            if weather:
+                weather_data = {
+                    "temperature": float(weather.temp),
+                    "humidity": float(weather.humidity),
+                    "rainfall": float(weather.rainfall)
+                }
+                
+                try:
+                    # Call FastAPI
+                    api_resp = requests.post(f"{FASTAPI_URL}/recommend-crop", json=weather_data)
+                    result = api_resp.json()
+                    
+                    bot_response = f"""
+                    🌤 നിലവിലെ കാലാവസ്ഥ വിശകലനം:
+                    • ഈർപ്പം: {weather.humidity}%
+                    • താപനില: {weather.temp}°C
+                    • മഴ: {weather.rainfall} mm
 
-            weather =  WeatherHistory.objects.first()
+                    {result.get('climate_note', '')}
 
-            humidity = weather.humidity
-            temperature = weather.temp
-            rainfall = weather.rainfall
+                    🌱 ശുപാർശ ചെയ്യുന്ന വിളകൾ:
+                    {", ".join(result.get('recommended_crops', []))}
 
-            recommended_crops = []
-            risk_note = ""
-            climate_note = ""
+                    {result.get('risk_note', '')}
 
-            # 🌧 High Rainfall Crops
-            if rainfall > 50:
-                recommended_crops.extend(["വാഴ", "മഞ്ഞൾ", "ഇഞ്ചി"])
-                climate_note += "🌧 പ്രദേശത്ത് മഴ കൂടുതലാണ്.\n"
-
-            # 💧 High Humidity Crops
-            if humidity > 85:
-                recommended_crops.extend(["കുരുമുളക്", "കാപ്പി", "ഏലക്ക"])
-                risk_note += "⚠ ഫംഗസ് രോഗ സാധ്യത കൂടുതലാണ്.\n"
-
-            # ☀ Moderate Temperature
-            if 25 <= temperature <= 32:
-                recommended_crops.extend(["തക്കാളി", "മുളക്", "വെണ്ട"])
-                climate_note += "🌤 താപനില പച്ചക്കറി കൃഷിക്ക് അനുയോജ്യം.\n"
-
-            # 🌡 Low Rainfall Condition
-            if rainfall < 20:
-                recommended_crops.extend(["മരച്ചീനി", "പയർ"])
-                climate_note += "🌡 വരണ്ട കാലാവസ്ഥ. കുറവ് ജലാവശ്യ വിളകൾ അനുയോജ്യം.\n"
-
-            # Remove duplicates
-            recommended_crops = list(set(recommended_crops))
-
-            if not recommended_crops:
-                recommended_crops = ["തക്കാളി", "മുളക്"]
-                climate_note += "📌 സാധാരണ കാലാവസ്ഥ. സാധാരണ പച്ചക്കറി വിളകൾ അനുയോജ്യം.\n"
-
-            bot_response = f"""
-                🌤 നിലവിലെ കാലാവസ്ഥ വിശകലനം:
-
-                • ഈർപ്പം: {humidity}%
-                • താപനില: {temperature}°C
-                • മഴ: {rainfall} mm
-
-                {climate_note}
-
-                🌱 ശുപാർശ ചെയ്യുന്ന വിളകൾ:
-                {", ".join(recommended_crops)}
-
-                {risk_note}
-
-                📌 മികച്ച വിള തിരഞ്ഞെടുക്കാൻ മണ്ണ് പരിശോധന നിർബന്ധമാണ്.
-                """
+                    📌 മികച്ച വിള തിരഞ്ഞെടുക്കാൻ മണ്ണ് പരിശോധന നിർബന്ധമാണ്.
+                    """
+                except requests.exceptions.RequestException:
+                    bot_response = "ക്ഷമിക്കണം, വിള ശുപാർശ സെർവർ ഇപ്പോൾ ലഭ്യമല്ല."
+            else:
+                 bot_response = "കാലാവസ്ഥാ വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല."
 
         elif intent == "plot_details":
             plots = FarmerPlot.objects.filter(farmer=request.user)
-
-            response_text = "📍 നിങ്ങളുടെ ഭൂമി വിവരങ്ങൾ:<br><br>"
-
-            for plot in plots:
-                response_text += f"""
-                    Ward: {plot.ward_no}<br>
-                    Survey: {plot.survey_number}<br>
-                    Area: {plot.area} acre<br><br>
-                    """
-
-            bot_response = response_text
+            if plots.exists():
+                response_text = "📍 നിങ്ങളുടെ ഭൂമി വിവരങ്ങൾ:<br><br>"
+                for plot in plots:
+                    response_text += f"""
+                        Ward: {plot.ward_no}<br>
+                        Survey: {plot.survey_number}<br>
+                        Area: {plot.area} acre<br><br>
+                        """
+                bot_response = response_text
+            else:
+                bot_response = "നിങ്ങളുടെ ഭൂമിയുടെ വിവരങ്ങൾ കണ്ടെത്തിയില്ല."
 
         elif intent == "notifications":
-
             notices = Notification.objects.all().order_by("-created_at")[:5]
 
             if not notices:
                 bot_response = "📭 ഇപ്പോൾ പുതിയ അറിയിപ്പുകൾ ഒന്നുമില്ല."
-
             else:
                 response_text = "📢 <strong>നിങ്ങൾക്കായി ഏറ്റവും പുതിയ കാർഷിക അറിയിപ്പുകൾ:</strong><br><br>"
-
                 for n in notices:
                     icon = "📌"
                     if "training" in n.title.lower() or "പരിശീലനം" in n.title:
@@ -262,86 +253,29 @@ def chat_home(request):
                     <li>അറിയിപ്പ് വിഭാഗം സന്ദർശിക്കുക</li>
                 </ul>
                 """
-
                 bot_response = response_text
 
-                
         elif intent == "fertilizer_advice":
-
             detected_crop = None
             for crop in farmer_crops:
                 if crop.lower() in user_message:
                     detected_crop = crop
                     break
 
-            fertilizer_data = {
-                "banana": {
-                    "base": "NPK 20:20:20",
-                    "organic": "കമ്പോസ്റ്റ് / വേർമി കമ്പോസ്റ്റ്",
-                    "tip": "മാസത്തിൽ 2 പ്രാവശ്യം വിഭജിച്ച് നൽകുക"
-                },
-                "tomato": {
-                    "base": "NPK 19:19:19",
-                    "organic": "വേർമി കമ്പോസ്റ്റ്",
-                    "tip": "പുഷ്പഘട്ടത്തിൽ പൊട്ടാഷ് വർദ്ധിപ്പിക്കുക"
-                },
-                "chilli": {
-                    "base": "യൂറിയ ചെറിയ അളവിൽ",
-                    "organic": "പഞ്ചഗവ്യം സ്പ്രേ",
-                    "tip": "വളർച്ചക്കാലത്ത് മൈക്രോ ന്യൂട്രിയന്റ്സ് നൽകുക"
-                },
-                "turmeric": {
-                    "base": "നൈട്രജൻ സമൃദ്ധമായ വളം",
-                    "organic": "കമ്പോസ്റ്റ് + ജൈവവളം",
-                    "tip": "മഴക്കാലത്ത് അധിക വെള്ളക്കെട്ട് ഒഴിവാക്കുക"
-                },
-                "ginger": {
-                    "base": "പൊട്ടാഷ് സമൃദ്ധമായ NPK",
-                    "organic": "വേർമി കമ്പോസ്റ്റ്",
-                    "tip": "ട്രൈകോഡെർമ ചേർക്കുന്നത് നല്ലതാണ്"
-                },
-                "coconut": {
-                    "base": "NPK 15:15:15 + മഗ്നീഷ്യം സൾഫേറ്റ്",
-                    "organic": "ചാണകം, പച്ചില വളം, ഉപ്പ്",
-                    "tip": "തടമെടുത്ത് മഴക്കാലത്തിന്റെ തുടക്കത്തിൽ നൽകുക"
-                },
-                "black_pepper": {
-                    "base": "NPK 10:10:10",
-                    "organic": "വേപ്പിൻ പിണ്ണാക്ക് + കമ്പോസ്റ്റ്",
-                    "tip": "പുതുമഴ ലഭിക്കുമ്പോൾ വളം നൽകുന്നത് ഉത്തമം"
-                },
-                "rubber": {
-                    "base": "NPK 10:10:10 അല്ലെങ്കിൽ 12:12:12",
-                    "organic": "ജൈവവള മിശ്രിതം",
-                    "tip": "ഇലകൊഴിച്ചിലിന് ശേഷം പുതിയ തളിരില വരുമ്പോൾ നൽകുക"
-                },
-                "okra": { # വെണ്ട
-                    "base": "യൂറിയ + പൊട്ടാഷ് മിശ്രിതം",
-                    "organic": "കടലപ്പിണ്ണാക്ക് ലായനി",
-                    "tip": "കായ് ഫലം തുടങ്ങുമ്പോൾ വളപ്രയോഗം വർദ്ധിപ്പിക്കുക"
-                },
-                "brinjal": { # വഴുതന
-                    "base": "NPK 17:17:17",
-                    "organic": "കോഴി വളം അല്ലെങ്കിൽ ചാണകപ്പൊടി",
-                    "tip": "ചെടി നട്ട് 30 ദിവസത്തിന് ശേഷം ആദ്യ വളം നൽകുക"
-                },
-                "bitter_gourd": { # പാവൽ
-                    "base": "NPK 15:15:15",
-                    "organic": "പച്ചില വളം + ജൈവസ്ലറി",
-                    "tip": "പന്തലിൽ കയറുന്നത് വരെ നൈട്രജൻ വളം നൽകുക"
-                },
-                "arecanut": { # കവുങ്ങ്
-                    "base": "NPK 14:14:14",
-                    "organic": "കമ്പോസ്റ്റ് + ചാരം",
-                    "tip": "മഞ്ഞളിപ്പ് ഒഴിവാക്കാൻ സൂക്ഷ്മ മൂലകങ്ങൾ നൽകുക"
-                }
+            payload = {
+                "detected_crop": detected_crop,
+                "farmer_crops": farmer_crops
             }
 
-            # 🎯 If crop mentioned → show single crop advice
-            if detected_crop:
-                data = fertilizer_data.get(detected_crop.lower())
-
-                if data:
+            try:
+                # Call FastAPI
+                api_resp = requests.post(f"{FASTAPI_URL}/fertilizer-advice", json=payload)
+                result = api_resp.json()
+                
+                advice_list = result.get("advice", [])
+                
+                if detected_crop and advice_list:
+                    data = advice_list[0]['data']
                     bot_response = f"""
                     🌱 <strong>{detected_crop}</strong> വിളയ്ക്ക് വ്യക്തിഗത വള നിർദ്ദേശം:
 
@@ -351,30 +285,25 @@ def chat_home(request):
 
                     📌 മണ്ണ് പരിശോധന നടത്തുന്നത് കൂടുതൽ കൃത്യത നൽകും.
                     """
-                else:
-                    bot_response = "🌱 ഈ വിളയ്ക്ക് പ്രത്യേക ഡാറ്റ ലഭ്യമല്ല. മണ്ണ് പരിശോധന അനുസരിച്ച് വളം നൽകുക."
-
-            # 🌾 If not mentioned → auto show all farmer crops
-            else:
-                response = "🌱 നിങ്ങളുടെ കൃഷിയിടത്തിലെ വിളകൾക്ക് വള നിർദ്ദേശം:<br><br>"
-
-                for crop in farmer_crops:
-                    data = fertilizer_data.get(crop.lower())
-                    if data:
-                        response += f"""
-                        🔹 <strong>{crop}</strong><br>
+                elif advice_list:
+                    bot_response = "🌱 നിങ്ങളുടെ കൃഷിയിടത്തിലെ വിളകൾക്ക് വള നിർദ്ദേശം:<br><br>"
+                    for item in advice_list:
+                        data = item['data']
+                        bot_response += f"""
+                        🔹 <strong>{item['crop']}</strong><br>
                         • {data['base']}<br>
                         • {data['organic']}<br><br>
                         """
-
-                response += "📌 മണ്ണ് പരിശോധന നിർബന്ധമായി പരിഗണിക്കുക."
-
-                bot_response = response
-
+                    bot_response += "📌 മണ്ണ് പരിശോധന നിർബന്ധമായി പരിഗണിക്കുക."
+                else:
+                    bot_response = "🌱 ഈ വിളയ്ക്ക് പ്രത്യേക ഡാറ്റ ലഭ്യമല്ല. മണ്ണ് പരിശോധന അനുസരിച്ച് വളം നൽകുക."
+            except requests.exceptions.RequestException:
+                bot_response = "ക്ഷമിക്കണം, വളപ്രയോഗ നിർദ്ദേശങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല."
 
         else:
             bot_response = "ക്ഷമിക്കണം, കൂടുതൽ വിശദീകരിക്കുക 🌾"
         
+        # Save Bot message
         ChatMessage.objects.create(
             user=request.user,
             role="bot",
@@ -389,6 +318,7 @@ def chat_home(request):
                 "bot_response": bot_response
             }
         )
+
     # Load chat history on GET
     messages = ChatMessage.objects.filter(user=request.user).order_by("created_at")
 

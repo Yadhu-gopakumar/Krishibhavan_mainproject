@@ -66,4 +66,4 @@ node_modules/
 .coverage
 htmlcov/
 .pytest_cache/
-tmp/
+tmp/Krishibhavan/db.sqlite3

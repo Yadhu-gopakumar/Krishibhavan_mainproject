@@ -316,6 +316,63 @@
     .app-header {
         display: none !important;
     }
+
+
+    /* 1. Base hidden state for the container */
+    .typing-indicator {
+        display: none;
+        align-items: center;
+        gap: 5px;
+        /* Space between dots */
+        background-color: #f0f2f5;
+        /* Clean messenger-style gray */
+        padding: 12px 18px;
+        border-radius: 20px;
+        width: fit-content;
+        margin-bottom: 15px;
+    }
+
+    /* 2. Show it as a Flex container when active */
+    .typing-indicator.htmx-request,
+    .typing-indicator.show-manual {
+        display: flex !important;
+    }
+
+    /* 3. Style the individual dots */
+    .typing-indicator .dot {
+        width: 8px;
+        height: 8px;
+        background-color: #8d8d8d;
+        border-radius: 50%;
+        animation: bounceDots 1.4s infinite ease-in-out both;
+    }
+
+    /* 4. Stagger the animation so they wave */
+    .typing-indicator .dot:nth-child(1) {
+        animation-delay: -0.32s;
+    }
+
+    .typing-indicator .dot:nth-child(2) {
+        animation-delay: -0.16s;
+    }
+
+    /* 3rd dot naturally has a 0s delay */
+
+    /* 5. The modern bounce animation (moves up slightly and fades) */
+    @keyframes bounceDots {
+
+        0%,
+        80%,
+        100% {
+            transform: translateY(0);
+            opacity: 0.5;
+        }
+
+        40% {
+            transform: translateY(-4px);
+            opacity: 1;
+        }
+    }
 </style>
 
 <div class="container-fluid">
@@ -348,15 +405,18 @@
             </div>
             {% endfor %}
 
-            <div class="typing-indicator">
-                <span>👨‍🌾 കൃഷി മുത്തശ്ശൻ മറുപടി ചിന്തിക്കുന്നു...</span>
-            </div>
-        </div>
 
+        </div>
+        <div class="typing-indicator" style="margin-left: 15px;">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
         <div class="input-section">
-            <form id="chat-form" data-no-loader hx-post="{% url 'chatbot:chat_home' %}" hx-target="#chat-window"
-                hx-swap="beforeend" hx-indicator=".typing-indicator"
-                hx-on::after-request="this.reset(); scrollBottom();" class="m-0" autocomplete="off">
+            <form id="chat-form" data-no-loader onsubmit="event.preventDefault();"
+                hx-post="{% url 'chatbot:chat_home' %}" hx-target="#chat-window" hx-swap="beforeend"
+                hx-indicator=".typing-indicator" hx-on::after-request="this.reset(); scrollBottom();" class="m-0"
+                autocomplete="off">
 
                 {% csrf_token %}
 
@@ -381,14 +441,6 @@
                 </div>
 
                 <div class="input-wrapper">
-                    <!-- <label for="imageUpload" class="action-btn" title="Upload plant photo">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
-                            fill="#000000">
-                            <path
-                                d="M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l74-80h240l74 80h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Zm0-80h640v-480H638l-73-80H395l-73 80H160v480Zm320-240Z" />
-                        </svg>
-                        <input type="file" id="imageUpload" hidden accept="image/*" name="image">
-                    </label> -->
 
                     <input type="text" id="user-input" class="chat-input"
                         placeholder="നിങ്ങളുടെ കൃഷി സംശയങ്ങൾ ചോദിക്കൂ..." spellcheck="false" name="message" required
@@ -674,6 +726,12 @@
 
     function sendToServer() {
         diagnosisActive = false; // Lock immediately to prevent double-clicks
+
+        // --- SHOW TYPING INDICATOR MANUALLY ---
+        const typingIndicator = document.querySelector('.typing-indicator');
+        typingIndicator.classList.add('show-manual');
+        scrollBottom(); // Scroll down so the user sees it thinking
+
         fetch("{% url 'chatbot:predict_api' %}", {
             method: "POST",
             headers: {
@@ -684,32 +742,34 @@
         })
             .then(response => response.json())
             .then(data => {
+                // --- HIDE TYPING INDICATOR ---
+                typingIndicator.classList.remove('show-manual');
+
                 const chatWindow = document.getElementById("chat-window");
                 chatWindow.querySelectorAll('.sugg-chip').forEach(chip => chip.remove());
                 addBotMessage(`
-                    🌿 രോഗം: <b>${data.disease}</b><br>
-                    📊 ആത്മവിശ്വാസം: ${data.confidence}%<br>
-                    🧪 വിഭാഗം: ${data.category}<br>
-                    ⚠ ഗുരുതരം: ${data.severity}<br><br>
+            🌿 രോഗം: <b>${data.disease}</b><br>
+            📊 ആത്മവിശ്വാസം: ${data.confidence}%<br>
+            🧪 വിഭാഗം: ${data.category}<br>
+            ⚠ ഗുരുതരം: ${data.severity}<br><br>
 
-                    💊 നടപടി: ${data.action}<br>
-                    🛡 മുൻകരുതൽ: ${data.precaution}<br><br>
+            💊 നടപടി: ${data.action}<br>
+            🛡 മുൻകരുതൽ: ${data.precaution}<br><br>
 
-                    🌱 ജൈവ പരിഹാരം: ${data.organic_solution}<br>
-                    🧴 രാസപരിഹാരം: ${data.chemical_solution}
-                    `);
-
+            🌱 ജൈവ പരിഹാരം: ${data.organic_solution}<br>
+            🧴 രാസപരിഹാരം: ${data.chemical_solution}
+        `);
 
                 diagnosisData = {};
+                enableTextInput();
             })
             .catch(error => {
+                // --- HIDE TYPING INDICATOR ON ERROR ---
+                typingIndicator.classList.remove('show-manual');
                 diagnosisActive = true;
                 addBotMessage("⚠️ Server error. Please try again.");
+                enableTextInput();
             });
-        diagnosisData = {};
-        diagnosisActive = false;
-
-        enableTextInput();   // 🔥 important
     }
     function sendQuickMessage(text) {
 
@@ -722,7 +782,7 @@
         const form = document.getElementById('chat-form');
 
         input.value = text;
-        htmx.trigger(form, 'submit');
+        form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
     }
 
     function scrollBottom() {
