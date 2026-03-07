@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>{% block head_title %}{% endblock %}</title>
+    <title>{% block head_title %}Security Verification{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <style>
         body {
-            font-family: system-ui, sans-serif;
-            background: #f3f4f6;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #f1f5f9; /* Soft grey background */
             margin: 0;
             display: flex;
             justify-content: center;
@@ -17,20 +17,43 @@
 
         .container {
             background: white;
-            padding: 30px;
-            border-radius: 12px;
+            padding: 40px;
+            border-radius: 16px;
+            width: 90%; /* Responsive */
+            max-width: 500px; /* INCREASED WIDTH */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Styling the OTP Input globally for MFA */
+        input[name="code"] {
             width: 100%;
-            max-width: 420px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            padding: 15px;
+            font-size: 1.8rem;
+            letter-spacing: 0.6rem;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: block;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: #1b4332; /* Krishibhavan Green */
+            color: white;
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    {% block body %}
-    {% endblock %}
-</div>
+    <div class="container" style="max-width: 600px;"> {% block content %}
+        {% endblock %}
+    </div>
 
 </body>
 </html>

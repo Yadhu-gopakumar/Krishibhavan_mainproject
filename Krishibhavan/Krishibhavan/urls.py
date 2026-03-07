@@ -4,10 +4,38 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.views.i18n import set_language
 from django.conf.urls.i18n import i18n_patterns
+from django.shortcuts import redirect
+
+def redirect_to_login(request):
+    return redirect('accounts:login') 
+
+def home_dispatcher(request):
+    """
+    Traffic cop for the root URL ('/').
+    Checks who is logged in and sends them to the right dashboard.
+    """
+    if request.user.is_authenticated:
+        role = getattr(request.user, 'role', None)
+        
+        if role in ['officer', 'sub_officer']:
+            return redirect('officer:officer-home')
+        elif role == 'farmer':
+            return redirect('farmer:home')
+        
+        # Fallback for superusers or users without a specific role
+        return redirect('admin:index') 
+
+    # If they are NOT logged in, send them to a public landing page or login
+    return redirect('farmer:home')
 
 urlpatterns = [
     path("i18n/setlang/", set_language, name="set_language"),
-    
+    path("", home_dispatcher, name='root-home'),
+
+    path('accounts/signup/', redirect_to_login),
+    path('account/signup/', redirect_to_login),
+    path('account/login/', redirect_to_login),
+
     path("admin/", admin.site.urls), 
     path('accounts/', include('apps.accounts.urls')),
     path('account/', include('allauth.urls')),      
@@ -17,8 +45,8 @@ urlpatterns = [
 ]
 # ALL user-facing apps go INSIDE i18n_patterns
 urlpatterns += i18n_patterns(
-    path("", include("apps.farmer.urls")),
-    path("", include("apps.weather.urls")),
+    path("farmer/", include("apps.farmer.urls")),
+    path("weather/", include("apps.weather.urls")),
     path("market/", include("apps.market.urls")),
     path("ekart/", include("apps.ekart.urls")),
     path("chat/", include("apps.chatbot.urls")),

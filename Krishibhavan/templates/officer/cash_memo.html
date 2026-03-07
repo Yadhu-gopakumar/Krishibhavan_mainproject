@@ -1,174 +1,235 @@
 {% extends "officer/base.html" %}
 
 {% block content %}
+
 <style>
     :root {
-        --primary: #2c3e50;
-        --success: #27ae60;
-        --warning: #f39c12;
-        --border: #e2e8f0;
-        --danger: #e74c3c;
+        --primary: #1e293b;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --info: #3b82f6;
+        --slate-50: #f8fafc;
+        --slate-100: #f1f5f9;
+        --slate-200: #e2e8f0;
     }
 
     .memo-container {
-        padding: 1.5rem;
-        background-color: #f8fafc;
-        min-height: 100vh;
+        font-family: 'Inter', sans-serif;
+        background-color: var(--slate-50);
     }
 
-    /* Action Bar (Top Entry Area) */
-    .action-bar {
-        background: white;
-        border-radius: 12px;
-        padding: 1.25rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    .page-header {
         display: flex;
-        flex-direction: column; /* Stack on mobile */
-        gap: 1rem;
-        border-left: 5px solid var(--primary);
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+    }
+    .status-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid var(--slate-200);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
     }
 
-    @media (min-width: 768px) {
-        .memo-container { padding: 2rem 2.5rem; }
-        .action-bar { flex-direction: row; justify-content: space-between; align-items: center; }
+    .status-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 6px;
     }
 
-    .action-bar.open { border-left-color: #3b82f6; }
-    .action-bar.active { border-left-color: var(--warning); }
-    .action-bar.closed { border-left-color: var(--success); }
+    .status-card.open::before { background: var(--info); }
+    .status-card.active::before { background: var(--warning); }
+    .status-card.closed::before { background: var(--success); }
 
-    .action-info h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
-    .action-info p { margin: 4px 0 0; font-size: 0.85rem; color: #64748b; }
+    .status-info h3 { margin: 0; font-size: 1.1rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .status-info p { margin: 6px 0 0; color: #64748b; font-size: 0.85rem; }
 
-    /* Form & Input Styling */
-    .inline-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    
-    .input-box { position: relative; display: flex; align-items: center; flex: 1; min-width: 140px; }
-    .input-box span { position: absolute; left: 12px; color: #94a3b8; font-weight: 600; }
-    .input-box input { 
-        width: 100%; padding: 10px 10px 10px 30px; 
-        border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; 
+    .money-input-group {
+        display: flex;
+        align-items: center;
+        background: var(--slate-50);
+        border: 1.5px solid var(--slate-200);
+        border-radius: 10px;
+        padding: 4px 12px;
     }
 
-    /* Table Controls */
-    .table-controls { 
-        display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; 
-    }
+    .money-input-group:focus-within { border-color: var(--info); background: white;}
+    .money-input-group span { font-weight: 700; color: #94a3b8; margin-right: 8px; }
+    .money-input-group input { border: none; background: transparent; padding: 8px 0; font-size: 1rem; font-weight: 600; width: 130px; outline: none; }
 
-    @media (min-width: 768px) {
-        .table-controls { flex-direction: row; justify-content: space-between; align-items: center; }
-    }
+    .ledger-table-card { background: white; border-radius: 16px; border: 1px solid var(--slate-200); overflow: hidden; }
+    .ledger-table { width: 100%; border-collapse: collapse; }
+    .ledger-table th { background: var(--slate-50); padding: 1rem; text-align: left; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #64748b; border-bottom: 1px solid var(--slate-200); }
+    .ledger-table td { padding: 1.25rem 1rem; border-bottom: 1px solid var(--slate-100); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 
-    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-group input, .filter-group select { 
-        padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; flex: 1; min-width: 120px;
-    }
-
-    /* Buttons */
-    .btn { padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; font-size: 0.9rem; transition: 0.2s; white-space: nowrap; }
-    .btn-primary { background: #2563eb; color: white; }
-    .btn-success { background: var(--success); color: white; }
-    .btn-outline { background: white; border: 1px solid var(--border); color: #475569; }
-    .btn-danger { background: var(--danger); color: white; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    /* Responsive Table */
-    .table-card { 
-        background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); 
-        overflow-x: auto; /* Allows scrolling on small screens */
-    }
-
-    .custom-table { width: 100%; border-collapse: collapse; min-width: 600px; }
-    .custom-table th { background: #f8fafc; padding: 15px; text-align: left; color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    .custom-table td { padding: 15px; border-top: 1px solid #f1f5f9; font-size: 0.9rem; }
-
-    .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
     .badge-success { background: #dcfce7; color: #166534; }
     .badge-warning { background: #fef3c7; color: #92400e; }
 
-    /* Modals */
-    .modal-overlay { 
-        position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); 
-        backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; 
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.4);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 1rem;
     }
-    .modal-box { background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 400px; }
 
-    @media (max-width: 480px) {
-        .inline-form { flex-direction: column; align-items: stretch; }
-        .btn { width: 100%; text-align: center; }
+    .modal-box {
+        background: white;
+        padding: 2rem;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     }
+
+    .btn { padding: 10px 20px; border-radius: 10px; font-weight: 600; display: flex; align-items: center; gap: 8px; border: none; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+    .btn-primary { background: var(--info); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-ghost { background: transparent; color: #64748b; border: 1px solid var(--slate-200); }
+    .btn-ghost:hover { background: var(--slate-50); }
+    .btn-danger { background: var(--danger); color: white; }
+
+    /* Dropdown Component */
+    .export-dropdown { position: relative; display: inline-block; }
+    .dropdown-menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 110%;
+        background: white;
+        min-width: 200px;
+        border-radius: 12px;
+        border: 1px solid var(--slate-200);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        z-index: 100;
+        overflow: hidden;
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        color: var(--primary);
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: background 0.2s;
+        border-bottom: 1px solid var(--slate-50);
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: var(--slate-50); color: var(--success); }
 </style>
 
 <div class="memo-container">
-    <div style="margin-bottom: 2rem;">
-        <h1 style="margin:0; font-size: 1.5rem; color: #1e293b;">Daily Cash Ledger</h1>
-        <p style="margin:4px 0 0; color: #64748b; font-size: 0.9rem;">Officer: {{ request.user.get_full_name|default:request.user.username }}</p>
+    <div class="page-header">
+        <div>
+            <h1 style="margin:0; font-weight: 800; color: var(--primary);">Daily Cash Ledger</h1>
+            <p style="color: #64748b; font-size: 0.85rem; margin-top: 4px;">Verified Accounting for Krishibhavan Staff</p>
+        </div>
+        <span class="badge" style="background: var(--slate-200); color: #475569;">{{ today|date:"l, d M Y" }}</span>
     </div>
 
-    <div class="action-bar {% if not today_memo %}open{% elif not today_memo.is_closed %}active{% else %}closed{% endif %}">
-        <div class="action-info">
+    <div class="status-card {% if not today_memo %}open{% elif not today_memo.is_closed %}active{% else %}closed{% endif %}">
+        <div class="status-info">
             {% if not today_memo %}
-                <h3>🌅 Morning Opening</h3>
+                <h3>
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M440-760v-160h80v160h-80Zm266 110-55-55 112-115 56 57-113 113Zm54 210v-80h160v80H760ZM440-40v-160h80v160h-80ZM254-652 140-763l57-56 113 113-56 54Zm508 512L651-255l54-54 114 110-57 59ZM40-440v-80h160v80H40Zm157 300-56-57 112-112 29 27 29 28-114 114Zm113-170q-70-70-70-170t70-170q70-70 170-70t170 70q70 70 70 170t-70 170q-70 70-170 70t-170-70Zm283-57q47-47 47-113t-47-113q-47-47-113-47t-113 47q-47 47-47 113t47 113q47 47 113 47t113-47ZM480-480Z"/></svg>
+                    Opening Session</h3>
                 <p>Set initial cash balance to begin transactions.</p>
             {% elif not today_memo.is_closed %}
-                <h3>🌇 End of Day</h3>
+                <h3>
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M240-160h480v-400H240v400Zm296.5-143.5Q560-327 560-360t-23.5-56.5Q513-440 480-440t-56.5 23.5Q400-393 400-360t23.5 56.5Q447-280 480-280t56.5-23.5ZM240-160v-400 400Zm0 80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h280v-80q0-83 58.5-141.5T720-920q83 0 141.5 58.5T920-720h-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80h120q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Z"/></svg>
+                    Active Session</h3>
                 <p>Shift started with: <strong>₹{{ today_memo.opening_cash }}</strong></p>
             {% else %}
-                <h3>✅ Shift Completed</h3>
-                <p>Today's records are locked and finalized.</p>
+                <h3>
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm296.5-143.5Q560-327 560-360t-23.5-56.5Q513-440 480-440t-56.5 23.5Q400-393 400-360t23.5 56.5Q447-280 480-280t56.5-23.5ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z"/>
+                    </svg>
+                    Session Finalized</h3>
+                <p>Records are locked and verified for today.</p>
             {% endif %}
         </div>
 
-        <div class="action-form">
+        <div class="status-actions">
             {% if not today_memo %}
-                <form method="POST" class="inline-form">
+                <form method="POST" style="display: flex; gap: 12px;">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="open_day">
-                    <div class="input-box">
+                    <div class="money-input-group">
                         <span>₹</span>
-                        <input type="number" name="amount" step="0.01" required placeholder="Opening Amount">
+                        <input type="number" name="amount" step="0.01" required placeholder="0.00">
                     </div>
                     <button type="submit" class="btn btn-primary">Open Ledger</button>
                 </form>
             {% elif not today_memo.is_closed %}
-                <form method="POST" class="inline-form" onsubmit="handleCloseSubmit(event)">
+                <form method="POST" style="display: flex; gap: 10px;" onsubmit="handleCloseSubmit(event)">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="close_day">
-                    <div class="input-box">
+                    <div class="money-input-group">
                         <span>₹</span>
-                        <input type="number" name="amount" id="closingInput" step="0.01" placeholder="Final Cash Count" required>
+                        <input type="number" name="amount" id="closingInput" step="0.01" placeholder="Closing Cash" required>
                     </div>
-                    <button type="submit" class="btn btn-success">Close Day</button>
-                    <button type="button" class="btn btn-outline" onclick="openEditModal()">✏️ Edit</button>
+                    <button type="submit" class="btn btn-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+                        Close Day</button>
+                    <button type="button" class="btn btn-ghost" onclick="openEditModal()">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#434343"><path d="M160-400v-80h280v80H160Zm0-160v-80h440v80H160Zm0-160v-80h440v80H160Zm360 560v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q8 9 12.5 20t4.5 22q0 11-4 22.5T863-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z"/></svg>
+                        Edit opening</button>
                 </form>
             {% else %}
-                <div style="display: flex; gap: 12px; align-items: center; justify-content: center;">
-                    <span style="color: var(--success); font-weight: 800; font-size: 1.1rem;">₹{{ today_memo.closing_cash }}</span>
-                    <button class="btn btn-outline" disabled>🔒 Locked</button>
+                <div style="text-align: right;">
+                    <span style="display: block; font-size: 1.25rem; font-weight: 800; color: var(--success);">₹{{ today_memo.closing_cash }}</span>
+                    <span style="font-size: 0.7rem; color: var(--success); font-weight: 700;">FINALIZED</span>
                 </div>
             {% endif %}
         </div>
     </div>
 
-    <div class="table-controls">
-        <form method="GET" class="filter-group">
-            <input type="text" name="q" placeholder="Search Date..." value="{{ request.GET.q }}">
-            <select name="range">
-                <option value="full">Full History</option>
-                <option value="3m" {% if request.GET.range == '3m' %}selected{% endif %}>Last 3 Months</option>
-                <option value="6m" {% if request.GET.range == '6m' %}selected{% endif %}>Last 6 Months</option>
-            </select>
-            <button type="submit" class="btn btn-primary">Filter</button>
-        </form>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1rem; font-weight: 700; color: var(--primary);">Accounting History</h2>
+        
+        <div class="export-dropdown">
+            <button type="button" class="btn btn-ghost" onclick="toggleExportMenu()">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#48752C"><path d="M260-160q-91 0-155.5-63T40-377q0-78 47-139t123-78q17-72 85-137t145-65q33 0 56.5 23.5T520-716v242l64-62 56 56-160 160-160-160 56-56 64 62v-242q-76 14-118 73.5T280-520h-20q-58 0-99 41t-41 99q0 58 41 99t99 41h480q42 0 71-29t29-71q0-42-29-71t-71-29h-60v-80q0-48-22-89.5T600-680v-93q74 35 117 103.5T760-520q69 8 114.5 59.5T920-340q0 75-52.5 127.5T740-160H260Zm220-358Z"/></svg>
 
-        <a href="?export=1&q={{ request.GET.q }}&range={{ request.GET.range }}" class="btn btn-success">
-            📊 Export Excel
-        </a>
+                <span>Export Report</span>
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"/></svg>
+                        </button>
+            <div id="exportMenu" class="dropdown-menu">
+                <div style="padding: 10px 16px; font-size: 0.65rem; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Range</div>
+                <a href="?export=excel&range=all" class="dropdown-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="m480-240 160-160-56-56-64 64v-168h-80v168l-64-64-56 56 160 160ZM200-640v440h560v-440H200Zm0 520q-33 0-56.5-23.5T120-200v-499q0-14 4.5-27t13.5-24l50-61q11-14 27.5-21.5T250-840h460q18 0 34.5 7.5T772-811l50 61q9 11 13.5 24t4.5 27v499q0 33-23.5 56.5T760-120H200Zm16-600h528l-34-40H250l-34 40Zm264 300Z"/></svg>
+                    All Time</a>
+                <a href="?export=excel&range=1m" class="dropdown-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z"/>
+                    </svg>
+                    Last 30 Days</a>
+                <a href="?export=excel&range=6m" class="dropdown-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Zm280 240q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Zm-188.5-11.5Q280-423 280-440t11.5-28.5Q303-480 320-480t28.5 11.5Q360-457 360-440t-11.5 28.5Q337-400 320-400t-28.5-11.5ZM640-400q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480q17 0 28.5 11.5T680-440q0 17-11.5 28.5T640-400ZM480-240q-17 0-28.5-11.5T440-280q0-17 11.5-28.5T480-320q17 0 28.5 11.5T520-280q0 17-11.5 28.5T480-240Zm-188.5-11.5Q280-263 280-280t11.5-28.5Q303-320 320-320t28.5 11.5Q360-297 360-280t-11.5 28.5Q337-240 320-240t-28.5-11.5ZM640-240q-17 0-28.5-11.5T600-280q0-17 11.5-28.5T640-320q17 0 28.5 11.5T680-280q0 17-11.5 28.5T640-240Z"/></svg>
+                    Last 6 Months</a>
+            </div>
+        </div>
     </div>
 
-    <div class="table-card">
-        <table class="custom-table">
+    <div class="ledger-table-card">
+        <table class="ledger-table">
             <thead>
                 <tr>
                     <th>Date</th>
@@ -181,133 +242,102 @@
             <tbody>
                 {% for memo in page_obj %}
                 <tr>
-                    <td><strong>{{ memo.date|date:"d M Y" }}</strong></td>
-                    <td>₹{{ memo.opening_cash }}</td>
-                    <td>{{ memo.closing_cash|default:"--" }}</td>
-                    <td style="font-weight: 700; color: {% if memo.balance_difference < 0 %}var(--danger){% else %}var(--success){% endif %};">
-                        {% if memo.balance_difference > 0 %}+{% endif %}{{ memo.balance_difference|default:"0.00" }}
+                    <td style="font-weight: 700; color: var(--primary);">{{ memo.date|date:"d M Y" }}</td>
+                    <td style="color: #64748b;">₹{{ memo.opening_cash }}</td>
+                    <td style="font-weight: 600;">{% if memo.closing_cash %}₹{{ memo.closing_cash }}{% else %}--{% endif %}</td>
+                    <td style="font-weight: 800; color: {% if memo.balance_difference < 0 %}var(--danger){% else %}var(--success){% endif %};">
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            {% if memo.balance_difference >= 0 %}
+                            <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 -960 960 960" width="24px" fill="#78A75A"><path d="m136-240-56-56 296-298 160 160 208-206H640v-80h240v240h-80v-104L536-320 376-480 136-240Z"/></svg>  
+                            +{{ memo.balance_difference }}
+                            {% else %}
+                            <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 -960 960 960" width="24px" fill="#BB271A"><path d="M640-240v-80h104L536-526 376-366 80-664l56-56 240 240 160-160 264 264v-104h80v240H640Z"/></svg>    
+                            {{ memo.balance_difference }}
+                            {% endif %}
+                        </div>
                     </td>
                     <td>
-                        {% if memo.is_closed %}
-                            <span class="badge badge-success">Closed</span>
-                        {% else %}
-                            <span class="badge badge-warning">Active</span>
-                        {% endif %}
+                        <span class="badge {% if memo.is_closed %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ memo.is_closed|yesno:"Closed,Active" }}
+                        </span>
                     </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="5" style="text-align: center; padding: 3rem; color: #94a3b8;">No accounting records found.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 
-    {% if page_obj.has_other_pages %}
-    <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 8px;">
-        {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline">Prev</a>
-        {% endif %}
-        <span style="align-self: center; color: #64748b; font-weight: 600; margin: 0 10px;">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-        {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline">Next</a>
-        {% endif %}
-    </div>
-    {% endif %}
-</div>
-
-<div id="editModal" class="modal-overlay">
-    <div class="modal-box">
-        <h3 style="margin-top:0;">Edit Opening Cash</h3>
-        <p style="font-size: 0.85rem; color: #64748b;">Correct the balance set this morning.</p>
-        <form method="POST">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="fix_opening">
-            <div class="input-box" style="margin: 1.5rem 0;">
-                <span>₹</span>
-                <input type="number" name="amount" step="0.01" value="{{ today_memo.opening_cash }}" required>
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-box" style="border-top: 6px solid var(--info);">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem;">
+                <div style="background: #eff6ff; padding: 10px; border-radius: 10px; color: var(--info);">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0000ff"><path d="M160-400v-80h280v80H160Zm0-160v-80h440v80H160Zm0-160v-80h440v80H160Zm360 560v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q8 9 12.5 20t4.5 22q0 11-4 22.5T863-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z"/>
+                    </svg>
+                </div>
+                <h3 style="margin:0;">Adjust Opening Cash</h3>
             </div>
-            <div style="display:flex; gap:10px; justify-content:flex-end;">
-                <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
-                <button type="submit" class="btn btn-success">Update</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div id="confirmModal" class="modal-overlay">
-    <div class="modal-box" style="text-align: center; border-top: 6px solid var(--danger);">
-        <div style="font-size: 3rem; margin-bottom: 0.5rem;">⚠️</div>
-        <h3 style="margin:0 0 10px; color: var(--primary);">Confirm Final Count</h3>
-        <p style="color:#64748b; margin-bottom: 1.5rem;">You are reporting a final cash balance of:</p>
-        <div id="modalAmountDisplay" style="font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-bottom: 1.5rem;">₹0.00</div>
-        
-        <div style="background:#fef2f2; border:1px solid #fee2e2; color:#991b1b; padding:12px; border-radius:8px; font-size:0.8rem; margin-bottom: 1.5rem; text-align: left;">
-            <strong>Note:</strong> Closing the day will lock the ledger. Further changes will require administrator approval.
+            <form method="POST">
+                {% csrf_token %}<input type="hidden" name="action" value="fix_opening">
+                <div class="money-input-group" style="background: var(--slate-50); margin-bottom: 1.5rem; padding: 12px;">
+                    <span>₹</span>
+                    <input type="number" name="amount" step="0.01" value="{{ today_memo.opening_cash }}" required style="width: 100%; font-size: 1.25rem;">
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button type="button" class="btn btn-ghost" style="flex:1; justify-content: center;" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex:1; justify-content: center;">Update</button>
+                </div>
+            </form>
         </div>
+    </div>
 
-        <div style="display:flex; gap:10px;">
-            <button type="button" onclick="closeConfirmModal()" class="btn btn-outline" style="flex:1;">Back</button>
-            <button id="finalConfirmBtn" type="button" class="btn btn-danger" style="flex:1;">Lock Day</button>
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-box" style="border-top: 6px solid var(--danger); text-align: center;">
+            <div style="color: var(--danger); margin-bottom: 1rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" height="48px" viewBox="0 -960 960 960" width="48px" fill="#EA3323"><path d="m40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm330.5-51.5Q520-263 520-280t-11.5-28.5Q497-320 480-320t-28.5 11.5Q440-297 440-280t11.5 28.5Q463-240 480-240t28.5-11.5ZM440-360h80v-200h-80v200Zm40-100Z"/></svg>
+            </div>
+            <h3 style="margin:0 0 8px;">Final Cash Verification</h3>
+            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1.5rem;">Please confirm the physical cash count matches:</p>
+            <div id="modalAmountDisplay" style="font-size: 2.5rem; font-weight: 900; color: var(--primary); margin-bottom: 1.5rem;">₹0.00</div>
+            <div style="display: flex; gap: 12px;">
+                <button type="button" class="btn btn-ghost" style="flex:1; justify-content: center;" onclick="closeConfirmModal()">Back</button>
+                <button id="finalConfirmBtn" type="button" class="btn btn-danger" style="flex:1; justify-content: center;">Lock Ledger</button>
+            </div>
         </div>
     </div>
 </div>
 
 <script>
-    // Logic for the Edit Modal
-    function openEditModal() {
-        document.getElementById("editModal").style.display = "flex";
-    }
-    function closeEditModal() {
-        document.getElementById("editModal").style.display = "none";
+
+    function toggleExportMenu() { document.getElementById("exportMenu").classList.toggle("show"); }
+
+    // Close dropdown if clicked outside
+    window.onclick = function(event) {
+        if (!event.target.closest('.export-dropdown')) {
+            document.getElementById("exportMenu").classList.remove("show");
+        }
     }
 
-    // Logic for the Confirmation/Closing Modal
+    function openEditModal() { document.getElementById("editModal").style.display = "flex"; }
+    function closeEditModal() { document.getElementById("editModal").style.display = "none"; }
+
     let activeForm = null;
-
     function handleCloseSubmit(event) {
-        event.preventDefault(); // Stop form from submitting immediately
+        event.preventDefault();
         activeForm = event.target;
-        
         const amountInput = document.getElementById('closingInput');
-        const displayDiv = document.getElementById('modalAmountDisplay');
-        const modal = document.getElementById('confirmModal');
-
         if (!amountInput.value) return;
-
-        // Convert to Indian Currency Format (₹)
         const amount = parseFloat(amountInput.value);
-        displayDiv.innerText = amount.toLocaleString('en-IN', {
-            maximumFractionDigits: 2,
-            minimumFractionDigits: 2,
-            style: 'currency',
-            currency: 'INR'
-        });
-
-        // Show the confirmation modal
-        modal.style.display = 'flex';
+        document.getElementById('modalAmountDisplay').innerText = amount.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
+        document.getElementById('confirmModal').style.display = 'flex';
     }
+    function closeConfirmModal() { document.getElementById('confirmModal').style.display = 'none'; }
 
-    function closeConfirmModal() {
-        document.getElementById('confirmModal').style.display = 'none';
-    }
-
-    // Event listener for the final "Lock Day" button
-    document.addEventListener('DOMContentLoaded', function() {
-        const finalBtn = document.getElementById('finalConfirmBtn');
-        
-        if (finalBtn) {
-            finalBtn.addEventListener('click', function () {
-                if (activeForm) {
-                    this.innerText = "Locking Ledger...";
-                    this.style.opacity = "0.7";
-                    this.disabled = true;
-                    activeForm.submit(); // Actually send the data to Django
-                }
-            });
+    document.getElementById('finalConfirmBtn').addEventListener('click', function () {
+        if (activeForm) {
+            this.innerText = "Locking...";
+            this.disabled = true;
+            activeForm.submit();
         }
     });
 </script>
-
 {% endblock %}

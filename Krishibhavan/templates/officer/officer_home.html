@@ -3,32 +3,38 @@
 {% block content %}
 <style>
     :root {
-        --primary-bg: #f8fafc;
-        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --primary: #10b981;
+        --primary-dark: #065f46;
+        --bg-slate: #f8fafc;
+        --border-color: #e2e8f0;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
     }
 
     body {
-        background-color: var(--primary-bg);
+        background-color: var(--bg-slate);
+        font-family: 'Inter', sans-serif;
     }
 
     .container {
         max-width: 1200px;
         margin: 0 auto;
-        padding: 2rem 1.5rem;
+        /* padding: 2rem 1.5rem; */
     }
 
-    /* Header Styling */
+    /* Header Update */
     .dashboard-header {
+
         background: white;
-        padding: 2rem 0;
-        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
         margin-bottom: 2rem;
     }
 
-    /* Stats Grid */
+    /* Stats Card Enhancement */
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
         gap: 1.5rem;
         margin-bottom: 2.5rem;
     }
@@ -36,27 +42,44 @@
     .stat-card {
         background: white;
         padding: 1.5rem;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        transition: transform 0.2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .stat-icon-wrapper {
+        padding: 12px;
         border-radius: 12px;
-        box-shadow: var(--card-shadow);
-        border-top: 4px solid #10b981;
-        /* Green accent */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .stat-info {
+        display: flex;
+        flex-direction: column;
     }
 
     .stat-label {
-        color: #64748b;
-        font-size: 0.875rem;
-        font-weight: 600;
-        text-transform: uppercase;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 500;
     }
 
     .stat-value {
-        font-size: 2rem;
-        font-weight: 800;
-        color: #1e293b;
-        margin-top: 0.5rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-main);
     }
 
-    /* Main Content Layout */
+    /* Main Content */
     .main-grid {
         display: grid;
         grid-template-columns: 2fr 1fr;
@@ -65,174 +88,137 @@
 
     .content-card {
         background: white;
-        border-radius: 12px;
-        box-shadow: var(--card-shadow);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
         overflow: hidden;
     }
 
     .card-header {
         padding: 1.25rem 1.5rem;
-        background: #f1f5f9;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid var(--border-color);
         display: flex;
         justify-content: space-between;
         align-items: center;
     }
 
     .card-header h3 {
+        font-size: 1rem;
+        font-weight: 700;
         margin: 0;
-        font-size: 1.1rem;
-        color: #334155;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
-    /* User List Styling */
-    .user-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
+    /* Button Styling */
+    .btn-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        text-decoration: none;
+        color: var(--text-main);
+        font-weight: 500;
+        margin-bottom: 10px;
+        transition: all 0.2s;
     }
 
-    .user-item {
+    .btn-link:hover {
+        background: #f0fdf4;
+        border-color: var(--primary);
+        color: var(--primary-dark);
+    }
+
+    /* Security Alert Styling */
+    .security-banner {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
         padding: 1rem 1.5rem;
-        border-bottom: 1px solid #f1f5f9;
+        border-radius: 12px;
+        margin-bottom: 2rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
     }
 
-    .user-item:last-child {
-        border-bottom: none;
+    @media (max-width: 992px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
     }
-
-    .user-info strong {
-        color: #1e293b;
-        display: block;
-    }
-
-    .user-info small {
-        color: #64748b;
-    }
-
-    .status-pill {
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        background: #dcfce7;
-        color: #166534;
-    }
-
-    /* Quick Links */
-    .quick-links {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 1.5rem;
-    }
-
-    .btn-link {
-        display: block;
-        padding: 12px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        text-decoration: none;
-        color: #475569;
-        font-weight: 500;
-        transition: 0.2s;
-    }
-
-    .btn-link:hover {
-        background: #eff6ff;
-        border-color: #3b82f6;
-        color: #1d4ed8;
-    }
-    /* Responsive Layout Adjustments */
-@media (max-width: 992px) {
-    /* Stack the main content and sidebar */
-    .main-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .container {
-        padding: 1rem;
-    }
-}
-/* Custom Responsive Grid for Stats */
-@media (max-width: 768px) {
-    .stats-grid {
-        display: grid !important;
-        /* Force exactly two equal columns */
-        grid-template-columns: 1fr 1fr !important; 
-        gap: 12px !important;
-    }
-
-    /* Make the first two cards compact to save height */
-    .stat-card {
-        padding: 1rem !important;
-    }
-
-    .stat-value {
-        font-size: 1.2rem !important;
-    }
-
-    /* Target the 3rd card (Visits) to go full width on the bottom row */
-    .stat-card:nth-child(3) {
-        grid-column: span 2;
-        /* Optional: Keep it slightly taller if it's a primary action */
-        padding: 1.2rem !important;
-    }
-}
-
-/* Desktop View (Keep original 3-column layout) */
-@media (min-width: 769px) {
-    .stats-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
 </style>
 
 <div class="dashboard-header">
     <div class="container">
-        <h1 style="margin:0; font-size: 1.75rem; color: #1e293b;">Officer Home</h1>
-        <p style="margin: 0.5rem 0 0; color: #64748b;">Welcome, {{ user.get_full_name|default:user.username }} •
-            Krishibhavan Portal</p>
+        <h1 style="margin:0; font-weight: 800; color: var(--text-main);">
+            {% if request.user.role == "sub_officer" %}
+            Sub-Officer Dashboard
+            {% else %}
+            Officer Dashboard
+            {% endif %}
+        </h1>
+        <p style="margin: 0.5rem 0 0; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#1E124A">
+                <path
+                    d="M531-501q21-21 21-51t-21-51q-21-21-51-21t-51 21q-21 21-21 51t21 51q21 21 51 21t51-21Zm-51 310q119-107 179.5-197T720-549q0-105-68.5-174T480-792q-103 0-171.5 69T240-549q0 71 60.5 161T480-191Zm0 95Q323-227 245.5-339.5T168-549q0-134 89-224.5T480-864q133 0 222.5 90.5T792-549q0 97-77 209T480-96Zm0-456Z" />
+            </svg>
+            Nedumkunnam Krishibhavan
+        </p>
     </div>
 </div>
 
 <div class="container">
     {% if not mfa_enabled %}
-    <div class="alert-card"
-        style="background: #fff5f5; border-left: 4px solid #f87171; padding: 1rem; border-radius: 8px; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
-        <span style="color: #991b1b;">🛡️ <strong>Security Tip:</strong> Enable 2FA to secure farmer data.</span>
-        <a href="{% url 'mfa_activate_totp' %}" style="color: #b91c1c; font-weight: 600; text-decoration: none;">Enable
+    <div class="security-banner">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#F19E39">
+                <path
+                    d="M543.52-518q4.48-8 6.48-16.54t2-17.53q0-29.67-21.25-50.8Q509.5-624 479.95-624q-8.95 0-17.45 2.5t-16.5 6.93L543.52-518ZM744-317l-54-55q15-35 22.5-71.5T720-515v-179l-240-92-148 56-56-55 204-79 312 120v229q0 50.32-12 99.66Q768-366 744-317Zm25 228L660-198q-36 36-81.5 62T480-96q-137-35-224.5-153T168-515v-175l-78-78 51-51 679 679-51 51ZM433-425Zm49-154Zm-2 408q38-13 70.5-33t57.5-46L498-360h-76l11-65-193-193v103q0 116.45 65.5 211.72Q371-208 480-171Z" />
+            </svg>
+            <span style="color: #92400e; font-weight: 500;">Enable Two-Factor Authentication to secure sensitive portal
+                data.</span>
+        </div>
+        <a href="{% url 'mfa_activate_totp' %}" style="color: #92400e; font-weight: 700; text-decoration: none;">Setup
             Now →</a>
     </div>
     {% endif %}
+
     <div class="stats-grid">
-        <div class="stat-card" style="border-top-color: #f59e0b;">
-            <div class="stat-label" style="font-size: 0.7rem;">Cashmemo</div>
-            <div class="stat-value">
-                {% if today_memo and today_memo.is_closed %}
-                    <span style="color: #059669; font-size: 0.95rem;">✅ Closed</span>
-                {% else %}
-                    <span style="color: #d97706; font-size: 0.95rem;">⏳ Active</span>
-                {% endif %}
+        <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background: #fff7ed; color: #f59e0b;">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+                    fill="#F19E39">
+                    <path
+                        d="M560-440q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM280-320q-33 0-56.5-23.5T200-400v-320q0-33 23.5-56.5T280-800h560q33 0 56.5 23.5T920-720v320q0 33-23.5 56.5T840-320H280Zm80-80h400q0-33 23.5-56.5T840-480v-160q-33 0-56.5-23.5T760-720H360q0 33-23.5 56.5T280-640v160q33 0 56.5 23.5T360-400Zm440 240H120q-33 0-56.5-23.5T40-240v-440h80v440h680v80ZM280-400v-320 320Z" />
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-label">Daily Cashmemo</span>
+                <span class="stat-value" style="font-size: 1.1rem;">
+                    {% if today_memo and today_memo.is_closed %}
+                    <span style="color: #059669;">Closed</span>
+                    {% else %}
+                    <span style="color: #d97706;">Active Session</span>
+                    {% endif %}
+                </span>
             </div>
         </div>
-    
-        <div class="stat-card" style="border-top-color: #10b981;">
-            <div class="stat-label" style="font-size: 0.7rem;">Farmers</div>
-            <div class="stat-value">{{ total_farmers|default:"0" }}</div>
-        </div>
-    
-        <div class="stat-card" style="border-top-color: #f97316;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <div class="stat-label">Today's Visits</div>
-                    <div class="stat-value" style="margin-top: 2px;">{{ pending_visits|default:"0" }}</div>
-                </div>
+
+       
+        <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background: #eff6ff; color: #3b82f6;">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+                    fill="#255290">
+                    <path
+                        d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v255l-80 80v-175H200v400h248l80 80H200Zm0-560h560v-80H200v80Zm0 0v-80 80ZM662-60 520-202l56-56 85 85 170-170 56 57L662-60Z" />
+                </svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-label">Today's Visits</span>
+                <span class="stat-value">{{ pending_visits.count|default:"0" }}</span>
             </div>
         </div>
     </div>
@@ -240,34 +226,75 @@
     <div class="main-grid">
         <div class="content-card">
             <div class="card-header">
-                <h3>🆕 Recently Registered Users</h3>
-                <a href="#" style="font-size: 0.85rem; color: #3b82f6; text-decoration: none;">View All</a>
+                <h3>
+                    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px"
+                        fill="#000000">
+                        <path
+                            d="M720-400v-120H600v-80h120v-120h80v120h120v80H800v120h-80ZM247-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm80-80h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q440-607 440-640t-23.5-56.5Q393-720 360-720t-56.5 23.5Q280-673 280-640t23.5 56.5Q327-560 360-560t56.5-23.5ZM360-640Zm0 400Z" />
+                    </svg>
+                    Recent Registrations
+                </h3>
+                <a href="#"
+                    style="font-size: 0.85rem; color: var(--primary); font-weight: 600; text-decoration: none;">View
+                    All</a>
             </div>
-            <ul class="user-list">
+            <ul class="user-list" style="list-style:none; padding:0; margin:0;">
                 {% for recent_user in recent_users %}
-                <li class="user-item">
-                    <div class="user-info">
-                        <strong>{{ recent_user.get_full_name|default:recent_user.username }}</strong>
-                        <small>Joined: {{ recent_user.date_joined|date:"d M Y" }}</small>
+                <li
+                    style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--bg-slate); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-weight: 600; color: var(--text-main); display: block;">{{recent_user.get_full_name|default:recent_user.username }}</span>
+                        <small style="color: var(--text-muted);">Registered: {{ recent_user.date_joined|date:"d M Y"}}</small>
                     </div>
-                    <span class="status-pill">New</span>
+                    <span
+                        style="background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Farmer</span>
                 </li>
                 {% empty %}
-                <li class="user-item">No new registrations found.</li>
+                <li style="padding: 2rem; text-align: center; color: var(--text-muted);">No new registrations today.
+                </li>
                 {% endfor %}
             </ul>
         </div>
 
         <div class="content-card">
             <div class="card-header">
-                <h3>⚡ Quick Actions</h3>
+                <h3>
+                    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px"
+                        fill="#000000">
+                        <path
+                            d="m280-80 160-300-320-40 480-460h80L520-580l320 40L360-80h-80Zm222-247 161-154-269-34 63-117-160 154 268 33-63 118Zm-22-153Z" />
+                    </svg>
+                    Quick Actions
+                </h3>
             </div>
-            <div class="quick-links">
-                <a href="{% url 'officer:cash-memo' %}" class="btn-link">💰 Daily Cash Ledger</a>
-                <a href="{% url 'officer:farmer-list' %}" class="btn-link">🚜 Farmer Registration</a>
-                <a href="{% url 'officer:schedule-visit' %}" class="btn-link">📅 Schedule Field Visit</a>
+            <div style="padding: 1.5rem;">
+                <a href="{% url 'officer:cash-memo' %}" class="btn-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="24px"
+                        fill="#F19E39">
+                        <path
+                            d="M200-200v-560 560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v100h-80v-100H200v560h560v-100h80v100q0 33-23.5 56.5T760-120H200Zm320-160q-33 0-56.5-23.5T440-360v-240q0-33 23.5-56.5T520-680h280q33 0 56.5 23.5T880-600v240q0 33-23.5 56.5T800-280H520Zm280-80v-240H520v240h280Zm-117.5-77.5Q700-455 700-480t-17.5-42.5Q665-540 640-540t-42.5 17.5Q580-505 580-480t17.5 42.5Q615-420 640-420t42.5-17.5Z" />
+                    </svg>
+                    Daily Cash Ledger
+                </a>
+                <a href="{% url 'officer:farmer-list' %}" class="btn-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+                        fill="#314D1C">
+                        <path
+                            d="M440-120v-319q-64 0-123-24.5T213-533q-45-45-69-104t-24-123v-80h80q63 0 122 24.5T426-746q31 31 51.5 68t31.5 79q5-7 11-13.5t13-13.5q45-45 104-69.5T760-720h80v80q0 64-24.5 123T746-413q-45 45-103.5 69T520-320v200h-80Zm0-400q0-48-18.5-91.5T369-689q-34-34-77.5-52.5T200-760q0 48 18 92t52 78q34 34 78 52t92 18Zm80 120q48 0 91.5-18t77.5-52q34-34 52.5-78t18.5-92q-48 0-92 18.5T590-569q-34 34-52 77.5T520-400Zm0 0Zm-80-120Z" />
+                    </svg>
+                    Farmer Management
+                </a>
+                <a href="{% url 'officer:schedule-visit' %}" class="btn-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
+                        fill="#1E124A">
+                        <path
+                            d="M620-163 450-333l56-56 114 114 226-226 56 56-282 282Zm220-397h-80v-200h-80v120H280v-120h-80v560h240v80H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h167q11-35 43-57.5t70-22.5q40 0 71.5 22.5T594-840h166q33 0 56.5 23.5T840-760v200ZM508.5-771.5Q520-783 520-800t-11.5-28.5Q497-840 480-840t-28.5 11.5Q440-817 440-800t11.5 28.5Q463-760 480-760t28.5-11.5Z" />
+                    </svg>
+                    Field Visit Log
+                </a>
             </div>
         </div>
     </div>
 </div>
+
 {% endblock %}

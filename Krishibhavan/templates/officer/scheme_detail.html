@@ -1,14 +1,14 @@
 {% extends "officer/base.html" %}
 
 {% block content %}
-<div style="padding: 2rem; max-width: 100%; margin: 0 auto; font-family: 'Arial', sans-serif;">
+<div style=" max-width: 100%; margin: 0 auto; font-family: 'Arial', sans-serif;">
     
     <div style="background: white; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
         <div>
-            <h1 style="margin:0; color: #132a13; font-size: 1.5rem;">{{ scheme.title }}</h1>
-            <p style="color: #64748b; margin: 4px 0 0 0;">Management Portal | Appendix II Format</p>
+            <h1 style="margin:0; color: #132a13; font-size: 1.5rem;">Scheme Name: {{ scheme.title }}</h1>
+            <p style="color: #64748b; margin: 4px 0 0 0;">Management Portal <br> Appendix II Format</p>
         </div>
-        <a href="{% url 'officer:scheme-export' scheme.pk %}" style="background: #1e293b; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">Export to Excel</a>
+        <a href="{% url 'officer:scheme-export' scheme.pk %}" style="background: #1e293b; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">Export</a>
     </div>
 
     <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 2px dashed #cbd5e1; margin-bottom: 2rem; display: flex; gap: 20px; justify-content: center; align-items: center; flex-wrap: wrap;">

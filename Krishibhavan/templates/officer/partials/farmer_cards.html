@@ -180,29 +180,34 @@
         </div>
 
         <div class="cell-actions">
-            <button class="action-btn-edit" onclick="openEditModal(
-                '{{ farmer.id }}', 
-                '{{ farmer.user.first_name|escapejs }}', 
-                '{{ farmer.user.last_name|escapejs }}', 
-                '{{ farmer.phone }}', 
-                '{{ farmer.age|default:"" }}',  '{{ farmer.caste }}', 
-                '{{ farmer.address|escapejs }}'
-            )" title="Edit Farmer">
+            {% if request.user.role == "sub_officer" %}
+            -------
+            {% else %}
+            <button class="action-btn-edit" 
+        onclick="openEditModal(
+            '{{ farmer.id }}', 
+            '{{ farmer.user.first_name|escapejs }}', 
+            '{{ farmer.user.last_name|escapejs }}', 
+            '{{ farmer.user.email|escapejs }}',  
+            '{{ farmer.phone }}', 
+            '{{ farmer.age }}', 
+            '{{ farmer.caste }}', 
+            '{{ farmer.address|escapejs }}'
+        )" title="Edit Farmer">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                 </svg>
             </button>
 
-            <button class="action-btn-delete" 
-            hx-post="{% url 'officer:delete-farmer' farmer.id %}" 
-            hx-target="#farmer-results"
-            data-farmer-name="{{ farmer.user.get_full_name|default:farmer.user.username }}"
-            title="Delete Farmer">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-        </svg>
-    </button>
+            <button class="action-btn-delete" hx-post="{% url 'officer:delete-farmer' farmer.id %}"
+                hx-target="#farmer-results"
+                data-farmer-name="{{ farmer.user.get_full_name|default:farmer.user.username }}" title="Delete Farmer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+            </button>
+            {% endif %}
         </div>
     </div>
     {% empty %}
@@ -211,61 +216,70 @@
     </div>
     {% endfor %}
 </div>
-<div id="deleteConfirmModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index:2000; align-items:center; justify-content:center;">
-    <div style="background:white; padding:2rem; border-radius:12px; width:95%; max-width:400px; text-align:center; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
-        <div style="background:#fee2e2; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem;">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>
+<div id="deleteConfirmModal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index:2000; align-items:center; justify-content:center;">
+    <div
+        style="background:white; padding:2rem; border-radius:12px; width:95%; max-width:400px; text-align:center; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
+        <div
+            style="background:#fee2e2; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem;">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+                <path
+                    d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />
+            </svg>
         </div>
-        
+
         <h2 style="margin:0 0 0.5rem; font-size:1.25rem; color:#1e293b;">Confirm Deletion</h2>
         <p style="color:#64748b; font-size:0.9rem; margin-bottom:1.5rem;">
-            Are you sure you want to delete <strong id="delete-farmer-name" style="color:#1e293b;"></strong>? 
+            Are you sure you want to delete <strong id="delete-farmer-name" style="color:#1e293b;"></strong>?
             This will permanently remove their agricultural and user records.
         </p>
-        
+
         <div style="display:flex; gap:12px;">
-            <button id="confirm-delete-btn" style="flex:1; background:#dc2626; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:600;">Yes, Delete</button>
-            <button onclick="closeDeleteModal()" style="flex:1; background:#f1f5f9; color:#475569; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:600;">Cancel</button>
+            <button id="confirm-delete-btn"
+                style="flex:1; background:#dc2626; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:600;">Yes,
+                Delete</button>
+            <button onclick="closeDeleteModal()"
+                style="flex:1; background:#f1f5f9; color:#475569; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:600;">Cancel</button>
         </div>
     </div>
 </div>
 <script>
-   // 1. Intercept HTMX Delete Requests
-document.body.addEventListener('htmx:confirm', function(evt) {
-    // Check if the clicked button has the delete class
-    if (evt.target.classList.contains('action-btn-delete')) {
-        evt.preventDefault(); // Stop the automatic browser alert
-        
-        const farmerName = evt.target.getAttribute('data-farmer-name');
-        document.getElementById('delete-farmer-name').innerText = farmerName;
-        
-        // Show our custom modal
-        document.getElementById('deleteConfirmModal').style.display = 'flex';
-        
-        // Wait for user to click "Yes, Delete"
-        document.getElementById('confirm-delete-btn').onclick = function() {
-            document.getElementById('deleteConfirmModal').style.display = 'none';
-            evt.detail.issueRequest(); // Resume the HTMX request
-        };
+    // 1. Intercept HTMX Delete Requests
+    document.body.addEventListener('htmx:confirm', function (evt) {
+        // Check if the clicked button has the delete class
+        if (evt.target.classList.contains('action-btn-delete')) {
+            evt.preventDefault(); // Stop the automatic browser alert
+
+            const farmerName = evt.target.getAttribute('data-farmer-name');
+            document.getElementById('delete-farmer-name').innerText = farmerName;
+
+            // Show our custom modal
+            document.getElementById('deleteConfirmModal').style.display = 'flex';
+
+            // Wait for user to click "Yes, Delete"
+            document.getElementById('confirm-delete-btn').onclick = function () {
+                document.getElementById('deleteConfirmModal').style.display = 'none';
+                evt.detail.issueRequest(); // Resume the HTMX request
+            };
+        }
+    });
+
+    function closeDeleteModal() {
+        document.getElementById('deleteConfirmModal').style.display = 'none';
     }
-});
 
-function closeDeleteModal() {
-    document.getElementById('deleteConfirmModal').style.display = 'none';
-}
+    // 2. Fixed Add Modal (Removed the undefined 'cleanAge' error)
+    function openAddModal() {
+        const modal = document.getElementById('addFarmerModal');
+        // Reset form completely
+        modal.querySelector('form').reset();
 
-// 2. Fixed Add Modal (Removed the undefined 'cleanAge' error)
-function openAddModal() {
-    const modal = document.getElementById('addFarmerModal');
-    // Reset form completely
-    modal.querySelector('form').reset();
-    
-    // Clear hidden fields
-    document.getElementById('edit_farmer_id').value = "";
-    document.getElementById('model_age').value = "";
-    
-    modal.querySelector('h2').innerText = "Register New Farmer";
-    document.getElementById('submit_btn').innerText = "Complete Registration";
-    modal.style.display = 'flex';
-}
+        // Clear hidden fields
+        document.getElementById('edit_farmer_id').value = "";
+        document.getElementById('model_age').value = "";
+
+        modal.querySelector('h2').innerText = "Register New Farmer";
+        document.getElementById('submit_btn').innerText = "Complete Registration";
+        modal.style.display = 'flex';
+    }
 </script>

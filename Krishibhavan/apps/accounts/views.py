@@ -309,12 +309,16 @@ def edit_profile(request):
     })
 
 
+
 def logout_view(request):
+    # 1. Clear any existing messages in the queue (including Allauth's)
     storage = get_messages(request)
+    for _ in storage:
+        pass
     
-    for message in storage:
-        pass 
+    # 2. Mark storage as used so they don't carry over to the next request
+    storage.used = True
     
     logout(request)
 
-    return redirect('farmer:home') 
+    return redirect('farmer:home')
