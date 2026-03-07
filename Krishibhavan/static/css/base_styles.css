@@ -298,7 +298,7 @@ body.app-body {
   }
 
   .brand-text {
-    font-size: 1rem;
+    font-size: 0.85rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

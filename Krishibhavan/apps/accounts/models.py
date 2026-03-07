@@ -1,12 +1,10 @@
-# import barcode
+import barcode
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
-# from barcode.writer import ImageWriter
+from barcode.writer import ImageWriter
 from io import BytesIO
-# from tables import File
 from django.core.files import File
-import qrcode
 from django.utils.translation import gettext_lazy as _
 
 class User(AbstractUser):
@@ -56,5 +54,46 @@ class FarmerProfile(models.Model):
 
         super().save(*args, **kwargs)
 
+    def save(self, *args, **kwargs):
+        if not self.barcode_image and self.phone:
+            try:
+                barcode_data = str(self.phone)
+                COD128 = barcode.get_barcode_class('code128')
+                rv = BytesIO()
+
+                options = {
+                    'module_width': 0.2,
+                    'module_height': 7.0,
+                    'quiet_zone': 1.5,
+                    'write_text': False,
+                }
+
+                # Use the ImageWriter we just uncommented
+                code = COD128(barcode_data, writer=ImageWriter())
+                code.write(rv, options=options)
+                
+                # Rewind the buffer to the beginning so Django can read it
+                rv.seek(0)
+
+                filename = f'barcode_{self.user.username}.png'
+                # Use save=False here to prevent an infinite recursion loop
+                self.barcode_image.save(filename, File(rv), save=False)
+            except Exception as e:
+                print(f"Barcode generation failed: {e}")
+
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.user.username
+
+class FarmerUser(User):
+    class Meta:
+        proxy = True 
+        verbose_name = 'Farmer Login'
+        verbose_name_plural = 'Farmer Logins'
+
+class StaffUser(User):
+    class Meta:
+        proxy = True
+        verbose_name = 'Staff/Admin Login'
+        verbose_name_plural = 'Staff/Admin Logins'

@@ -1,75 +1,49 @@
 {% extends "officer/base.html" %}
 
 {% block content %}
+
 <style>
     :root {
-        --primary-blue: #3182ce;
-        --bg-gray: #f7fafc;
-        --border-gray: #e2e8f0;
-        --text-dark: #2d3748;
+        --primary: #1b4332;
+        --primary-hover: #2d6a4f;
+        --info: #3b82f6;
+        --success: #10b981;
+        --success-bg: #dcfce7;
+        --success-text: #166534;
+        --warning: #f59e0b;
+        --warning-bg: #fef3c7;
+        --warning-text: #92400e;
+        --slate-50: #f8fafc;
+        --slate-100: #f1f5f9;
+        --slate-200: #e2e8f0;
+        --slate-500: #64748b;
+        --slate-700: #334155;
+        --slate-800: #1e293b;
+        --radius-lg: 16px;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     }
 
-    /* Full screen container adjustment */
+    body {
+        background-color: var(--slate-50);
+    }
+
     .schedule-wrapper {
-        padding: 1rem; /* Minimum padding for mobile */
-        min-height: 100vh;
-        background: var(--bg-gray);
+        font-family: 'Inter', system-ui, sans-serif;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
     }
 
-    @media (min-width: 768px) {
-        .schedule-wrapper {
-            padding: 2rem;
-        }
-    }
-
-    /* Visit Card Responsive logic */
-    .visit-card {
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        margin-bottom: 2rem;
-        overflow: hidden;
-        border: 1px solid var(--border-gray);
-    }
-
-    .today-item {
-        display: flex;
-        flex-direction: column; /* Stack on mobile */
-        gap: 1rem;
-        padding: 1.25rem;
-        border-bottom: 1px solid #edf2f7;
-    }
-
-    @media (min-width: 640px) {
-        .today-item {
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: center;
-        }
-    }
-
-    /* Table Responsiveness: Horizontal Scroll */
-    .table-container {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .custom-table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 500px; /* Force scroll on very small screens */
-    }
-
-    /* Header adjustments */
+    /* --- Page Header --- */
     .page-header {
         display: flex;
         flex-direction: column;
-        gap: 1rem;
-        margin-bottom: 2rem;
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
     }
 
-    @media (min-width: 640px) {
+    @media (min-width: 768px) {
         .page-header {
             flex-direction: row;
             justify-content: space-between;
@@ -77,168 +51,414 @@
         }
     }
 
-    /* Modal Mobile Adjustments */
-    .modal-overlay {
-        display: none;
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0,0,0,0.6);
-        z-index: 1000;
-        align-items: center; justify-content: center;
-        padding: 1rem; /* Space for modal on mobile */
-    }
-    .modal-content {
+    .header-title { margin: 0; font-weight: 800; color: var(--slate-800); font-size: 1.75rem; letter-spacing: -0.025em; }
+    .header-subtitle { margin: 6px 0 0; color: var(--slate-500); font-size: 0.95rem; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+
+    /* --- Modern Cards --- */
+    .ui-card {
         background: white;
-        padding: 1.5rem;
-        border-radius: 12px;
-        width: 100%;
-        max-width: 450px;
-        box-sizing: border-box;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--slate-200);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 2.5rem;
+        overflow: hidden;
     }
 
-    .form-group { margin-bottom: 1rem; }
-    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #4a5568; }
-    .form-group input, .form-group textarea {
-        width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box;
+    .card-header {
+        background: white;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--slate-200);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .card-title { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--slate-800); }
+
+    /* --- Agenda Section --- */
+    .agenda-card .card-header {
+        background: var(--success-bg);
+        border-bottom-color: #bbf7d0;
+    }
+    
+    .agenda-card .card-title { color: var(--success-text); }
+
+    .today-item {
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--slate-100);
+        transition: background-color 0.2s ease;
+        gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+        .today-item {
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 1.5rem;
+        }
+    }
+
+    .today-item:hover { background-color: #fdfdfd; }
+    .today-item:last-child { border-bottom: none; }
+
+    .time-badge {
+        background: var(--slate-50);
+        border: 1px solid var(--slate-200);
+        padding: 10px 14px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 85px;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .time-label { display: block; font-size: 0.65rem; font-weight: 800; color: var(--slate-500); letter-spacing: 0.05em; margin-bottom: 2px; }
+    .time-value { font-weight: 800; color: var(--slate-800); font-size: 1.1rem; }
+    .time-ampm { font-size: 0.7rem; font-weight: 700; color: var(--slate-500); }
+
+    .visit-purpose { font-weight: 700; color: var(--slate-800); font-size: 1.05rem; line-height: 1.4; display: block; }
+
+    /* --- Activity Log Table --- */
+    .custom-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    
+    .custom-table th {
+        background: var(--slate-50);
+        padding: 14px 24px;
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--slate-500);
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid var(--slate-200);
+    }
+
+    .custom-table td {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--slate-100);
+        vertical-align: middle;
+    }
+
+    .custom-table tbody tr { transition: background-color 0.2s ease; }
+    .custom-table tbody tr:hover { background-color: #fdfdfe; }
+    .custom-table tbody tr:last-child td { border-bottom: none; }
+
+    .log-date { font-weight: 800; color: var(--slate-800); font-size: 1rem; }
+    .log-purpose { display: block; color: var(--slate-800); font-weight: 600; margin-bottom: 4px; font-size: 0.95rem; }
+    .log-meta { color: var(--slate-500); font-size: 0.85rem; display: flex; align-items: center; gap: 6px; }
+
+    /* --- Status Badges --- */
+    .badge {
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .badge-success { background: var(--success-bg); color: var(--success-text); border: 1px solid #bbf7d0; }
+    .badge-pending { background: var(--warning-bg); color: var(--warning-text); border: 1px solid #fde68a; }
+
+    /* --- Buttons --- */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btn-primary { 
+        background: var(--primary); 
+        color: white; 
+        box-shadow: 0 4px 6px -1px rgba(27, 67, 50, 0.2);
+    }
+    .btn-primary:hover { 
+        background: var(--primary-hover); 
+        transform: translateY(-1px);
+        box-shadow: 0 6px 8px -1px rgba(27, 67, 50, 0.3);
+    }
+
+    .btn-outline { 
+        background: white; 
+        border: 1px solid var(--slate-200); 
+        color: var(--slate-700); 
+    }
+    .btn-outline:hover { 
+        background: var(--slate-50); 
+        border-color: var(--slate-500); 
     }
 
     .btn-full { width: 100%; }
     @media (min-width: 640px) { .btn-full { width: auto; } }
+
+    /* --- Pagination --- */
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        padding: 1.5rem;
+        background: white;
+        border-top: 1px solid var(--slate-200);
+    }
+
+    .page-indicator {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--slate-700);
+        background: var(--slate-50);
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--slate-200);
+    }
+
+    .btn-page {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        background: white;
+        border: 1px solid var(--slate-200);
+        color: var(--slate-700);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+    .btn-page:hover { background: var(--slate-50); color: var(--primary); border-color: var(--primary); }
+
+    /* --- Modals --- */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 1rem;
+    }
+
+    .modal-box {
+        background: white;
+        padding: 2.5rem;
+        border-radius: var(--radius-lg);
+        width: 100%;
+        max-width: 500px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        transform: translateY(0);
+        animation: modalSlideIn 0.3s ease-out forwards;
+    }
+
+    @keyframes modalSlideIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--slate-700);
+        margin-bottom: 8px;
+    }
+
+    .form-group input, .form-group textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--slate-200);
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: var(--slate-800);
+        transition: all 0.2s;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus, .form-group textarea:focus { 
+        outline: none; 
+        border-color: var(--info); 
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); 
+    }
+
+    .modal-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 2rem;
+    }
+    @media (min-width: 480px) {
+        .modal-actions { flex-direction: row; }
+        .modal-actions .btn { flex: 1; }
+    }
 </style>
 
 <div class="schedule-wrapper">
+    
     <div class="page-header">
         <div>
-            <h1 style="margin:0; font-size: 1.75rem; color: var(--text-dark);">Field Visit Schedule</h1>
-            <p style="margin: 4px 0 0; color: #718096; font-size: 0.9rem;">Organize land inspections and farmer visits.</p>
+            <h1 class="header-title">Field Visit Schedule</h1>
+            <p class="header-subtitle">
+               Land Inspections & Farmer Consultations
+            </p>
         </div>
-        <button class="btn btn-primary btn-full" onclick="openVisitModal()" style="background: var(--primary-blue); color: white; padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600;">
-            + Add New Visit
+        <button class="btn btn-primary btn-full" onclick="openVisitModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M680-80v-120H560v-80h120v-120h80v120h120v80H760v120h-80Zm-480-80q-33 0-56.5-23.5T120-240v-480q0-33 23.5-56.5T200-800h40v-80h80v80h240v-80h80v80h40q33 0 56.5 23.5T760-720v244q-20-3-40-3t-40 3v-84H200v320h280q0 20 3 40t11 40H200Zm0-480h480v-80H200v80Zm0 0v-80 80Z"/></svg>
+            Schedule Visit
         </button>
     </div>
 
-    <div class="visit-card" style="border-left: 6px solid var(--primary-blue);">
-        <div style="background: #ebf8ff; padding: 1rem 1.25rem; border-bottom: 1px solid #bee3f8;">
-            <h3 style="color: #2c5282; margin: 0; font-size: 1rem;">📅 Today's Appointments ({{ todays_visits|length }})</h3>
+    <div class="ui-card agenda-card">
+        <div class="card-header">
+            <h3 class="card-title">Today's Agenda ({{ todays_visits|length }})</h3>
         </div>
         <div>
             {% for visit in todays_visits %}
             <div class="today-item">
-                <div>
-                    <span style="font-weight: 700; font-size: 1.05rem; color: var(--text-dark); display: block;">{{ visit.purpose|truncatechars:50 }}</span>
-                    <div style="display: flex; gap: 12px; margin-top: 6px;">
-                        <small style="color: #718096;">🕒 {{ visit.visit_time|time:"h:i A" }}</small>
-                        <small style="color: #3182ce; font-weight: 600;">📍 Ward {{ visit.farmer.ward|default:"N/A" }}</small>
-                    </div>
+                <div class="time-badge">
+                    <span class="time-label">TIME</span>
+                    <span class="time-value">{{ visit.visit_time|time:"h:i" }}</span>
+                    <span class="time-ampm">{{ visit.visit_time|time:"A" }}</span>
                 </div>
-                <div>
-                    <button class="btn btn-success" style="background: #38a169; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%;">
-                        Mark Done
-                    </button>
+                <div style="flex: 1;">
+                    <span class="visit-purpose">{{ visit.purpose|truncatechars:80 }}</span>
                 </div>
             </div>
             {% empty %}
-            <div style="padding: 4rem 1rem; text-align: center;">
-                <span style="font-size: 2rem;">☕</span>
-                <p style="color: #a0aec0; margin-top: 10px;">Your schedule is clear for today.</p>
+            <div style="padding: 4rem 2rem; text-align: center; color: var(--slate-500);">
+                <svg xmlns="http://www.w3.org/2000/svg" height="48px" viewBox="0 -960 960 960" width="48px" fill="#cbd5e1" style="margin-bottom: 1rem;"><path d="M160-120v-66.67h640V-120H160Zm154-146.67q-64 0-109-44.66Q160-356 160-420v-420h653.33q27.5 0 47.09 19.58Q880-800.83 880-773.33v146.66q0 27.5-19.58 47.09Q840.83-560 813.33-560h-90.66v140q0 64-45 108.67-45 44.66-109 44.66H314Zm0-66.66h254.65q35.02 0 61.18-26.17Q656-385.67 656-420v-353.33H226.67V-420q0 34.33 26.5 60.5T314-333.33Zm408.67-293.34h90.66v-146.66h-90.66v146.66ZM314-333.33h-87.33H656 314Z"/></svg>
+                <p style="margin: 0; font-size: 1.1rem; font-weight: 500;">No field visits scheduled for today.</p>
+                <p style="margin: 4px 0 0; font-size: 0.9rem;">Enjoy the clear schedule or add a new visit above.</p>
             </div>
             {% endfor %}
         </div>
     </div>
 
-    <div class="visit-card">
-        <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #edf2f7; background: #f8fafc;">
-            <h3 style="margin: 0; color: #4a5569; font-size: 1rem;">🗓️ Monthly Activity Log</h3>
+    <div class="ui-card">
+        <div class="card-header">
+            <h3 class="card-title">Activity History</h3>
         </div>
-        <div class="table-container">
+        <div style="overflow-x: auto;">
             <table class="custom-table">
                 <thead>
-                    <tr style="background: #f1f5f9;">
-                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em; text-align: left;">DATE</th>
-                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em; text-align: left;">OBJECTIVE</th>
-                        <th style="padding: 14px 20px; color: #64748b; font-size: 0.75rem; letter-spacing: 0.05em; text-align: left;">STATUS</th>
+                    <tr>
+                        <th style="width: 15%;">Date</th>
+                        <th style="width: 60%;">Purpose & Location</th>
+                        <th style="width: 25%; text-align: center;">Management</th> </tr>
                     </tr>
                 </thead>
                 <tbody>
                     {% for visit in monthly_visits %}
-                    <tr style="border-bottom: 1px solid #edf2f7;">
-                        <td style="padding: 15px 20px; font-weight: 600; color: var(--text-dark);">{{ visit.visit_date|date:"d M" }}</td>
-                        <td style="padding: 15px 20px; color: #4a5568;">{{ visit.purpose|truncatechars:60 }}</td>
-                        <td style="padding: 15px 20px;">
-                            <span style="padding: 6px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
-                                {% if visit.status == 'completed' %} background: #dcfce7; color: #166534; 
-                                {% else %} background: #fef3c7; color: #92400e; {% endif %}">
-                                {{ visit.get_status_display }}
-                            </span>
+                    <tr>
+                        <td>
+                            <span class="log-date">{{ visit.visit_date|date:"d M" }}</span>
+                        </td>
+                        <td>
+                            <span class="log-purpose">{{ visit.purpose }}</span>
+                            <span class="log-meta">{{ visit.visit_time|time:"h:i A" }}</span>
+                        </td>
+                        <td style="text-align: center;">
+                            <form action="{% url 'officer:delete-visit' visit.id %}" method="POST" 
+                                  onsubmit="return confirm('Permanently delete this visit record?');">
+                                {% csrf_token %}
+                                <button type="submit" style="background: none; border: none; cursor: pointer; color: #ef4444; padding: 8px;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </button>
+                            </form>
                         </td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="3" style="padding: 3rem; text-align: center; color: #a0aec0;">No field activities recorded this month.</td></tr>
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 3rem; color: var(--slate-500);">
+                            No historical records found.
+                        </td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
         {% if monthly_visits.has_other_pages %}
-        <div style="display: flex; justify-content: center; align-items: center; gap: 15px; padding: 1.5rem; border-top: 1px solid var(--border-gray); background: white;">
-            
+        <div class="pagination-wrapper">
             {% if monthly_visits.has_previous %}
-                <a href="?page={{ monthly_visits.previous_page_number }}" 
-                   style="text-decoration: none; padding: 8px 16px; background: #fff; color: var(--text-dark); border: 1px solid var(--border-gray); border-radius: 8px; font-weight: 600; font-size: 0.9rem;">
-                   &laquo; Previous
+                <a href="?page={{ monthly_visits.previous_page_number }}" class="btn-page">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="M576-240 336-480l240-240 51 51-189 189 189 189-51 51Z"/></svg>
+                    Prev
                 </a>
-            {% else %}
-                <span style="padding: 8px 16px; background: #f7fafc; color: #cbd5e0; border: 1px solid var(--border-gray); border-radius: 8px; font-size: 0.9rem; cursor: not-allowed;">
-                    &laquo; Previous
-                </span>
             {% endif %}
-
-            <div style="font-weight: 700; color: var(--text-dark); font-size: 0.9rem; background: #ebf8ff; padding: 6px 14px; border-radius: 20px; border: 1px solid #bee3f8;">
-                {{ monthly_visits.number }} / {{ monthly_visits.paginator.num_pages }}
+            
+            <div class="page-indicator">
+                Page {{ monthly_visits.number }} of {{ monthly_visits.paginator.num_pages }}
             </div>
 
             {% if monthly_visits.has_next %}
-                <a href="?page={{ monthly_visits.next_page_number }}" 
-                   style="text-decoration: none; padding: 8px 16px; background: #fff; color: var(--text-dark); border: 1px solid var(--border-gray); border-radius: 8px; font-weight: 600; font-size: 0.9rem;">
-                   Next &raquo;
+                <a href="?page={{ monthly_visits.next_page_number }}" class="btn-page">
+                    Next 
+                    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="M522-480 333-669l51-51 240 240-240 240-51-51 189-189Z"/></svg>
                 </a>
-            {% else %}
-                <span style="padding: 8px 16px; background: #f7fafc; color: #cbd5e0; border: 1px solid var(--border-gray); border-radius: 8px; font-size: 0.9rem; cursor: not-allowed;">
-                    Next &raquo;
-                </span>
             {% endif %}
         </div>
         {% endif %}
     </div>
-
 </div>
 
 <div id="visitModal" class="modal-overlay">
-    <div class="modal-content">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-            <h2 style="margin: 0; font-size: 1.25rem;">Schedule Field Visit</h2>
-            <button onclick="closeVisitModal()" style="background: none; border: none; font-size: 1.5rem; color: #a0aec0; cursor: pointer;">&times;</button>
+    <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="background: var(--slate-100); padding: 10px; border-radius: 12px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="28px" viewBox="0 -960 960 960" width="28px" fill="var(--primary)"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z"/></svg>
+                </div>
+                <h2 style="margin: 0; font-size: 1.35rem; font-weight: 800; color: var(--slate-800);">New Field Entry</h2>
+            </div>
+            <button onclick="closeVisitModal()" style="background: none; border: none; cursor: pointer; color: var(--slate-500); padding: 4px; border-radius: 8px; transition: 0.2s;">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="m291-240-51-51 189-189-189-189 51-51 189 189 189-189 51 51-189 189 189 189-51 51-189-189-189 189Z"/></svg>
+            </button>
         </div>
-        
-        
 
         <form method="POST">
             {% csrf_token %}
-            <div class="form-group">
-                <label>Target Date</label>
-                <input type="date" name="visit_date" required>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label>Inspection Date</label>
+                    <input type="date" name="visit_date" required>
+                </div>
+                <div class="form-group">
+                    <label>Arrival Time</label>
+                    <input type="time" name="visit_time" required>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Scheduled Time</label>
-                <input type="time" name="visit_time" required>
+            <div class="form-group" style="margin-top: 0.5rem;">
+                <label>Purpose </label>
+                <textarea name="purpose" rows="4" placeholder="Describe the goal of this visit..." required></textarea>
             </div>
-            <div class="form-group">
-                <label>Purpose / Location</label>
-                <textarea name="purpose" rows="4" placeholder="e.g., Land verification for Farmer #102 at Ward 5" required></textarea>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 1.5rem;">
-                <button type="submit" style="background: var(--primary-blue); color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Confirm Schedule</button>
-                <button type="button" onclick="closeVisitModal()" style="background: #f1f5f9; color: #475569; padding: 12px; border: none; border-radius: 8px; cursor: pointer;">Cancel</button>
+            
+            <div class="modal-actions">
+                <button type="button" onclick="closeVisitModal()" class="btn btn-outline">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#ffffff"><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM565-275q35-35 35-85t-35-85q-35-35-85-35t-85 35q-35 35-35 85t35 85q35 35 85 35t85-35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
+                    Save to Calendar
+                </button>
             </div>
         </form>
     </div>
@@ -247,7 +467,7 @@
 <script>
     function openVisitModal() { 
         document.getElementById('visitModal').style.display = 'flex';
-        document.body.style.overflow = 'hidden'; // Prevent background scroll
+        document.body.style.overflow = 'hidden'; 
     }
     function closeVisitModal() { 
         document.getElementById('visitModal').style.display = 'none';

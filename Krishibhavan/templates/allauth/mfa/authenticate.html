@@ -1,27 +1,32 @@
-{% extends "allauth/layouts/base.html" %}
-
-{% block head_title %}Security Verification{% endblock %}
+{% extends "allauth/base.html" %}
 
 {% block content %}
+<div class="auth-card" style="width: 100%;">
+    <h2 style="text-align: center; color: #205a2c;">🔐 Security Verification</h2>
+    <p style="text-align: center;">Please enter the code from your authenticator app.</p>
 
-<h2 style="text-align:center;">🔐 Two-Factor Authentication</h2>
+    <form method="post" action="{% url 'mfa_authenticate' %}">
+        {% csrf_token %}
+        <div style="margin: 20px 0;">
+            <label for="id_code" style="display:block; font-weight:bold; margin-bottom:10px;">Authenticator Code:</label>
+            <input type="text" name="code" id="id_code" 
+                   style="width: 100%; padding: 15px; font-size: 2rem; letter-spacing: 0.8rem; text-align: center; border: 2px solid #205a2c; border-radius: 10px;" 
+                   placeholder="000000" required>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:12px; background:#205a2c; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">
+            Verify & Sign In
+        </button>
+    </form>
 
-<p style="text-align:center; color:#64748b;">
-Enter the 6-digit code from your authenticator app.
-</p>
+    <hr style="margin: 25px 0; border: 0; border-top: 1px solid #eee;">
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.code }}
-    <button type="submit">Verify</button>
-</form>
-
-<form method="post" action="{% url 'account_logout' %}">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{% url 'account_login' %}">
-    <button type="submit" style="background:#dc2626;">
-        Cancel
-    </button>
-</form>
-
+    <form method="post" action="{% url 'account_logout' %}">
+        {% csrf_token %}
+        {# CRITICAL: Points to your officer login #}
+        <input type="hidden" name="next" value="{% url 'accounts:officer_login' %}">
+        <button type="submit" style="width:100%; background: #dc2626; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight:600;">
+            റദ്ദാക്കുക (Cancel)
+        </button>
+    </form>
+</div>
 {% endblock %}

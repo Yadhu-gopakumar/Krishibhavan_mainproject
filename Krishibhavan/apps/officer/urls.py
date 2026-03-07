@@ -18,6 +18,7 @@ urlpatterns = [
     path('delete-group/<int:farmer_id>/', views.delete_group, name='delete-group'),
 
     path("e-market/", views.emarket_view, name="e-market"),
+    path("delete_kart_item/<int:pk>/", views.delete_kart_item, name="delete-kart-item"),
 
     path("schemes/", views.scheme_list, name="scheme-list"),
     path("crops/", views.crop_list, name="crop-list"),
@@ -26,6 +27,8 @@ urlpatterns = [
     path('schemes/edit/<int:pk>/', views.manage_scheme, name='scheme-edit'),
     path('schemes/delete/<int:pk>/', views.delete_scheme, name='scheme-delete'),
     path('schedule_visit/', views.schedule_visit_view, name='schedule-visit'),
+    path('visit/delete/<int:pk>/', views.delete_field_visit, name='delete-visit'),
+
     path('schemes/<int:pk>/manage/', views.scheme_detail_and_scan, name='scheme-detail'),
     path('schemes/<int:pk>/export/', views.export_scheme_farmers_excel, name='scheme-export'),
     path('schemes/<int:scheme_id>/remove/<int:farmer_id>/', views.remove_farmer_from_scheme, name='remove-farmer'),

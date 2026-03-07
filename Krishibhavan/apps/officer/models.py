@@ -136,13 +136,12 @@ class FieldVisit(models.Model):
     visit_date = models.DateField()
     visit_time = models.TimeField()
     purpose = models.TextField()
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='scheduled')
     
     class Meta:
         ordering = ['visit_date', 'visit_time']
 
     def __str__(self):
-        return f"{self.farmer_name} - {self.visit_date}"
+        return f"{self.officer} -{self.purpose}- {self.visit_date}"
     
 class EnrollmentDetail(models.Model):
     scheme = models.ForeignKey(Scheme, on_delete=models.CASCADE)

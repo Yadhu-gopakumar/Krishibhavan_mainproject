@@ -26,28 +26,31 @@ from allauth.mfa.utils import is_mfa_enabled
 
 
 class AccountAdapter(DefaultAccountAdapter):
+    def is_open_for_signup(self, request):
+        return False # Disables registration globally
 
     def get_login_redirect_url(self, request):
         user = request.user
         role = getattr(user, "role", None)
 
-        # Officer & Subofficer
         if role in ["officer", "subofficer"]:
-
-            # If MFA not enabled → force activation
             if not is_mfa_enabled(user):
                 return reverse("mfa_activate_totp")
-
-            # If enabled → normal officer home
             return reverse("officer:officer-home")
 
-        # Farmer
         if role == "farmer":
             return reverse("farmer:home")
 
-        # Fallback
-        return reverse("account_login")
-
+        return reverse("accounts:login")
+        
+    # --- METHOD TO SILENCE ALLAUTH MESSAGES ---
+    def add_message(self, request, level, message_template, message_context=None, extra_tags=''):
+        """
+        Overrides the default message behavior. 
+        Using 'pass' completely disables Allauth's automatic popups 
+        like 'You have signed out' or 'Successfully signed in'.
+        """
+        pass
 
 class MyMFAAdapter(DefaultMFAAdapter):
 

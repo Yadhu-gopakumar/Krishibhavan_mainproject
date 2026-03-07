@@ -81,16 +81,16 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
 
-    'Krishibhavan.middleware.ForceDefaultLanguageMiddleware',
-
-    'django.middleware.common.CommonMiddleware',
     'django.middleware.locale.LocaleMiddleware',
-
+    'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+
+    'apps.accounts.middleware.ForceDefaultLanguageMiddleware',
+
 ]
 
 ROOT_URLCONF = 'Krishibhavan.urls'
@@ -104,34 +104,26 @@ AUTHENTICATION_BACKENDS = [
 
 MFA_SUPPORTED_TYPES = ['totp']
 MFA_TOTP_ISSUER = "nk-krishibhavan"
-# ACCOUNT_ADAPTER = 'apps.accounts.adapters.MyRoleBasedAdapter'
-# settings.py
+
+
 ACCOUNT_ALLOW_ASYNC_UNAUTHENTICATED_ACCESS = True # Helpful for HTMX flows
 ACCOUNT_ALLOW_REGISTRATION = False
-# settings.py
+
 LOGIN_REDIRECT_URL = "accounts.account_redirect_view"
 LOGIN_URL = '/accounts/login/'
-# If you don't want officers to have to click a link in an email to login:
+ACCOUNT_LOGIN_URL = '/accounts/login/' 
+ACCOUNT_LOGOUT_REDIRECT_URL = 'accounts:officer_login'
+
 ACCOUNT_EMAIL_VERIFICATION = "none" 
 
-# Ensure this is the correct path to your adapter
-# ACCOUNT_ADAPTER = 'apps.accounts.adapters.AccountAdapter'
 ACCOUNT_ADAPTER = "apps.accounts.adapters.AccountAdapter"
 MFA_ADAPTER = "apps.accounts.adapters.MyMFAAdapter"
 
 ACCOUNT_AUTHENTICATED_LOGIN_REDIRECTS = True
-# settings.py
-# ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*']
 
-# This is the key: if you aren't sending verification emails, 
 # Allauth needs to be told to trust the email provided.
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
-# Allauth settings
-# ACCOUNT_AUTHENTICATION_METHOD = "email"
-# ACCOUNT_EMAIL_REQUIRED = True
-# ACCOUNT_USERNAME_REQUIRED = False
-# ACCOUNT_USER_MODEL_USERNAME_FIELD = "username" # Your custom User model field
+ACCOUNT_MESSAGES = False
 
 # Important: This prevents allauth from hijacking your Farmer login URLs
 TEMPLATES = [
@@ -206,20 +198,7 @@ CELERY_BEAT_SCHEDULE = {
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
-AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
-]
+AUTH_PASSWORD_VALIDATORS = []
 
 # django-axes ip blocking
 

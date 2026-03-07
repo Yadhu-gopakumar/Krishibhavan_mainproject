@@ -17,13 +17,12 @@ from django.views.decorators.http import require_POST
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
 from django.http import JsonResponse
-from django.db.models import Sum
 from django.contrib.auth import get_user_model
-from django.db.models import Count
 from .models import WorkDiaryEntry
 from .forms import WorkDiaryForm
 from django.http import HttpResponse, HttpResponseForbidden
-
+from django.db.models import Sum, Count, F, DecimalField
+from apps.ekart.models import EkartItem
 
 User = get_user_model()
 
@@ -48,17 +47,16 @@ def officer_home(request):
         date_joined__gte=timezone.now() - timedelta(days=7)
     ).order_by("-date_joined")[:5]
 
-    # 2. Total Registered Farmers
-    total_farmers = FarmerProfile.objects.filter(user__role='farmer').count()
 
-    # 3. Today's Field Visits (Farmers registered today needing verification)
-    # Alternatively: Farmers with land_area as 0 or null
+    # 2. Today's Field Visits (Farmers registered today needing verification)
     today_visits = FieldVisit.objects.filter(
         officer=request.user,
         visit_date=date.today()
-    ).order_by("visit_time")
+    )
 
-    # 4. Cash Memo Status
+    # Calculate the COUNT for the stat card
+    pending_visits_count = today_visits.count()
+    # 3. Cash Memo Status
     today_memo = CashMemo.objects.filter(date=timezone.now().date()).first()
 
     return render(
@@ -66,28 +64,48 @@ def officer_home(request):
         "officer/officer_home.html",
         {
             "mfa_enabled": mfa_status,
-            "total_farmers": total_farmers,
-            "pending_visits": today_visits,  # Pass this to the HTML
+            "pending_visits": today_visits, 
             "today_memo": today_memo,
             "recent_users": recent_users,
         }
     )
 
 @login_required
+def delete_field_visit(request, pk):
+    # Ensure it's a POST request for security
+    if request.method == "POST":
+        # Only allow the officer who owns the record to delete it
+        visit = get_object_or_404(FieldVisit, pk=pk, officer=request.user)
+        
+        visit.delete()        
+    return redirect('officer:schedule-visit') # Adjust this to your list view
+
+@login_required
 def farmer_list(request):
-    if request.user.role not in ["officer", "sub_officer"]:
+    # 1. THE TRAFFIC COP: Immediate redirect if the user isn't an officer
+    # This prevents session-mismatch "ghost" refreshes in production.
+    role = getattr(request.user, 'role', None)
+    if role not in ["officer", "sub_officer"]:
+        # If they are a farmer, send them home; otherwise, deny access.
+        if role == "farmer":
+            return redirect('farmer:home')
         return HttpResponseForbidden("Access denied")
 
-    farmers_list = FarmerProfile.objects.select_related("user").filter(user__role="farmer").order_by('user__username')
+    # 2. BASE QUERYSET
+    # Optimized with select_related to reduce database hits for user names.
+    farmers_list = FarmerProfile.objects.select_related("user").filter(
+        user__role="farmer"
+    ).order_by('user__username')
 
-    # Filtering logic
-    query = request.GET.get('search', '')
+    # 3. FILTERING LOGIC
+    query = request.GET.get('search', '').strip()
     age_filter = request.GET.get('age', '')
     caste_filter = request.GET.get('caste', '')
 
     if query:
         farmers_list = farmers_list.filter(
-            Q(user__username__icontains=query) |
+            Q(user__first_name__icontains=query) |
+            Q(user__last_name__icontains=query) |
             Q(phone__icontains=query)
         )
     if age_filter:
@@ -95,21 +113,24 @@ def farmer_list(request):
     if caste_filter:
         farmers_list = farmers_list.filter(caste__iexact=caste_filter)
 
-    # Pagination: 20 records per page
+    # 4. PAGINATION (Standard 20 per page)
     paginator = Paginator(farmers_list, 20)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
     context = {
-        "farmers": page_obj,  # 'farmers' is now a Page object
+        "farmers": page_obj,
         "caste_list": FarmerProfile.objects.values_list('caste', flat=True).distinct(),
+        "query": query, # Pass back to keep search input persistent
     }
 
+    # 5. HTMX PARTIAL SWAP
+    # Only returns the cards to prevent the "double-header" refresh bug.
     if request.headers.get('HX-Request'):
         return render(request, "officer/partials/farmer_cards.html", context)
-
+    
     return render(request, "officer/farmers.html", context)
-
+    
 def export_farmers_excel(request):
     # 1. Fetch the base queryset
     farmers = FarmerProfile.objects.select_related("user").filter(user__role="farmer")
@@ -352,15 +373,25 @@ def delete_work_diary_entry(request, entry_id):
         
     return redirect(f"/officer/work-diary/?month={month}&year={year}")
 
+from django.db.models import Q
+
 @login_required
 def group_list(request):
-    groups = FarmerProfile.objects.select_related("user").filter(
-        user__role="group"
-    )
+    groups = FarmerProfile.objects.select_related("user").filter(user__role="group").order_by("-user__date_joined")
+    query = request.GET.get('search', '').strip()
 
-    return render(request, "officer/groups.html", {
-        "groups": groups
-    })
+    if query:
+        groups = groups.filter(
+            Q(user__first_name__icontains=query) |
+            Q(phone__icontains=query) |
+            Q(address__icontains=query)
+        )
+
+    # CHECK FOR HTMX REQUEST
+    if request.headers.get('HX-Request'):
+        return render(request, "officer/partials/group_table.html", {"groups": groups})
+
+    return render(request, "officer/groups.html", {"groups": groups})
 
 @login_required
 def manage_group(request):
@@ -381,7 +412,6 @@ def manage_group(request):
             profile.phone = phone
             profile.address = address
             profile.save()
-            messages.success(request, f"Group '{group_name}' updated.")
         else:
             # --- ADD MODE ---
             if User.objects.filter(username=phone).exists():
@@ -857,7 +887,6 @@ def schedule_visit_view(request):
             visit_date=visit_date,
             visit_time=visit_time,
             purpose=purpose,
-            status='scheduled'
         )
         return redirect(request.path)
     
@@ -869,7 +898,7 @@ def schedule_visit_view(request):
     todays_visits = FieldVisit.objects.filter(
         officer=request.user, 
         visit_date=today
-    ).exclude(status='cancelled')
+    )
 
     # 2. Fetch This Month's Visits for Pagination
     visits_list = FieldVisit.objects.filter(
@@ -894,7 +923,8 @@ def add_farmer(request):
         farmer_id = request.POST.get('farmer_id')
         first_name = request.POST.get('first_name')
         last_name = request.POST.get('last_name')
-        phone = request.POST.get('phone') # This will be our username
+        email = request.POST.get('email') 
+        phone = request.POST.get('phone') 
 
         if farmer_id:
             # --- EDIT MODE ---
@@ -902,7 +932,7 @@ def add_farmer(request):
             user = farmer.user
             user.first_name = first_name
             user.last_name = last_name
-            # If phone changes, update username too
+            user.email = email  
             user.username = phone 
             user.save()
 
@@ -925,12 +955,13 @@ def add_farmer(request):
                 password=phone, 
                 first_name=first_name,
                 last_name=last_name,
+                email=email, 
                 role='farmer'
             )
             FarmerProfile.objects.create(
                 user=user, 
                 phone=phone, 
-                age=request.POST.get('age'), 
+                age=request.POST.get('age') or None, 
                 caste=request.POST.get('caste'), 
                 address=request.POST.get('address')
             )
@@ -950,10 +981,6 @@ def delete_farmer(request, farmer_id):
         messages.error(request, "Farmer not found.")
     return redirect('officer:farmer-list')
 
-from django.shortcuts import render
-from django.db.models import Sum, Count, F, DecimalField
-from django.contrib.auth.decorators import login_required
-from apps.ekart.models import EkartItem
 
 @login_required
 def emarket_view(request):
@@ -981,3 +1008,9 @@ def emarket_view(request):
             "total_market_value": total_market_value,
         }
     )
+
+@require_POST
+def delete_kart_item(request, pk):
+    item = get_object_or_404(EkartItem, pk=pk)
+    item.delete()
+    return HttpResponse("")
