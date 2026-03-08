@@ -1,225 +1,58 @@
 {% load i18n %}
 
-<div class="weather-minimal-card {{ alert_class }}">
-  <div class="card-top">
-    <div class="header-left">
-      <div class="location-wrapper">
-        <i class="fas fa-map-marker-alt loc-icon"></i>
-        <span class="loc-text">Nedumkunnam, KL</span>
-      </div>
-      <h3 class="card-title">{% trans "Current Status" %} :</h3>
+<div class="weather-compact-card {{ alert_class }}">
+  <div class="weather-main-info">
+    <div class="weather-id">
+      <span class="loc-label"><i class="fas fa-location-dot"></i> Nedumkunnam</span>
+      <div class="status-indicator">{{ condition }}</div>
     </div>
     
-    <div class="header-right">
-      <span class="condition-badge">{{ condition }}</span>
+    <div class="temp-display-group">
+      <h2 class="main-temp">{{ temp }}<span>°C</span></h2>
+      <img src="{{ icon_url }}" alt="{{ condition }}" class="weather-mini-icon">
     </div>
   </div>
 
-  <div class="card-body">
-    <div class="temp-section">
-      <img src="{{ icon_url }}" alt="{{ condition }}" class="weather-img">
-      <h2 class="temp-display">{{ temp }}<span class="unit">°C</span></h2>
+  <div class="weather-quick-metrics">
+    <div class="q-metric">
+      <span class="q-label">{% trans "Humidity" %}</span>
+      <span class="q-val">{{ humidity }}%</span>
     </div>
-
-    <div class="metrics-grid">
-      <div class="metric-item">
-        <span class="m-label">{% trans "Humidity" %}</span>
-        <span class="m-value">{{ humidity }}%</span>
-      </div>
-      <div class="metric-item">
-        <span class="m-label">{% trans "Wind" %}</span>
-        <span class="m-value">{{ wind }} <small>m/s</small></span>
-      </div>
+    <div class="q-metric">
+      <span class="q-label">{% trans "Wind" %}</span>
+      <span class="q-val">{{ wind }} <small>m/s</small></span>
     </div>
   </div>
 
-  <div class="advisory-footer">
-    <p class="adv-text"><strong>{% trans "Advisory" %}:</strong> {{ advisory }}</p>
+  <div class="compact-advisory">
+    <i class="fas fa-info-circle"></i>
+    <p>{{ advisory }}</p>
   </div>
 </div>
+
 <style>
-  :root {
-    --bg-white: #ffffff;
-    --text-dark: #1a202c;
-    --text-gray: #718096;
-    --border-light: #edf2f7;
-    --green-adv: #38a169;
-    --orange-adv: #dd6b20;
-    --red-adv: #e53e3e;
-  }
+  .weather-compact-card { display: flex; flex-direction: column; gap: 12px; margin-top: 1rem;padding-left: 0.5rem;}
+  .weather-id { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .loc-label { font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
+  .status-indicator { font-size: 0.65rem; background: #f1f5f9; padding: 2px 8px; border-radius: 6px; font-weight: 700; color: #475569; }
 
-  .weather-minimal-card {
-    background: var(--bg-white);
-    border-radius: 16px;
-    padding: 1.5rem;
-    max-width: 500px;
-    margin: 1rem auto;
-    border: 1px solid var(--border-light);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
+  .temp-display-group { display: flex; align-items: center; gap: 15px; }
+  .main-temp { font-size: 3rem; font-weight: 800; color: #1e293b; margin: 0; line-height: 1; }
+  .main-temp span { font-size: 1.2rem; color: #94a3b8; vertical-align: top; }
+  .weather-mini-icon { width: 50px; height: 50px; }
 
-  .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end; /* Aligns badge to the baseline of the title */
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(0,0,0,0.03); /* Extremely subtle separator */
-  }
+  .weather-quick-metrics { display: flex; gap: 20px; border-top: 1px solid #f1f5f9; padding-top: 10px; }
+  .q-label { display: block; font-size: 0.6rem; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
+  .q-val { font-size: 0.9rem; font-weight: 700; color: #334155; }
 
-  /* Left Side: Location + Title */
-  .header-left {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  .compact-advisory { 
+    display: flex; gap: 8px; align-items: center; background: #f8fafc; 
+    padding: 8px 12px; border-radius: 10px; font-size: 0.75rem; color: #475569; 
   }
+  .compact-advisory i { color: #3b82f6; }
 
-  .location-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text-gray);
-  }
-
-  .loc-icon {
-    font-size: 0.7rem;
-    opacity: 0.7;
-  }
-
-  .loc-text {
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .card-title {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--text-dark);
-    margin: 0;
-    line-height: 1.2;
-  }
-
-  /* Right Side: Condition Badge */
-  .condition-badge {
-    font-size: 0.85rem;
-    font-weight: 700;
-    padding: 6px 14px;
-    background: #f0f4f8; /* Soft blue-gray */
-    color: #4a5568;
-    border-radius: 12px;
-    white-space: nowrap; /* Prevents text wrapping on small screens */
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
-  }
-
-  /* Responsive tweak for very narrow screens */
-  @media (max-width: 400px) {
-    .card-top {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .header-right {
-      width: 100%;
-    }
-    .condition-badge {
-      display: inline-block;
-    }
-  }
-  /* Body Content */
-  .card-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .temp-section {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .weather-img {
-    width: 64px;
-    height: 64px;
-    object-fit: contain;
-  }
-
-  .temp-display {
-    font-size: clamp(2.5rem, 8vw, 3.5rem);
-    font-weight: 800;
-    color: var(--text-dark);
-    margin: 0;
-    line-height: 1;
-  }
-
-  .temp-display .unit {
-    font-size: 1.25rem;
-    color: var(--text-gray);
-    font-weight: 400;
-    margin-left: 2px;
-  }
-
-  /* Metrics Grid */
-  .metrics-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    border-top: 1px solid var(--border-light);
-    padding-top: 1rem;
-  }
-
-  .metric-item {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .m-label {
-    font-size: 0.7rem;
-    color: var(--text-gray);
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-
-  .m-value {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--text-dark);
-  }
-
-  /* Advisory States */
-  .advisory-footer {
-    margin-top: 1.5rem;
-    padding: 1rem;
-    border-radius: 12px;
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-
-  /* Dynamic Colors based on alert_class */
-  .weather-minimal-card.success .advisory-footer { background: #f0fff4; color: #22543d; border: 1px solid #c6f6d5; }
-  .weather-minimal-card.warning .advisory-footer { background: #fffaf0; color: #744210; border: 1px solid #feebc8; }
-  .weather-minimal-card.danger  .advisory-footer { background: #fff5f5; color: #742a2a; border: 1px solid #fed7d7; }
-
-  /* Desktop View */
-  @media (min-width: 600px) {
-    .weather-minimal-card {
-        max-width: 100%;
-        padding: 2rem;
-    }
-    .card-body {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .metrics-grid {
-        border-top: none;
-        padding-top: 0;
-        border-left: 1px solid var(--border-light);
-        padding-left: 1.5rem;
-        grid-template-columns: auto auto;
-        gap: 2rem;
-    }
-  }
+  /* Alert States */
+  .success .compact-advisory { background: #f0fdf4; color: #166534; }
+  .warning .compact-advisory { background: #fffbeb; color: #92400e; }
+  .danger .compact-advisory { background: #fef2f2; color: #991b1b; }
 </style>
