@@ -2,35 +2,170 @@
 {% load i18n %}
 
 {% block content %}
-<div class="weather-page">
-  <h2 class="weather-heading">{% trans "Weather – Nedumkunnam Krishi Bhavan" %}</h2>
 
-  <div class="weather-grid">
-    <div class="weather-card" hx-get="{% url 'weather-current' %}" hx-trigger="load" hx-swap="innerHTML">
-      {% trans "Loading weather..." %}
+<style>
+  :root {
+      --primary-green: #10b981;
+      --bg-shade: #f8fafc;
+      --card-white: #ffffff;
+      --text-heading: #1e293b;
+      --text-sub: #64748b;
+      --border-soft: #f1f5f9; /* Lighter border for minimal look */
+      --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+      
+      /* Dynamic Spacing */
+      --grid-gap: 24px;
+      --card-pad: 30px;
+  }
+
+  body {
+      background-color: var(--bg-shade);
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      color: var(--text-heading);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+  }
+
+  /* Core Responsive Container */
+  .layout-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--grid-gap);
+      padding: var(--grid-gap);
+      width: 100%;
+      max-width: 1400px; /* Centering for huge monitors */
+      margin: 0 auto;
+      box-sizing: border-box;
+      overflow-x: hidden;
+  }
+
+  /* Card Modernization */
+  .card {
+      background: var(--card-white);
+      border-radius: 20px; /* Slightly tighter radius for professional feel */
+      padding: var(--card-pad);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--card-shadow);
+      box-sizing: border-box;
+      width: 100%;
+      transition: transform 0.2s ease;
+  }
+
+  /* Grid Logic */
+  .grid-row {
+      display: grid;
+      gap: var(--grid-gap);
+      width: 100%;
+  }
+
+  .top-row {
+      grid-template-columns: repeat(2, 1fr);
+      align-items: stretch;
+  }
+
+  /* Chart Container - The "460px Fix" */
+  .chart-full {
+      overflow: hidden;
+  }
+
+  .chart-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 350px;
+      min-height: 200px; /* Prevents collapsing */
+      margin-top: 15px;
+  }
+
+  .card-head h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+  }
+
+  .card-head p {
+      font-size: 0.875rem;
+      color: var(--text-sub);
+      margin: 0;
+  }
+
+  /* Shimmer Effect */
+  .shimmer-loader {
+      height: 200px;
+      background: linear-gradient(90deg, #f1f5f9 25%, #f8fafc 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite linear;
+      border-radius: 12px;
+  }
+
+  @keyframes shimmer {
+      to { background-position: -200% 0; }
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1024px) {
+      .top-row { grid-template-columns: 1fr; }
+      :root { --grid-gap: 20px; }
+  }
+
+  @media (max-width: 768px) {
+      :root { --card-pad: 20px; --grid-gap: 16px; }
+      .chart-canvas-box { height: 280px; }
+  }
+
+  /* Ultimate fix for screens under 460px */
+  @media (max-width: 460px) {
+      .layout-grid { padding: 12px; }
+      .card { 
+          padding: 16px; 
+          border-radius: 16px; /* Smaller radius on small screens */
+      }
+      .chart-canvas-box { height: 200px; }
+      .card-head h3 { font-size: 1rem; }
+  }
+  @media (max-width: 768px) {
+  .main-content {
+    padding: 0;
+  }
+}
+</style>
+
+<div class="layout-grid">
+  <div class="grid-row top-row">
+    <div class="weather-now" hx-get="{% url 'weather-current' %}" hx-trigger="load" hx-swap="innerHTML">
+      <div class="shimmer-loader"></div>
     </div>
 
-    <div class="weather-card recommendation-card" hx-get="{% url 'weather-recommendation' %}" hx-trigger="load"
-      hx-swap="innerHTML">
-      {% trans "Analyzing soil & climate data..." %}
+    <div class="card forecast-five" hx-get="{% url 'weather-forecast' %}" hx-trigger="load" hx-swap="innerHTML">
+      <div class="shimmer-loader"></div>
     </div>
   </div>
 
-  <div class="weather-card chart-card">
-    <h3>{% trans "Temp & Rainfall Trends (Last 30 Days)" %}</h3>
-    <canvas id="weatherChart"></canvas>
+  <div class="grid-row mid-row">
+    <div class="card recommendation-wide" id="recommendation-container">
+      {% include "weather/partials/recommendation.html" %}
+    </div>
   </div>
 
-  <div class="weather-card" hx-get="{% url 'weather-forecast' %}" hx-trigger="load" hx-swap="innerHTML">
-    {% trans "Loading forecast..." %}
+  <div class="grid-row bottom-row">
+    <div class="card chart-full">
+      <div class="card-head">
+        <h3><i class="fas fa-chart-area"></i> {% trans "30 ദിവസത്തെ കാലാവസ്ഥാ വിശകലനം" %}</h3>
+        <p>{% trans "താപനിലയിലെ മാറ്റങ്ങളും മഴയുടെ അളവും തമ്മിലുള്ള താരതമ്യം" %}</p>
+      </div>
+      <div class="chart-canvas-box">
+        <canvas id="weatherChart"></canvas>
+      </div>
+    </div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-  // Fetch data and render chart
   fetch("{% url 'weather-chart-data' %}")
-    .then(response => response.json())
+    .then(r => r.json())
     .then(data => {
       const ctx = document.getElementById('weatherChart').getContext('2d');
       new Chart(ctx, {
@@ -38,17 +173,48 @@
         data: {
           labels: data.labels,
           datasets: [{
-            label: 'Temperature (°C)',
+            label: '{% trans "താപനില" %}',
             data: data.temps,
-            borderColor: '#ff6384',
-            tension: 0.4
+            borderColor: '#ef4444',
+            backgroundColor: 'rgba(239, 68, 68, 0.05)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 0
           }, {
-            label: 'Rainfall (mm)',
+            label: '{% trans "മഴയുടെ അളവ്" %}',
             data: data.rains,
-            borderColor: '#36a2eb',
-            borderDash: [5, 5],
-            tension: 0.4
+            borderColor: '#3b82f6',
+            tension: 0.4,
+            pointRadius: 0
           }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false, // Crucial: This allows the chart to follow the container height
+          resizeDelay: 200, // Debounces the resize to prevent layout jumping
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                boxWidth: 12, // Smaller icons for better fit
+                padding: 20
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                autoSkip: true, // Automatically hides labels if they overlap
+                maxRotation: 0
+              }
+            },
+            y: {
+              border: { display: false },
+              beginAtZero: true // Recommended for rainfall data
+            }
+          }
         }
       });
     });

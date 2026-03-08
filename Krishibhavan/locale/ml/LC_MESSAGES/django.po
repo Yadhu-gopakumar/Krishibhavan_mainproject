@@ -1,174 +1,174 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-05 18:20+0000\n"
+"POT-Creation-Date: 2026-03-08 10:52+0000\n"
 "Language: ml\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/accounts/models.py:16
+#: apps/accounts/models.py:14
 msgid "Farmer"
 msgstr "കർഷകൻ"
 
-#: apps/accounts/models.py:17
+#: apps/accounts/models.py:15
 msgid "Agricultural Group/SHG"
 msgstr "കൃഷി ഗ്രൂപ്പ് / SHG"
 
-#: apps/accounts/models.py:18
+#: apps/accounts/models.py:16
 msgid "General Citizen"
 msgstr "പൗരൻ"
 
-#: apps/accounts/models.py:19
+#: apps/accounts/models.py:17
 msgid "Sub Officer"
 msgstr "സബ് ഓഫീസർ"
 
-#: apps/accounts/models.py:20
+#: apps/accounts/models.py:18
 msgid "Officer"
 msgstr "ഓഫീസർ"
 
 # Clouds
-#: apps/weather/services.py:26
+#: apps/weather/services.py:260
 msgid "Clear Sky"
 msgstr "തെളിഞ്ഞ ആകാശം"
 
-#: apps/weather/services.py:27
+#: apps/weather/services.py:261
 msgid "Few Clouds"
 msgstr "അല്പം മേഘാവൃതമാണ്"
 
-#: apps/weather/services.py:28
+#: apps/weather/services.py:262
 msgid "Scattered Clouds"
 msgstr "ചിതറിക്കിടക്കുന്ന മേഘങ്ങൾ"
 
-#: apps/weather/services.py:29
+#: apps/weather/services.py:263
 msgid "Broken Clouds"
 msgstr "അവിടവിടെയായി മേഘാവൃതം"
 
-#: apps/weather/services.py:30
+#: apps/weather/services.py:264
 msgid "Overcast Clouds"
 msgstr "പൂർണ്ണമായും മേഘാവൃതം"
 
 # Rain
-#: apps/weather/services.py:33
+#: apps/weather/services.py:265
 msgid "Light Rain"
 msgstr "നേരിയ മഴ"
 
-#: apps/weather/services.py:34
+#: apps/weather/services.py:266
 msgid "Moderate Rain"
 msgstr "മിതമായ മഴ"
 
-#: apps/weather/services.py:35
+#: apps/weather/services.py:267
 msgid "Heavy Intensity Rain"
 msgstr "ശക്തമായ മഴ"
 
-#: apps/weather/services.py:36
+#: apps/weather/services.py:268
 msgid "Very Heavy Rain"
 msgstr "അതിശക്തമായ മഴ"
 
-#: apps/weather/services.py:37
+#: apps/weather/services.py:269
 msgid "Extreme Rain"
 msgstr "അതീവ തീവ്രമായ മഴ"
 
-#: apps/weather/services.py:38
+#: apps/weather/services.py:270
 #, fuzzy
 #| msgid "Extreme Rain"
 msgid "Freezing Rain"
 msgstr "അതീവ തീവ്രമായ മഴ"
 
-#: apps/weather/services.py:39
+#: apps/weather/services.py:271
 #, fuzzy
 #| msgid "Heavy Intensity Rain"
 msgid "Light Intensity Shower Rain"
 msgstr "ശക്തമായ മഴ"
 
-#: apps/weather/services.py:40
+#: apps/weather/services.py:272
 msgid "Shower Rain"
 msgstr "ചാറ്റൽ മഴ"
 
-#: apps/weather/services.py:41
+#: apps/weather/services.py:273
 #, fuzzy
 #| msgid "Heavy Intensity Rain"
 msgid "Heavy Intensity Shower Rain"
 msgstr "ശക്തമായ മഴ"
 
 # Thunderstorm
-#: apps/weather/services.py:44
+#: apps/weather/services.py:274
 #, fuzzy
 #| msgid "Thunderstorm with Rain"
 msgid "Thunderstorm with Light Rain"
 msgstr "ഇടിമിന്നലോടു കൂടിയ മഴ"
 
 # Thunderstorm
-#: apps/weather/services.py:45
+#: apps/weather/services.py:275
 msgid "Thunderstorm with Rain"
 msgstr "ഇടിമിന്നലോടു കൂടിയ മഴ"
 
 # Thunderstorm
-#: apps/weather/services.py:46
+#: apps/weather/services.py:276
 #, fuzzy
 #| msgid "Thunderstorm with Rain"
 msgid "Thunderstorm with Heavy Rain"
 msgstr "ഇടിമിന്നലോടു കൂടിയ മഴ"
 
-#: apps/weather/services.py:47
+#: apps/weather/services.py:277
 #, fuzzy
 #| msgid "Thunderstorm"
 msgid "Light Thunderstorm"
 msgstr "ഇടിമിന്നൽ"
 
-#: apps/weather/services.py:48
+#: apps/weather/services.py:278
 msgid "Thunderstorm"
 msgstr "ഇടിമിന്നൽ"
 
-#: apps/weather/services.py:49
+#: apps/weather/services.py:279
 #, fuzzy
 #| msgid "Thunderstorm"
 msgid "Heavy Thunderstorm"
 msgstr "ഇടിമിന്നൽ"
 
-#: apps/weather/services.py:52
+#: apps/weather/services.py:280
 msgid "Light Intensity Drizzle"
 msgstr ""
 
-#: apps/weather/services.py:53
+#: apps/weather/services.py:281
 msgid "Drizzle"
 msgstr ""
 
-#: apps/weather/services.py:54
+#: apps/weather/services.py:282
 #, fuzzy
 #| msgid "Heavy Intensity Rain"
 msgid "Heavy Intensity Drizzle"
 msgstr "ശക്തമായ മഴ"
 
 # Atmosphere
-#: apps/weather/services.py:57
+#: apps/weather/services.py:283
 msgid "Mist"
 msgstr "മൂടൽമഞ്ഞ്"
 
-#: apps/weather/services.py:58
+#: apps/weather/services.py:284
 msgid "Smoke"
 msgstr ""
 
-#: apps/weather/services.py:59
+#: apps/weather/services.py:285
 msgid "Haze"
 msgstr "മങ്ങിയ അന്തരീക്ഷം"
 
-#: apps/weather/services.py:60
+#: apps/weather/services.py:286
 msgid "Fog"
 msgstr "കടുത്ത മൂടൽമഞ്ഞ്"
 
-#: apps/weather/services.py:61
+#: apps/weather/services.py:287
 msgid "Sand"
 msgstr ""
 
-#: apps/weather/services.py:62
+#: apps/weather/services.py:288
 msgid "Dust"
 msgstr ""
 
-#: apps/weather/services.py:63
+#: apps/weather/services.py:289
 msgid "Squalls"
 msgstr ""
 
-#: apps/weather/services.py:64
+#: apps/weather/services.py:290
 msgid "Tornado"
 msgstr ""
 
@@ -188,10 +188,6 @@ msgstr "മണ്ണിന്റെയും കാലാവസ്ഥയുട�
 #: apps/weather/templates/weather/dashboard.html:20
 msgid "Temp & Rainfall Trends (Last 30 Days)"
 msgstr "താപനിലയും മഴയും (കഴിഞ്ഞ 30 ദിവസങ്ങൾ)"
-
-#: apps/weather/templates/weather/dashboard.html:25
-msgid "Loading forecast..."
-msgstr "പ്രവചനം ലോഡ് ചെയ്യുന്നു..."
 
 #: apps/weather/templates/weather/partials/current.html:10
 msgid "Current Status"
@@ -219,20 +215,50 @@ msgstr ""
 msgid "5-Day Forecast"
 msgstr "5 ദിവസത്തെ പ്രവചനം"
 
-#: apps/weather/templates/weather/partials/recommendation.html:7
+#: apps/weather/templates/weather/partials/recommendation.html:9
+msgid "Generate Crop Insights"
+msgstr "വിള ശുപാർശകൾ തയ്യാറാക്കുക"
+
+#: apps/weather/templates/weather/partials/recommendation.html:10
+msgid "Analyze 5 years of weather history for Nedumkunnam."
+msgstr ""
+
+#: apps/weather/templates/weather/partials/recommendation.html:13
+msgid "Start Analysis"
+msgstr "വിശകലനം ആരംഭിക്കുക"
+
+#: apps/weather/templates/weather/partials/recommendation.html:20
 #, fuzzy
 #| msgid "Recommended"
 msgid "AI Recommendation"
 msgstr "ശുപാർശ ചെയ്തത്"
 
-#: apps/weather/templates/weather/partials/recommendation.html:16
-#, fuzzy
-#| msgid "Analyzing soil & climate data..."
-msgid "Analyzing seasonal trends..."
-msgstr "മണ്ണിന്റെയും കാലാവസ്ഥയുടെയും വിവരങ്ങൾ വിശകലനം ചെയ്യുന്നു..."
+#: apps/weather/templates/weather/partials/recommendation.html:21
+msgid "Recommended for You"
+msgstr ""
 
-#: apps/weather/templates/weather/partials/recommendation.html:23
-msgid "Best suited for current climate"
+#: apps/weather/templates/weather/partials/recommendation.html:45
+#: templates/ekart/add_ekart_page.html:80
+msgid "Plant"
+msgstr "തൈ"
+
+#: apps/weather/templates/weather/partials/recommendation.html:49
+#: apps/weather/templates/weather/partials/recommendation.html:62
+msgid "Harvest"
+msgstr "വിളവെടുപ്പ്"
+
+#: apps/weather/templates/weather/partials/recommendation.html:61
+#, fuzzy, python-format
+#| msgid "Match"
+msgid "Match %%"
+msgstr "യോജിക്കുന്നത്"
+
+#: apps/weather/templates/weather/partials/recommendation.html:61
+msgid "Likelihood of success based on climate stability."
+msgstr ""
+
+#: apps/weather/templates/weather/partials/recommendation.html:62
+msgid "Estimated timeline based on standard growth cycles."
 msgstr ""
 
 # Advisories (CRITICAL for your issue)
@@ -247,6 +273,287 @@ msgstr "ഉയർന്ന താപനില. കൃഷിയിടങ്ങള
 #: apps/weather/views.py:28
 msgid "Weather conditions are suitable for farming."
 msgstr "കൃഷിപ്പണികൾക്ക് അനുയോജ്യമായ കാലാവസ്ഥയാണ്."
+
+#: env/lib/python3.12/site-packages/click/_termui_impl.py:613
+#, python-brace-format
+msgid "{editor}: Editing failed"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/_termui_impl.py:617
+#, python-brace-format
+msgid "{editor}: Editing failed: {e}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:1114
+#: env/lib/python3.12/site-packages/click/core.py:1151
+#, python-brace-format
+msgid "{text} {deprecated_message}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:1170
+msgid "Options"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:1245
+#, python-brace-format
+msgid "Got unexpected extra argument ({args})"
+msgid_plural "Got unexpected extra arguments ({args})"
+msgstr[0] ""
+msgstr[1] ""
+
+#: env/lib/python3.12/site-packages/click/core.py:1264
+msgid "DeprecationWarning: The command {name!r} is deprecated.{extra_message}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:1448
+msgid "Aborted!"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:1822
+msgid "Commands"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:1853
+msgid "Missing command."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:1931
+msgid "No such command {name!r}."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:2355
+msgid "Value must be an iterable."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:2378
+#, python-brace-format
+msgid "Takes {nargs} values but 1 was given."
+msgid_plural "Takes {nargs} values but {len} were given."
+msgstr[0] ""
+msgstr[1] ""
+
+#: env/lib/python3.12/site-packages/click/core.py:2567
+msgid ""
+"DeprecationWarning: The {param_type} {name!r} is deprecated.{extra_message}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:3015
+#, python-brace-format
+msgid "env var: {var}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:3018
+#, python-brace-format
+msgid "default: {default}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/core.py:3082
+msgid "(dynamic)"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/decorators.py:465
+#, python-format
+msgid "%(prog)s, version %(version)s"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/decorators.py:522
+msgid "Show the version and exit."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/decorators.py:548
+msgid "Show this message and exit."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:50
+#: env/lib/python3.12/site-packages/click/exceptions.py:89
+#, python-brace-format
+msgid "Error: {message}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:81
+#, python-brace-format
+msgid "Try '{command} {option}' for help."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:130
+#, python-brace-format
+msgid "Invalid value: {message}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:132
+#, python-brace-format
+msgid "Invalid value for {param_hint}: {message}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:190
+msgid "Missing argument"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:192
+msgid "Missing option"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:194
+msgid "Missing parameter"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:196
+#, python-brace-format
+msgid "Missing {param_type}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:203
+#, python-brace-format
+msgid "Missing parameter: {param_name}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:223
+#, python-brace-format
+msgid "No such option: {name}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:235
+#, python-brace-format
+msgid "Did you mean {possibility}?"
+msgid_plural "(Possible options: {possibilities})"
+msgstr[0] ""
+msgstr[1] ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:282
+msgid "unknown error"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/exceptions.py:289
+msgid "Could not open file {filename!r}: {message}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/parser.py:199
+msgid "Argument {name!r} takes {nargs} values."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/parser.py:381
+msgid "Option {name!r} does not take a value."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/parser.py:444
+msgid "Option {name!r} requires an argument."
+msgid_plural "Option {name!r} requires {nargs} arguments."
+msgstr[0] ""
+msgstr[1] ""
+
+#: env/lib/python3.12/site-packages/click/shell_completion.py:332
+msgid "Shell completion is not supported for Bash versions older than 4.4."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/shell_completion.py:339
+msgid "Couldn't detect Bash version, shell completion is not supported."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/termui.py:165
+msgid "Repeat for confirmation"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/termui.py:181
+msgid "Error: The value you entered was invalid."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/termui.py:183
+#, python-brace-format
+msgid "Error: {e.message}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/termui.py:194
+msgid "Error: The two entered values do not match."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/termui.py:253
+msgid "Error: invalid input"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/termui.py:872
+msgid "Press any key to continue..."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:332
+#, python-brace-format
+msgid ""
+"Choose from:\n"
+"\t{choices}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:369
+msgid "{value!r} is not {choice}."
+msgid_plural "{value!r} is not one of {choices}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: env/lib/python3.12/site-packages/click/types.py:460
+msgid "{value!r} does not match the format {format}."
+msgid_plural "{value!r} does not match the formats {formats}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: env/lib/python3.12/site-packages/click/types.py:482
+msgid "{value!r} is not a valid {number_type}."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:538
+#, python-brace-format
+msgid "{value} is not in the range {range}."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:719
+msgid "{value!r} is not a valid boolean. Recognized values: {states}"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:747
+msgid "{value!r} is not a valid UUID."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:937
+#, fuzzy
+#| msgid "Profile"
+msgid "file"
+msgstr "പ്രൊഫൈൽ"
+
+#: env/lib/python3.12/site-packages/click/types.py:939
+msgid "directory"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:941
+msgid "path"
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:988
+msgid "{name} {filename!r} does not exist."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:997
+msgid "{name} {filename!r} is a file."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:1005
+msgid "{name} {filename!r} is a directory."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:1014
+msgid "{name} {filename!r} is not readable."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:1023
+msgid "{name} {filename!r} is not writable."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:1032
+msgid "{name} {filename!r} is not executable."
+msgstr ""
+
+#: env/lib/python3.12/site-packages/click/types.py:1099
+#, python-brace-format
+msgid "{len_type} values are required, but {len_value} was given."
+msgid_plural "{len_type} values are required, but {len_value} were given."
+msgstr[0] ""
+msgstr[1] ""
 
 #: env/lib/python3.12/site-packages/django/contrib/messages/apps.py:16
 msgid "Messages"
@@ -858,7 +1165,7 @@ msgid "Order"
 msgstr ""
 
 #: env/lib/python3.12/site-packages/django/forms/formsets.py:499
-#: templates/admin/submit_line.html:56 templates/ekart/ekart_page.html:250
+#: templates/ekart/ekart_page.html:250
 msgid "Delete"
 msgstr "ഒഴിവാക്കുക"
 
@@ -1537,33 +1844,19 @@ msgstr ""
 msgid "Connect, get help, or contribute"
 msgstr ""
 
-#: env/lib/python3.12/site-packages/httplib2/__init__.py:407
+#: env/lib/python3.12/site-packages/kombu/transport/qpid.py:1311
 #, python-format
-msgid "Content purported to be compressed with %s but failed to decompress."
+msgid "Attempting to connect to qpid with SASL mechanism %s"
 msgstr ""
 
-#: env/lib/python3.12/site-packages/httplib2/__init__.py:571
+#: env/lib/python3.12/site-packages/kombu/transport/qpid.py:1316
 #, python-format
-msgid "Unsupported value for qop: %s."
+msgid "Connected to qpid with SASL mechanism %s"
 msgstr ""
 
-#: env/lib/python3.12/site-packages/httplib2/__init__.py:575
-#: env/lib/python3.12/site-packages/httplib2/__init__.py:653
+#: env/lib/python3.12/site-packages/kombu/transport/qpid.py:1334
 #, python-format
-msgid "Unsupported value for algorithm: %s."
-msgstr ""
-
-#: env/lib/python3.12/site-packages/httplib2/__init__.py:648
-msgid "The challenge doesn't contain a server nonce, or this one is empty."
-msgstr ""
-
-#: env/lib/python3.12/site-packages/httplib2/__init__.py:658
-#, python-format
-msgid "Unsupported value for pw-algorithm: %s."
-msgstr ""
-
-#: env/lib/python3.12/site-packages/httplib2/__init__.py:1471
-msgid "Redirected but the response is missing a Location: header."
+msgid "Unable to connect to qpid with SASL mechanism %s"
 msgstr ""
 
 #: templates/accounts/auth/login_page.html:7
@@ -1871,15 +2164,15 @@ msgstr "ആകെ ഭൂമി"
 msgid "cents"
 msgstr "സെന്റ്"
 
-#: templates/admin/submit_line.html:37
+#: templates/admin/submit_line.html:41
 msgid "Save"
 msgstr ""
 
-#: templates/admin/submit_line.html:41
+#: templates/admin/submit_line.html:45
 msgid "Save and add another"
 msgstr ""
 
-#: templates/admin/submit_line.html:45
+#: templates/admin/submit_line.html:49
 msgid "Save and continue editing"
 msgstr ""
 
@@ -2011,10 +2304,6 @@ msgstr "എണ്ണം"
 #: templates/ekart/add_ekart_page.html:79
 msgid "Bundle"
 msgstr "കെട്ട്"
-
-#: templates/ekart/add_ekart_page.html:80
-msgid "Plant"
-msgstr "തൈ"
 
 #: templates/ekart/add_ekart_page.html:86 templates/ekart/ekart_page.html:222
 msgid "Location"
@@ -2464,6 +2753,14 @@ msgstr "സ്ഥലം ഒഴിവാക്കുക"
 #: templates/partials/plot_selection_modal.html:6
 msgid "Please select a plot to continue with the application:"
 msgstr ""
+
+#~ msgid "Loading forecast..."
+#~ msgstr "പ്രവചനം ലോഡ് ചെയ്യുന്നു..."
+
+#, fuzzy
+#~| msgid "Analyzing soil & climate data..."
+#~ msgid "Analyzing seasonal trends..."
+#~ msgstr "മണ്ണിന്റെയും കാലാവസ്ഥയുടെയും വിവരങ്ങൾ വിശകലനം ചെയ്യുന്നു..."
 
 #~ msgid "Temperature"
 #~ msgstr "താപനില"
