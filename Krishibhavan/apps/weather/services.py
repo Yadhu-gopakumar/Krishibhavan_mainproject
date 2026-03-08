@@ -1,20 +1,22 @@
+
 import os
 import requests
 import numpy as np
-import pandas as pd
-# import tensorflow as tf
-import joblib
 from datetime import datetime
 from django.conf import settings
 from .models import WeatherHistory
 from django.utils.translation import gettext_lazy as _
+from django.core.cache import cache
 
-# API_KEY = os.getenv("OPENWEATHER_API_KEY")
-API_KEY="14e359998245563168f1dd4567bc06b7"
+# --- Constants & Config ---
+API_KEY = "14e359998245563168f1dd4567bc06b7"
 LAT = 9.5600
 LON = 76.6020
 
+# Change to your production URL when deploying
+FASTAPI_URL = "http://127.0.0.1:3000/predict_crop" 
 
+# --- Weather Translation Logic ---
 def translate_weather(condition_text):
     """
     Returns a translated weather condition. 
@@ -22,14 +24,11 @@ def translate_weather(condition_text):
     from the .po file if the language is set to 'ml'.
     """
     translations = {
-        # Group 80x: Clouds & Clear
         "clear sky": _("Clear Sky"),
         "few clouds": _("Few Clouds"),
         "scattered clouds": _("Scattered Clouds"),
         "broken clouds": _("Broken Clouds"),
         "overcast clouds": _("Overcast Clouds"),
-
-        # Group 5xx: Rain
         "light rain": _("Light Rain"),
         "moderate rain": _("Moderate Rain"),
         "heavy intensity rain": _("Heavy Intensity Rain"),
@@ -39,21 +38,15 @@ def translate_weather(condition_text):
         "light intensity shower rain": _("Light Intensity Shower Rain"),
         "shower rain": _("Shower Rain"),
         "heavy intensity shower rain": _("Heavy Intensity Shower Rain"),
-
-        # Group 2xx: Thunderstorm
         "thunderstorm with light rain": _("Thunderstorm with Light Rain"),
         "thunderstorm with rain": _("Thunderstorm with Rain"),
         "thunderstorm with heavy rain": _("Thunderstorm with Heavy Rain"),
         "light thunderstorm": _("Light Thunderstorm"),
         "thunderstorm": _("Thunderstorm"),
         "heavy thunderstorm": _("Heavy Thunderstorm"),
-
-        # Group 3xx: Drizzle
         "light intensity drizzle": _("Light Intensity Drizzle"),
         "drizzle": _("Drizzle"),
         "heavy intensity drizzle": _("Heavy Intensity Drizzle"),
-
-        # Group 7xx: Atmosphere
         "mist": _("Mist"),
         "smoke": _("Smoke"),
         "haze": _("Haze"),
@@ -65,21 +58,20 @@ def translate_weather(condition_text):
     }
     
     cleaned = condition_text.lower().strip()
-    # If the condition isn't in our list, return the original text
     return translations.get(cleaned, condition_text)
 
+# --- Weather Fetching Logic ---
 def get_and_store_weather():
     """Fetches weather and updates the DB if today's record is missing."""
     url = "https://api.openweathermap.org/data/2.5/weather"
     params = {"lat": LAT, "lon": LON, "appid": API_KEY, "units": "metric", "lang": "ml"}
     
     try:
-        # Check if record already exists to avoid unnecessary API calls
         today = datetime.now().date()
         existing_record = WeatherHistory.objects.filter(date=today).first()
         
         if existing_record:
-            return existing_record # Return the DB record directly
+            return existing_record 
 
         response = requests.get(url, params=params, timeout=5)
         data = response.json()
@@ -87,16 +79,15 @@ def get_and_store_weather():
         if data.get("cod") != 200:
             return None
 
-        # Data Extraction
+        # Extract data
         temp = data["main"]["temp"]
         humidity = data["main"]["humidity"]
         wind_speed = data["wind"]["speed"]
         rain = data.get("rain", {}).get("1h", 0.0) * 24 
         raw_desc = data["weather"][0]["description"]
         condition_ml = translate_weather(raw_desc)
-        icon_code = data['weather'][0]['icon']
-        # Creating the history record for ML and UI
-        # Note: Added default soil parameters as per your model
+        
+        # Create history record
         weather_entry = WeatherHistory.objects.create(
             temp=temp,
             humidity=humidity,
@@ -112,12 +103,8 @@ def get_and_store_weather():
         print(f"Error in weather sync: {e}")
         return None
 
-from django.core.cache import cache # Import Django's cache
-
 def get_5day_forecast():
     """Fetches 5-day forecast with icons and uses cache."""
-    
-    # 1. Check Redis/Cache first
     cached_forecast = cache.get('weather_forecast_5day')
     if cached_forecast:
         return cached_forecast
@@ -137,10 +124,9 @@ def get_5day_forecast():
         
         for item in data.get("list", []):
             date_txt = item["dt_txt"].split(" ")[0]
-            # Picking mid-day weather for the forecast
             if "12:00:00" in item["dt_txt"] and date_txt not in seen_dates:
                 raw_desc = item["weather"][0]["description"]
-                icon_code = item["weather"][0]["icon"] # Get icon code (e.g. '10d')
+                icon_code = item["weather"][0]["icon"]
                 
                 daily.append({
                     "date": date_txt,
@@ -150,143 +136,86 @@ def get_5day_forecast():
                 })
                 seen_dates.add(date_txt)
 
-        # 3. Cache the result for 3 hours
         cache.set('weather_forecast_5day', daily, 10800)
         return daily
 
     except Exception as e:
         print(f"Forecast error: {e}")
         return []
-# --- 2. LSTM Prediction Logic ---
 
-# Load ML artifacts once (Global scope to avoid reloading on every request)
-MODEL_PATH = os.path.join(settings.BASE_DIR, 'apps/weather/ml_models/lstm_crop_model.h5')
-SCALER_PATH = os.path.join(settings.BASE_DIR, 'apps/weather/ml_models/scaler.pkl')
-ENCODER_PATH = os.path.join(settings.BASE_DIR, 'apps/weather/ml_models/label_encoder.pkl')
-
-try:
-    # import tensorflow as tf
-
-    # model = tf.keras.models.load_model(MODEL_PATH)
-    scaler = joblib.load(SCALER_PATH)
-    label_encoder = joblib.load(ENCODER_PATH)
-    print("LSTM Model Loaded Successfully.")
-except Exception as e:
-    print(f"Warning: ML Models not found. Prediction will fail. {e}")
-    model, scaler, label_encoder = None, None, None
-
-def get_crop_recommendation():
+# --- 2. FastAPI Crop Prediction Logic ---
+def get_crop_recommendation(lat=LAT, lon=LON, alt=10.0):
     """
-    Prepares the last 6 months of data and feeds it to the LSTM.
-    If not enough data, it uses padding or mock averages.
+    Fetches 5-year historical climate data via Open-Meteo,
+    then requests the intelligent crop recommendation from the FastAPI microservice.
     """
-    if not model:
-        return "Model not loaded"
-
-    # Fetch last 6 records (simulate 6 months by taking last 6 entries)
-    # In production, you might group by month.
-    history = WeatherHistory.objects.all().order_by('-date')[:6]
-    
-    if len(history) < 1:
-        return "Insufficient Data"
-
-    data_list = []
-    for record in reversed(history): # Chronological order
-        # Ensure 'Region_Midland' matches your OneHotEncoder logic
-        # This list MUST match the exact order of features used during training
-        # [Temp, Rain, Humid, pH, N, P, K, Region_Coastal, Region_Highland, Region_Midland]
+    try:
+        # 1. Fetch 5-year historical data
+        end_year = datetime.now().year - 1
+        start_year = end_year - 4
         
-        # Note: You need to align this vector exactly with your training code
-        row = [
-            record.temp, 
-            record.rainfall, 
-            record.humidity, 
-            record.soil_ph, 
-            record.nitrogen, 
-            record.phosphorus, 
-            record.potassium,
-            0.0, # Coastal
-            0.0, # Highland
-            1.0  # Midland (Nedumkunnam)
-        ]
-        data_list.append(row)
-
-    # Pad if less than 6 records (copy the first record)
-    while len(data_list) < 6:
-        data_list.insert(0, data_list[0])
-
-    # Convert to numpy and scale
-    input_data = np.array(data_list)
-    
-    # Scale features (ensure scaler was fitted on 10 columns)
-    input_scaled = scaler.transform(input_data)
-    
-    # Reshape for LSTM: (1 sample, 6 time steps, 10 features)
-    input_seq = input_scaled.reshape(1, 6, 10)
-    
-    # Predict
-    pred_probs = model.predict(input_seq)
-    pred_class_idx = np.argmax(pred_probs, axis=1)[0]
-    crop_name = label_encoder.inverse_transform([pred_class_idx])[0]
-    
-    return crop_name
-
-# import os
-# import joblib
-# import numpy as np
-# import tensorflow as tf # Ensure this is active
-# from django.conf import settings
-# from .models import WeatherHistory
-
-# # Paths
-# MODEL_PATH = os.path.join(settings.BASE_DIR, 'apps/weather/ml_models/lstm_crop_model.h5')
-# SCALER_PATH = os.path.join(settings.BASE_DIR, 'apps/weather/ml_models/scaler.pkl')
-# ENCODER_PATH = os.path.join(settings.BASE_DIR, 'apps/weather/ml_models/label_encoder.pkl')
-
-# # Global variables
-# model, scaler, label_encoder = None, None, None
-
-# try:
-#     # UNCOMMENT THESE LINES
-#     model = tf.keras.models.load_model(MODEL_PATH)
-#     scaler = joblib.load(SCALER_PATH)
-#     label_encoder = joblib.load(ENCODER_PATH)
-#     print("✅ LSTM Model & Scalers Loaded Successfully.")
-# except Exception as e:
-#     print(f"❌ Warning: ML Models not found. {e}")
-
-# def get_crop_recommendation():
-#     if model is None:
-#         return "Model not loaded"
-
-#     # Get last 6 entries
-#     history = WeatherHistory.objects.all().order_by('-date')[:6]
-#     if not history.exists():
-#         return "Insufficient Data"
-
-#     try:
-#         data_list = []
-#         for record in reversed(history):
-#             row = [
-#                 record.temp, record.rainfall, record.humidity, 
-#                 record.soil_ph, record.nitrogen, record.phosphorus, record.potassium,
-#                 0.0, 0.0, 1.0  # Region_Midland
-#             ]
-#             data_list.append(row)
-
-#         # Pad to match LSTM input shape (6 timesteps)
-#         while len(data_list) < 6:
-#             data_list.insert(0, data_list[0])
-
-#         input_data = np.array(data_list)
-#         input_scaled = scaler.transform(input_data)
-#         input_seq = input_scaled.reshape(1, 6, 10) # [Batch, Timesteps, Features]
+        archive_url = f"https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={start_year}-01-01&end_date={end_year}-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration&timezone=auto"
         
-#         # Predict
-#         pred_probs = model.predict(input_seq, verbose=0) # verbose=0 keeps logs clean
-#         pred_class_idx = np.argmax(pred_probs, axis=1)[0]
-#         return label_encoder.inverse_transform([pred_class_idx])[0]
+        arch_res = requests.get(archive_url, timeout=10).json()
+        
+        yearly_data = {}
+        for i, date_str in enumerate(arch_res['daily']['time']):
+            year = date_str[:4]
+            if year not in yearly_data:
+                yearly_data[year] = {'tmean': [], 'tmin': [], 'tmax': [], 'rain': 0, 'sun': []}
+                
+            tmean = arch_res['daily']['temperature_2m_mean'][i]
+            tmin = arch_res['daily']['temperature_2m_min'][i]
+            tmax = arch_res['daily']['temperature_2m_max'][i]
+            rain = arch_res['daily']['precipitation_sum'][i]
+            sun = arch_res['daily']['sunshine_duration'][i]
+            
+            if tmean is not None:
+                yearly_data[year]['tmean'].append(tmean)
+                yearly_data[year]['tmin'].append(tmin)
+                yearly_data[year]['tmax'].append(tmax)
+                yearly_data[year]['rain'] += (rain or 0)
+                yearly_data[year]['sun'].append((sun or 23400) / 3600)
+                
+        sequence = []
+        for year in sorted(yearly_data.keys())[:5]:
+            yd = yearly_data[year]
+            if not yd['tmean']: continue
+            
+            avg_temp = np.mean(yd['tmean'])
+            min_temp = np.min(yd['tmin'])
+            max_temp = np.max(yd['tmax'])
+            rain_sum = yd['rain']
+            sun_avg = np.mean(yd['sun'])
+            humidity = max(30, min(100, 100 - 5 * (max_temp - avg_temp)))
+            
+            sequence.append([avg_temp, min_temp, max_temp, rain_sum, humidity, sun_avg])
+            
+        # Ensure exactly 5 years
+        while len(sequence) < 5:
+            sequence.append(sequence[-1] if sequence else [27.0, 22.0, 32.0, 2500.0, 80.0, 6.5])
 
-#     except Exception as e:
-#         print(f"Prediction Error: {e}")
-#         return "Insufficient Data"
+        # --- FIX: Define last_year here ---
+        last_year = sequence[-1]
+
+        # 4. Build payload for FastAPI
+        payload = {
+            "altitude": alt,
+            "current_weather": {
+                "temperature": last_year[0],
+                "rainfall": last_year[3],
+                "humidity": last_year[4],
+                "sunshine_hours": last_year[5]
+            },
+            "previous_weather_sequence": sequence
+        }
+
+        # 5. Ping the FastAPI Server
+        response = requests.post(FASTAPI_URL, json=payload, timeout=5)
+        response.raise_for_status() 
+        
+        return response.json().get("recommended_crops", {}) 
+
+    except Exception as e:
+        print(f"Error calling FastAPI: {e}")
+        return {}

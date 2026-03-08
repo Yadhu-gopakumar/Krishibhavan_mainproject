@@ -916,6 +916,7 @@ body.app-body {
 @media (max-width: 600px) {
   .forecast-grid { grid-template-columns: repeat(2, 1fr); }
   .weather-heading { font-size: 1.4rem; }
+  .weather-page{padding:0}
 }
 
 /* ==============market-rate========== */

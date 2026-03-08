@@ -71,60 +71,19 @@ def current_weather_card(request):
         "alert_class": alert_class, 
     }
     return render(request, "weather/partials/current.html", context)
-# def current_weather_card(request):
-#     # This was the line causing the error
-#     data = get_and_store_weather()
 
-#     if not data:
-#         return render(request, "weather/partials/error.html")
-
-#     # --- UNIFY DATA EXTRACTION ---
-#     if isinstance(data, WeatherHistory):
-#         temp = data.temp
-#         humidity = data.humidity
-#         rain = data.rainfall
-#         # Use the translation helper for DB records too
-#         condition = translate_weather(getattr(data, 'condition', "clear sky"))
-#         wind = getattr(data, 'wind_speed', 0)
-#         icon = "01d"
-#     else:
-#         if data.get("cod") != 200:
-#             return render(request, "weather/partials/error.html")
-        
-#         temp = data["main"]["temp"]
-#         humidity = data["main"]["humidity"]
-#         # Use translation helper for fresh API data
-#         condition = translate_weather(data["weather"][0]["description"])
-#         wind = data["wind"]["speed"]
-#         icon = data["weather"][0]["icon"]
-#         rain = data.get("rain", {}).get("1h", 0)
-
-#     # --- MULTI-LANGUAGE ADVISORY ---
-#     if rain > 20:
-#         advisory = _("Heavy rain expected. Avoid pesticide spraying.")
-#     elif temp > 35:
-#         advisory = _("High temperature. Ensure adequate irrigation.")
-#     else:
-#         advisory = _("Weather conditions are suitable for farming.")
-
-#     context = {
-#         "temp": temp,
-#         "humidity": humidity,
-#         "condition": condition, 
-#         "wind": wind,
-#         "icon_url": f"https://openweathermap.org/img/wn/{icon}@2x.png",
-#         "advisory": advisory,
-#     }
-#     return render(request, "weather/partials/current.html", context)
-    
 def forecast_card(request):
     forecast = get_5day_forecast()
     return render(request, "weather/partials/forecast.html", {"forecast": forecast})
 
 def crop_recommendation_card(request):
-    """Calculates recommendation based on DB history"""
-    rec_crop = get_crop_recommendation()
-    return render(request, "weather/partials/recommendation.html", {"crop": rec_crop})
+    """Calculates recommendation based on DB history and FastAPI"""
+    
+    # You can dynamically pass coordinates here if you have them from the request/user profile
+    grouped_crops = get_crop_recommendation(lat=10.0, lon=76.2, alt=10.0)
+    
+    # Pass the grouped dictionary to the Django HTML template
+    return render(request, "weather/partials/recommendation.html", {"grouped_crops": grouped_crops})
 
 def weather_chart_data(request):
     """Returns JSON for the Chart.js graph"""
