@@ -14,7 +14,7 @@ LAT = 9.5600
 LON = 76.6020
 
 # Change to your production URL when deploying
-FASTAPI_URL = "http://127.0.0.1:3000/predict_crop" 
+FASTAPI_URL = "http://ml_api:3001/predict_crop" 
 
 # --- Weather Translation Logic ---
 def translate_weather(condition_text):
