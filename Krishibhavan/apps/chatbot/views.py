@@ -10,7 +10,7 @@ from apps.farmer.models import FarmerPlot
 from apps.officer.models import Notification
 from apps.weather.models import WeatherHistory
 
-FASTAPI_URL = "http://127.0.0.1:3000"
+FASTAPI_URL = "http://ml_api:3001"
 
 def detect_intent(message):
     message = message.lower()

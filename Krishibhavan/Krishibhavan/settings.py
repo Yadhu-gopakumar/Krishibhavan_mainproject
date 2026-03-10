@@ -30,7 +30,7 @@ SECRET_KEY = 'django-insecure-gulxa+xulmob(6&2#6s^l$n5#iigjemem_i#_cvh3q-ryj@vk3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'web', '0.0.0.0', '*']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'web', '0.0.0.0', '.ngrok-free.dev']
 
 CSRF_TRUSTED_ORIGINS = [
     'https://cousinly-burseraceous-vicente.ngrok-free.dev',

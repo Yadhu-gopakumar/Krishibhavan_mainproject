@@ -45,6 +45,7 @@ celerybeat.pid
 *.pkl
 *.h5
 apps/chatbot/ml-models/
+krishibhavan_ml_api/
 
 # =========================
 # IDEs & OS Files
