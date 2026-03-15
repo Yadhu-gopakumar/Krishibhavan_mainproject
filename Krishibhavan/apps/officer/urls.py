@@ -42,5 +42,9 @@ urlpatterns = [
     path('work-diary/export/', views.export_work_diary, name='export-work-diary'),
     path('work-diary/delete/<int:entry_id>/', views.delete_work_diary_entry, name='delete-work-diary'),
 
+    path('plot-modal/<int:farmer_id>/', views.officer_plot_modal, name='officer_plot_modal'),
+    path('download-form/<int:farmer_id>/', views.download_form_check, name='download_form_check'),
+
+
 ]
 

@@ -4,7 +4,7 @@ from .models import Scheme,Notification,CashMemo,FieldVisit,EnrollmentDetail
 from apps.accounts.utils import decrypt_data
 from apps.accounts.models import FarmerProfile
 from django.utils import timezone
-from apps.farmer.models import Crop
+from apps.farmer.models import Crop, FarmerPlot
 import openpyxl
 from django.db.models import Q
 from django.core.paginator import Paginator
@@ -23,6 +23,8 @@ from .forms import WorkDiaryForm
 from django.http import HttpResponse, HttpResponseForbidden
 from django.db.models import Sum, Count, F, DecimalField
 from apps.ekart.models import EkartItem
+
+# from farmer.models import FarmerPlot
 
 User = get_user_model()
 
@@ -1014,3 +1016,30 @@ def delete_kart_item(request, pk):
     item = get_object_or_404(EkartItem, pk=pk)
     item.delete()
     return HttpResponse("")
+
+
+def officer_plot_modal(request, farmer_id):
+    plots = FarmerPlot.objects.filter(farmer_id=farmer_id)
+    return render(request, "partials/officer_plot_modal.html", {
+        "plots": plots,
+        "farmer_id": farmer_id
+    })
+
+def download_form_check(request, farmer_id):
+    plots = FarmerPlot.objects.filter(farmer_id=farmer_id)
+    count = plots.count()
+
+    if count == 0:
+        return HttpResponse('<script>alert("This farmer has no plots added!");</script>')
+
+    if count == 1:
+        # If 1 plot, we return a tiny script that opens the PDF download automatically 
+        # without navigating away from the current page!
+        download_url = f"{reverse('farmer:application_form_pdf')}?farmer_id={farmer_id}&plot_id={plots.first().id}"
+        return HttpResponse(f'<script>window.open("{download_url}", "_blank");</script>')
+
+    # If > 1 plot, inject the modal HTML into the current page
+    return render(request, "officer/partials/officer_plot_modal.html", {
+        "plots": plots,
+        "farmer_id": farmer_id
+    })

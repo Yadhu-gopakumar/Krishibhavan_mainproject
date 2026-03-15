@@ -152,14 +152,82 @@ def application_form(request):
         },
     )
 
+# def application_form_pdf(request):
+#     profile = get_object_or_404(FarmerProfile, user=request.user)
+
+#     selected_plot_id = request.GET.get('plot_id')
+#     if not selected_plot_id:
+#         return HttpResponse("Plot not selected", status=400)
+
+#     # selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user)
+
+#     if farmer_id:
+#         profile = get_object_or_404(FarmerProfile, user_id=farmer_id)
+#         selected_plot = get_object_or_404(
+#             FarmerPlot,
+#             id=selected_plot_id,
+#             farmer_id=farmer_id
+#         )
+#     else:
+#         profile = get_object_or_404(FarmerProfile, user=request.user)
+#         selected_plot = get_object_or_404(
+#             FarmerPlot,
+#             id=selected_plot_id,
+#             farmer=request.user
+#         )
+    
+#     raw_account = decrypt_data(profile.account_no)
+#     decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
+
+#     if raw_account and len(raw_account) > 4:
+#         masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
+#     else:
+#         masked_account = raw_account or ""
+
+#     html_string = render_to_string(
+#         "pages/application_form.html",
+#         {
+#             "profile": profile,
+#             "today": date.today(),
+#             "selected_plot": selected_plot,
+#             "masked_account": raw_account,
+#             "decrypted_ifsc": decrypted_ifsc,
+#             "request": request,
+#         }
+#     )
+
+#     # Add base_url=request.build_absolute_uri('/')
+#     # This converts /media/barcodes/... into http://127.0.0.1:8000/media/barcodes/...
+#     pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
+
+#     response = HttpResponse(pdf, content_type="application/pdf")
+#     response["Content-Disposition"] = f"attachment; filename=application_form_{profile.user.username}.pdf"
+
+#     return response
+
 def application_form_pdf(request):
-    profile = get_object_or_404(FarmerProfile, user=request.user)
-
+    # Fetch both parameters
     selected_plot_id = request.GET.get('plot_id')
-    if not selected_plot_id:
-        return HttpResponse("Plot not selected", status=400)
+    farmer_id = request.GET.get('farmer_id')
 
-    selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user)
+    if farmer_id:
+        # Officer side logic
+        profile = get_object_or_404(FarmerProfile, user_id=farmer_id)
+        
+        # If downloading directly from the list, grab their first plot
+        if not selected_plot_id:
+            selected_plot = FarmerPlot.objects.filter(farmer_id=farmer_id).first()
+            if not selected_plot:
+                return HttpResponse("This farmer has no plots added.", status=400)
+        else:
+            selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer_id=farmer_id)
+            
+    else:
+        # Farmer side logic
+        profile = get_object_or_404(FarmerProfile, user=request.user)
+        if not selected_plot_id:
+            return HttpResponse("Plot not selected", status=400)
+        selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user)
     
     raw_account = decrypt_data(profile.account_no)
     decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
@@ -175,14 +243,12 @@ def application_form_pdf(request):
             "profile": profile,
             "today": date.today(),
             "selected_plot": selected_plot,
-            "masked_account": raw_account,
+            "masked_account": raw_account, # You might want to pass masked_account here if you want it masked in the PDF
             "decrypted_ifsc": decrypted_ifsc,
             "request": request,
         }
     )
 
-    # Add base_url=request.build_absolute_uri('/')
-    # This converts /media/barcodes/... into http://127.0.0.1:8000/media/barcodes/...
     pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
 
     response = HttpResponse(pdf, content_type="application/pdf")
