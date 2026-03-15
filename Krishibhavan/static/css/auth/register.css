@@ -1,0 +1,270 @@
+
+  /* Hide loading text by default */
+  .loading-text {
+    display: none;
+  }
+
+  /* When the form is being submitted... */
+  .htmx-request #submit-btn {
+    background-color: #1b4332 !important;
+    cursor: wait;
+  }
+
+  .htmx-request .btn-text {
+    display: none;
+  }
+
+  .htmx-request .loading-text {
+    display: inline-block !important;
+    color: white;
+  }
+
+  /* Modal Styling */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .modal-content-minimal {
+    background: #ffffff;
+    padding: 2.5rem 2rem;
+    border-radius: 24px;
+    text-align: center;
+    width: 300px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.03);
+    transform: translateY(0);
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .success-icon-container {
+    width: 56px;
+    height: 56px;
+    background: #f0fdf4;
+    color: #22c55e;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+  }
+
+  .success-icon-container svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .modal-content-minimal h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 0.5rem;
+  }
+
+  .modal-content-minimal p {
+    font-size: 0.9375rem;
+    color: #6b7280;
+    margin-bottom: 2rem;
+  }
+
+  .btn-goto {
+    background: #113600;
+    color: #ffffff;
+    border: none;
+    padding: 0.875rem 1.5rem;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    width: 100%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-goto:hover {
+    background: #000000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Role Switcher Styles */
+  .role-tabs {
+    display: flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 2rem;
+  }
+
+  .role-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 5px;
+    border: none;
+    background: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 10px;
+  }
+
+  .role-tab.active {
+    color: #113600;
+    background: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Form Section Transitions */
+  .conditional-field {
+    display: block;
+    margin-top: -1rem;
+    opacity: 1;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .conditional-field.hidden {
+    display: none !important;
+    max-height: 0;
+    opacity: 0;
+    margin-bottom: 0;
+  }
+
+  .conditional-field .form-group {
+    margin: 1rem auto;
+  }
+
+  /* Instruction Text */
+  .text-left {
+    text-align: left;
+  }
+
+  .space-y-4>*+* {
+    margin-top: 1rem;
+  }
+
+  .leading-relaxed {
+    line-height: 1.625;
+  }
+
+  .border-l-4 {
+    border-left-width: 4px;
+  }
+
+
+  /* Base Input Style */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    outline: none;
+  }
+
+  /* Style when user clicks (Focus) */
+  input:focus {
+    border-color: #48bb78;
+    /* Krishibhavan Green */
+    box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.1);
+  }
+
+  /* --- VALIDATION STYLING --- */
+
+  /* Only start showing errors AFTER the user starts typing */
+  input:not(:placeholder-shown):invalid {
+    border-color: #f56565;
+    /* Red */
+    background-color: #fff5f5;
+  }
+
+  input:not(:placeholder-shown):valid {
+    border-color: #48bb78;
+    /* Green */
+    background-color: #f0fff4;
+  }
+
+  /* Show error hint only when invalid */
+  .error-hint {
+    display: none;
+    font-size: 0.75rem;
+    color: #e53e3e;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  input:not(:placeholder-shown):invalid+.error-hint {
+    display: block;
+  }
+
+  /* Success icon using background-image (Optional) */
+  input:not(:placeholder-shown):valid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%2348bb78' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 20px;
+    padding-right: 40px;
+  }
+
+  .match-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 10px;
+    height: 1.2rem;
+    /* Prevents layout jumping */
+    transition: all 0.3s ease;
+  }
+
+  .match-hint.success {
+    color: #16a34a;
+    /* Green */
+  }
+
+  .match-hint.error {
+    color: #dc2626;
+    /* Red */
+  }
+
+  /* Focus effect for the active cell */
+  .pin-input:focus,
+  .confirm-pin-input:focus {
+    border-color: #113600;
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }

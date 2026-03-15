@@ -1018,6 +1018,12 @@ def delete_kart_item(request, pk):
     return HttpResponse("")
 
 
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
+from apps.chatbot.models import ChatMessage
+from django.contrib import messages
+
+
 def officer_plot_modal(request, farmer_id):
     plots = FarmerPlot.objects.filter(farmer_id=farmer_id)
     return render(request, "partials/officer_plot_modal.html", {
@@ -1043,3 +1049,60 @@ def download_form_check(request, farmer_id):
         "plots": plots,
         "farmer_id": farmer_id
     })
+
+# Inside views.py
+@login_required
+def chat_queries_list(request):
+    # Fetch all user queries sent to the officer
+    queries = ChatMessage.objects.filter(is_to_officer=True).order_by('is_replied', '-created_at')
+    
+    # We will attach the reply to each query object manually for the template
+    for query in queries:
+        if query.is_replied:
+            # The reply is the FIRST message from an 'officer' to this 'user' 
+            # created AFTER the original query
+            query.officer_reply = ChatMessage.objects.filter(
+                user=query.user,
+                role='officer',
+                created_at__gt=query.created_at
+            ).first()
+            
+    return render(request, 'officer/chat_queries.html', {
+        'queries': queries
+    })
+from django.utils.timezone import localtime
+@login_required
+def reply_to_query(request, message_id):
+    original_msg = get_object_or_404(ChatMessage, id=message_id, is_to_officer=True)
+    
+    if request.method == "POST":
+        reply_text = request.POST.get('reply_message').strip()
+        # CAPTURE THE FILE HERE
+        attachment = request.FILES.get('attachment')
+        
+        if reply_text:
+            user_time = localtime(original_msg.created_at).strftime('%d %b, %I:%M %p')
+            
+            formatted_message = f"""
+                <div class="reply-context">
+                    <small class="context-label">നിങ്ങളുടെ ചോദ്യം ({user_time}):</small>
+                    <p class="quoted-text">"{original_msg.message}"</p>
+                </div>
+                <div class="officer-response">
+                    {reply_text}
+                </div>
+            """
+            
+            # PASS THE FILE TO THE CREATE METHOD
+            ChatMessage.objects.create(
+                user=original_msg.user,
+                role="officer",
+                message=formatted_message,
+                file=attachment,  # <--- This was missing
+                is_replied=True
+            )
+            
+            original_msg.is_replied = True
+            original_msg.save()
+            
+    return redirect('officer:chat-queries')

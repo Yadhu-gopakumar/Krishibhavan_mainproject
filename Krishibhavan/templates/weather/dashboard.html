@@ -1,0 +1,96 @@
+{% extends "components/base.html" %}
+{% load static %}
+{% load i18n %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/farmer/weather.css' %}">
+
+
+<div class="layout-grid">
+  <div class="grid-row top-row">
+    <div class="weather-now" hx-get="{% url 'weather-current' %}" hx-trigger="load" hx-swap="innerHTML">
+      <div class="shimmer-loader"></div>
+    </div>
+
+    <div class="card forecast-five" hx-get="{% url 'weather-forecast' %}" hx-trigger="load" hx-swap="innerHTML">
+      <div class="shimmer-loader"></div>
+    </div>
+  </div>
+
+  <div class="grid-row mid-row">
+    <div class="card recommendation-wide" id="recommendation-container">
+      {% include "weather/partials/recommendation.html" %}
+    </div>
+  </div>
+
+  <div class="grid-row bottom-row">
+    <div class="card chart-full">
+      <div class="card-head">
+        <h3><i class="fas fa-chart-area"></i> {% trans "30 ദിവസത്തെ കാലാവസ്ഥാ വിശകലനം" %}</h3>
+        <p>{% trans "താപനിലയിലെ മാറ്റങ്ങളും മഴയുടെ അളവും തമ്മിലുള്ള താരതമ്യം" %}</p>
+      </div>
+      <div class="chart-canvas-box">
+        <canvas id="weatherChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  fetch("{% url 'weather-chart-data' %}")
+    .then(r => r.json())
+    .then(data => {
+      const ctx = document.getElementById('weatherChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: '{% trans "താപനില" %}',
+            data: data.temps,
+            borderColor: '#ef4444',
+            backgroundColor: 'rgba(239, 68, 68, 0.05)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 0
+          }, {
+            label: '{% trans "മഴയുടെ അളവ്" %}',
+            data: data.rains,
+            borderColor: '#3b82f6',
+            tension: 0.4,
+            pointRadius: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false, // Crucial: This allows the chart to follow the container height
+          resizeDelay: 200, // Debounces the resize to prevent layout jumping
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                boxWidth: 12, // Smaller icons for better fit
+                padding: 20
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                autoSkip: true, // Automatically hides labels if they overlap
+                maxRotation: 0
+              }
+            },
+            y: {
+              border: { display: false },
+              beginAtZero: true // Recommended for rainfall data
+            }
+          }
+        }
+      });
+    });
+</script>
+{% endblock %}

@@ -91,13 +91,27 @@ def chat_home(request):
     
     if request.method == "POST":
         user_message = request.POST.get('message', '').lower().strip()
+        is_officer_query = request.POST.get('is_officer_query') == 'true'
 
-        # Save user message
+        attachment = request.FILES.get('attachment')
+        # 2. Save User Message ONCE with the correct flag
         ChatMessage.objects.create(
             user=request.user,
             role="user",
-            message=user_message
+            message=user_message,
+            is_to_officer=is_officer_query,
+            file=attachment  # <-- SAVE THE FILE HERE
         )
+
+        # 3. BRANCH: Officer Query
+        if is_officer_query:
+            bot_response = "നിങ്ങളുടെ സന്ദേശം കൃഷി ഓഫീസർക്ക് കൈമാറി. മറുപടി ലഭ്യമാകുമ്പോൾ ഇവിടെ കാണാം. 👨‍💼"
+            ChatMessage.objects.create(user=request.user, role="bot", message=bot_response)
+
+            return render(request, "chatbot/partials/chat_message.html", {
+                "user_message": user_message, "bot_response": bot_response
+            })
+
         intent = detect_intent(user_message)
 
         if intent == "greeting":

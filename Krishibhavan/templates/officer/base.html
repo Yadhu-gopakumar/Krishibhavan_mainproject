@@ -465,8 +465,35 @@
                 </svg>
                 <span>Farmers</span>
             </a>
+            
             <div class="desktop-only">
-                <a href="{% url 'officer:group-list' %}"
+                <a href="{% url 'officer:chat-queries' %}" 
+                class="sidebar-link {% if request.resolver_match.url_name == 'chat-queries' %}active{% endif %}"
+                style="position: relative;">
+                 
+                 <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">
+                     <path d="M240-400h320v-80H240v80Zm0-120h480v-80H240v80Zm0-120h480v-80H240v80ZM80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Z"/>
+                 </svg>
+                 <span>Queries</span>
+             
+                 {% if unread_queries_count > 0 %}
+                 <span class="sidebar-notification-dot"></span>
+                 {% endif %}
+             </a>
+             
+             <style>
+             .sidebar-notification-dot {
+                 position: absolute;
+                 top: 10px;
+                 left: 28px; /* Adjust based on your icon position */
+                 width: 10px;
+                 height: 10px;
+                 background-color: #f87171; /* Red color */
+                 border: 2px solid #1b4332; /* Sidebar background color to make it pop */
+                 border-radius: 50%;
+             }
+             </style>
+                   <a href="{% url 'officer:group-list' %}"
                     class="sidebar-link {% if request.resolver_match.url_name == 'group-list' %}active{% endif %}">
 
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
@@ -554,7 +581,12 @@
                     </svg>
                     <span>Schemes</span>
                 </a>
-
+                <a href="{% url 'officer:chat-queries' %}" class="sheet-item {% if request.resolver_match.url_name == 'chat-queries' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">
+                        <path d="M240-400h320v-80H240v80Zm0-120h480v-80H240v80Zm0-120h480v-80H240v80ZM80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Z"/>
+                    </svg>
+                    <span>Queries</span>
+                </a>
                 <a href="{% url 'officer:notification-list' %}"
                     class="sheet-item {% if request.resolver_match.url_name == 'notification-list' %}active{% endif %}">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24">

@@ -2745,14 +2745,13 @@ msgid "You haven't applied for any schemes yet."
 msgstr "നിങ്ങൾ ഇതുവരെ പദ്ധതികളൊന്നും അപേക്ഷിച്ചിട്ടില്ല."
 
 #: templates/partials/plot_selection_modal.html:5
-#, fuzzy
-#| msgid "Delete Plot"
+
 msgid "Select Plot"
-msgstr "സ്ഥലം ഒഴിവാക്കുക"
+msgstr "വസ്തു തിരഞ്ഞെടുക്കുക"
 
 #: templates/partials/plot_selection_modal.html:6
 msgid "Please select a plot to continue with the application:"
-msgstr ""
+msgstr "അപേക്ഷയുമായി മുന്നോട്ട് പോകുന്നതിന് ദയവായി ഒരു പ്ലോട്ട് തിരഞ്ഞെടുക്കുക:"
 
 #~ msgid "Loading forecast..."
 #~ msgstr "പ്രവചനം ലോഡ് ചെയ്യുന്നു..."

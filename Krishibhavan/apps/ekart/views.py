@@ -25,6 +25,9 @@ def ekart_home(request):
 # ===============================
 @login_required
 def add_ekart_item(request):
+    # Fetch profile data to prefill the form
+    profile = getattr(request.user, 'farmerprofile', None)
+
     if request.method == "POST":
         EkartItem.objects.create(
             user=request.user,
@@ -39,7 +42,9 @@ def add_ekart_item(request):
         )
         return redirect("ekart:ekart-home")
 
-    return render(request, "ekart/add_ekart_page.html")
+    return render(request, "ekart/add_ekart_page.html", {
+        "profile": profile
+    })
 
 
 @login_required

@@ -176,7 +176,14 @@
 
         document.body.addEventListener("profileUpdateSuccess", () => {
     const lang = localStorage.getItem('preferredLang') || 'en';
+    
+    // 1. Show the success message
     showFlash(globalTranslations[lang].success_update, "success");
+
+    // 2. Wait for 1.5 seconds (so user sees the message) then redirect
+    setTimeout(() => {
+        window.location.href = "{% url 'accounts:farmer-profile' %}";
+    }, 1500);
 });
 
 document.body.addEventListener("profileUpdateError", (e) => {

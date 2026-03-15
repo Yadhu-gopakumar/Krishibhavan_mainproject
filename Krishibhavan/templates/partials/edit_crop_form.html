@@ -1,107 +1,4 @@
-<style>
-  .modal-container {
-    max-width: 768px;
-    width: 100%;
-    background-color: white;
-    border-radius: 1rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    padding: 1.5rem;
-    position: relative;
-  }
 
-  .modal-container > * + * {
-    margin-top: 1.5rem;
-  }
-
-  .close-btn {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: none;
-    border: none;
-    color: #6b7280;
-    font-size: 1.5rem;
-    cursor: pointer;
-    line-height: 1;
-    padding: 0.25rem;
-    transition: color 0.2s;
-  }
-
-  .close-btn:hover {
-    color: #000;
-  }
-
-  .modal-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-  }
-
-  .form-group {
-    margin-bottom: 1rem;
-  }
-
-  .form-label {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 600;
-    margin-bottom: 0.25rem;
-  }
-
-  .form-input {
-    width: 100%;
-    margin-top: 0.25rem;
-    padding: 0.5rem;
-    border: 1px solid #d1d5db;
-    border-radius: 0.5rem;
-    font-size: 1rem;
-    transition: border-color 0.2s, outline 0.2s;
-  }
-
-  .form-input:focus {
-    outline: 2px solid #3b82f6;
-    outline-offset: 0;
-    border-color: #3b82f6;
-  }
-
-  .button-group {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    padding-top: 1rem;
-  }
-
-  .btn {
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    border: none;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: opacity 0.2s, transform 0.1s;
-  }
-
-  .btn:hover {
-    opacity: 0.9;
-  }
-
-  .btn:active {
-    transform: scale(0.98);
-  }
-
-  .btn-cancel {
-    background-color: #e5e7eb;
-    color: #000;
-  }
-
-  .btn-submit {
-    background-color: #16a34a;
-    color: white;
-  }
-
-  .btn-submit:hover {
-    background-color: #15803d;
-  }
-</style>
 <div class="modal-container">
   <!-- Close button -->
   <button
@@ -124,7 +21,7 @@
       <label class="form-label">വിളയുടെ പേര്</label>
       <input type="text" name="crop_name"
              value="{{ crop.crop_name }}"
-             class="form-input"
+             class="form-input" readonly
              required>
     </div>
 

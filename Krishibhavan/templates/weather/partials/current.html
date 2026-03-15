@@ -1,0 +1,32 @@
+{% load i18n %}
+
+<div class="weather-compact-card {{ alert_class }}">
+  <div class="weather-main-info">
+    <div class="weather-id">
+      <span class="loc-label"><i class="fas fa-location-dot"></i> Nedumkunnam</span>
+      <div class="status-indicator">{{ condition }}</div>
+    </div>
+    
+    <div class="temp-display-group">
+      <h2 class="main-temp">{{ temp }}<span>°C</span></h2>
+      <img src="{{ icon_url }}" alt="{{ condition }}" class="weather-mini-icon">
+    </div>
+  </div>
+
+  <div class="weather-quick-metrics">
+    <div class="q-metric">
+      <span class="q-label">{% trans "Humidity" %}</span>
+      <span class="q-val">{{ humidity }}%</span>
+    </div>
+    <div class="q-metric">
+      <span class="q-label">{% trans "Wind" %}</span>
+      <span class="q-val">{{ wind }} <small>m/s</small></span>
+    </div>
+  </div>
+
+  <div class="compact-advisory">
+    <i class="fas fa-info-circle"></i>
+    <p>{{ advisory }}</p>
+  </div>
+</div>
+

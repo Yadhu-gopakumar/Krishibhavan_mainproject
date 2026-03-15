@@ -1,6 +1,6 @@
 {% extends "components/base.html" %}
 {% load i18n %}
-
+{% load static %}
 {% block title %}{% trans "Add Crop" %} | NK-Krishibhavan{% endblock %}
 
 {% block content %}
@@ -8,27 +8,30 @@
 
   <div class="form-page-header">
     <button onclick="history.back()" data-no-loader="true" class="back-circle-btn">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
     </button>
     <div class="header-text">
-        <h1 class="form-title">{% trans "വിള വിവരങ്ങൾ" %}</h1>
-        <p class="form-subtitle">{% trans "പുതിയ വിളയുടെ വിവരങ്ങൾ ചേർക്കുക" %}</p>
+      <h1 class="form-title">{% trans "വിള വിവരങ്ങൾ" %}</h1>
+      <p class="form-subtitle">{% trans "പുതിയ വിളയുടെ വിവരങ്ങൾ ചേർക്കുക" %}</p>
     </div>
   </div>
 
   <div class="form-card">
     <div class="plot-context-box">
-        <div class="context-icon">📍</div>
-        <div class="context-details">
-            <small>{% trans "പ്ലോട്ട് വിവരങ്ങൾ" %}</small>
-            <p>{{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }} ({{ plot.type_of_land|title }})</p>
-        </div>
+      <div class="context-icon">📍</div>
+      <div class="context-details">
+        <small>{% trans "പ്ലോട്ട് വിവരങ്ങൾ" %}</small>
+        <p>{{ plot.survey_block }}/{{ plot.survey_number }}/{{ plot.sub_survey_block }} ({{ plot.type_of_land|title }})
+        </p>
+      </div>
     </div>
 
-    <form class="krishi-form"
-          hx-post="{% url 'farmer:add-crop' plot.id %}"
-          hx-target="#status"
-          hx-indicator="#htmx-loader">
+    <form class="krishi-form" hx-post="{% url 'farmer:add-crop' plot.id %}" hx-target="#status"
+      hx-indicator="#htmx-loader">
 
       <div id="status"></div>
       {% csrf_token %}
@@ -37,84 +40,68 @@
         <label for="crop_name">{% trans "വിളയുടെ പേര്" %} <span>*</span></label>
         <select name="crop_name" id="crop_name" required>
           <option value="">{% trans "വിള തിരഞ്ഞെടുക്കുക" %}</option>
-          <optgroup label="{% trans "പ്രധാന വിളകൾ" %}">
-            <option value="coconut">തെങ്ങ്</option>
-            <option value="rubber">റബ്ബർ</option>
-            <option value="arecanut">കവുങ്ങ്</option>
-            <option value="black_pepper">കുരുമുളക്</option>
-            <option value="coffee">കാപ്പി</option>
-            <option value="cardamom">ഏലം</option>
+          <optgroup label="{% trans 'പ്രധാന വിളകൾ' %} (Main Crops)">
+            <option value="തെങ്ങ് (Coconut)">തെങ്ങ് (Coconut)</option>
+            <option value="റബ്ബർ (Rubber)">റബ്ബർ (Rubber)</option>
+            <option value="കവുങ്ങ് (Arecanut)">കവുങ്ങ് (Arecanut)</option>
+            <option value="കുരുമുളക് (Black Pepper)">കുരുമുളക് (Black Pepper)</option>
+            <option value="കാപ്പി (Coffee)">കാപ്പി (Coffee)</option>
+            <option value="ഏലം (Cardamom)">ഏലം (Cardamom)</option>
           </optgroup>
-          <optgroup label="{% trans "മറ്റുള്ളവ" %}">
-            <option value="banana">വാഴ</option>
-            <option value="mango">മാവ്</option>
-            <option value="papaya">പപ്പായ</option>
-            <option value="pineapple">കൈതച്ചക്ക</option>
-            <option value="tomato">തക്കാളി</option>
-            <option value="chilli">മുളക്</option>
-            </optgroup>
+          
+          <optgroup label="{% trans 'മറ്റുള്ളവ' %} (Others)">
+            <option value="വാഴ (Banana)">വാഴ (Banana)</option>
+            <option value="മാവ് (Mango)">മാവ് (Mango)</option>
+            <option value="പപ്പായ (Papaya)">പപ്പായ (Papaya)</option>
+            <option value="കൈതച്ചക്ക (Pineapple)">കൈതച്ചക്ക (Pineapple)</option>
+            <option value="തക്കാളി (Tomato)">തക്കാളി (Tomato)</option>
+            <option value="മുളക് (Chilli)">മുളക് (Chilli)</option>
+            <option value="beans">പയർ (Long Beans)</option>
+            <option value="bitter_gourd">പാവയ്ക്ക (Bitter Gourd)</option>
+            <option value="ivy_gourd">കോവൽ (Ivy Gourd)</option>
+            <option value="okra">വെണ്ട (Okra)</option>
+            <option value="brinjal">വഴുതന (Brinjal)</option>
+          </optgroup>
         </select>
       </div>
 
       <div class="input-row">
-          <div class="input-group">
-            <label for="planting_date">{% trans "നടീൽ തീയതി" %} <span>*</span></label>
-            <input type="date" name="planting_date" id="planting_date" required>
-          </div>
+        <div class="input-group">
+          <label for="planting_date">{% trans "നടീൽ തീയതി" %} <span>*</span></label>
+          <input type="date" name="planting_date" id="planting_date" required>
+        </div>
 
-          <div class="input-group">
-            <label for="number_of_plants">{% trans "ചെടികളുടെ എണ്ണം" %} <span>*</span></label>
-            <input type="number" name="number_of_plants" min="1" required placeholder="00">
-          </div>
+        <div class="input-group">
+          <label for="number_of_plants">{% trans "ചെടികളുടെ എണ്ണം" %} <span>*</span></label>
+          <input type="number" name="number_of_plants" min="1" required placeholder="00">
+        </div>
       </div>
 
       <div class="calculated-box">
-          <label>{% trans "കണക്കാക്കിയ കൊയ്ത്ത് തീയതി" %}</label>
-          <input type="text" name="harvest_date" id="harvest_date" readonly class="readonly-input" placeholder="---">
-          <p class="hint">{% trans "വിളയുടെ സ്വഭാവം അനുസരിച്ച് തീയതി സ്വയം കണക്കാക്കും" %}</p>
+        <label>{% trans "കണക്കാക്കിയ കൊയ്ത്ത് തീയതി" %}</label>
+        <input type="text" id="harvest_date_display" readonly class="readonly-input" placeholder="---">
+
+        <input type="hidden" name="harvest_date" id="harvest_date_hidden">
+
+        <p class="hint">{% trans "വിളയുടെ സ്വഭാവം അനുസരിച്ച് തീയതി സ്വയം കണക്കാക്കും" %}</p>
       </div>
 
       <div class="form-footer-actions">
         <button type="submit" class="btn-submit-main">
           <span>{% trans "വിവരങ്ങൾ സംരക്ഷിക്കുക" %}</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
         </button>
       </div>
 
     </form>
   </div>
 </div>
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const cropSelect = document.getElementById('crop_name');
-    const plantingDateInput = document.getElementById('planting_date');
-    const harvestDateInput = document.getElementById('harvest_date');
 
-    const growthPeriods = {
-      'black_pepper': 9, 'coconut': 12, 'rubber': 84, 'banana': 10,
-      'cardamom': 36, 'coffee': 36, 'arecanut': 60, 'mango': 48,
-      'papaya': 9, 'pineapple': 18, 'guava': 24, 'tomato': 4,
-      'brinjal': 4, 'okra': 3, 'chilli': 4, 'ginger': 9, 'turmeric': 9
-    };
-
-    function calculateHarvestDate() {
-      const crop = cropSelect.value;
-      const dateVal = plantingDateInput.value;
-
-      if (crop && dateVal && growthPeriods[crop]) {
-        const date = new Date(dateVal);
-        date.setMonth(date.getMonth() + growthPeriods[crop]);
-        
-        // Display as DD MMM YYYY for better readability
-        const options = { year: 'numeric', month: 'short', day: 'numeric' };
-        harvestDateInput.value = date.toLocaleDateString('ml-IN', options);
-      } else {
-        harvestDateInput.value = "---";
-      }
-    }
-
-    cropSelect.addEventListener('change', calculateHarvestDate);
-    plantingDateInput.addEventListener('change', calculateHarvestDate);
-  });
-</script>
+  
+<script src="{% static 'js/farmer/crop_calculations.js' %}"></script>
 {% endblock %}

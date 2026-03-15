@@ -260,16 +260,19 @@ def my_crops(request):
     plots = FarmerPlot.objects.filter(farmer=request.user).prefetch_related("crops")
 
     return render(request, "pages/my_crops.html",{"plots":plots})
+from django.urls import reverse # Import reverse
 
 def add_crop(request, plot_id):
     plot = get_object_or_404(FarmerPlot, id=plot_id, farmer=request.user)
-
 
     if request.method == "POST":
         try:
             crop_name = request.POST.get("crop_name")
             planting_date = request.POST.get("planting_date")
-            harvest_date = request.POST.get("harvest_date")
+            # If the JS logic sends an empty string, convert it to None
+            harvest_date_raw = request.POST.get("harvest_date")
+            harvest_date = harvest_date_raw if harvest_date_raw else None
+            
             number_of_plants = request.POST.get("number_of_plants")
 
             if not all([crop_name, planting_date, number_of_plants]):
@@ -279,36 +282,27 @@ def add_crop(request, plot_id):
                 plot=plot,
                 crop_name=crop_name,
                 planting_date=planting_date,
-                harvest_date=harvest_date or None,
+                harvest_date=harvest_date,
                 number_of_plants=number_of_plants,
             )
 
-            # ✅ HTMX success → redirect
+            # ✅ Use reverse to get the URL dynamically
             if request.headers.get("HX-Request"):
                 response = HttpResponse()
-                response["HX-Redirect"] = f"/my-crops"
+                # 'farmer:my-crops' matches your app_name and path name
+                response["HX-Redirect"] = reverse('farmer:my-crops')
                 return response
 
             messages.success(request, "Crop added successfully")
-            return redirect("plot-crops", plot_id=plot.id)
+            return redirect("farmer:my-crops") # Consistent redirect
 
         except Exception as e:
             if request.headers.get("HX-Request"):
-                return render(
-                    request,
-                    "partials/crop_error.html",
-                    {"error": str(e)}
-                )
+                # Ensure this partial exists to show errors inside the form
+                return render(request, "partials/crop_error.html", {"error": str(e)})
             messages.error(request, str(e))
 
-    return render(
-        request,
-        "pages/add_crop.html",
-        {
-            "plot": plot
-        }
-    )
-
+    return render(request, "pages/add_crop.html", {"plot": plot})
 
 def add_plot(request):
     if request.method == "POST":
@@ -361,24 +355,6 @@ def add_plot(request):
         }
     )
 
-
-
-# @require_http_methods(["POST", "DELETE"])
-# def delete_plot(request, plot_id):
-#     plot = get_object_or_404(FarmerPlot, id=plot_id)
-
-#     # Optional: ownership check (HIGHLY recommended)
-#     if plot.farmer != request.user:
-#         return HttpResponse("Unauthorized", status=403)
-
-#     plot.delete()
-
-#     # HTMX request
-#     if request.headers.get("HX-Request"):
-#         return HttpResponse(status=204)  # HTMX removes target
-
-#     # Normal request
-#     return redirect("farmer:my-crops")
 @require_http_methods(["POST"])
 def delete_plot(request, plot_id):
     plot = get_object_or_404(FarmerPlot, id=plot_id)
@@ -394,19 +370,18 @@ def delete_plot(request, plot_id):
 def delete_crop(request, crop_id):
     crop = get_object_or_404(Crop, id=crop_id)
 
-    # Optional: ownership check (HIGHLY recommended)
     if crop.plot.farmer != request.user:
         return HttpResponse("Unauthorized", status=403)
 
     crop.delete()
 
-    # HTMX request
     if request.headers.get("HX-Request"):
-        return HttpResponse(status=204)  # HTMX removes target
+        # Returning an empty string with 200 OK 
+        # triggers HTMX to replace the target (the row) with nothing.
+        return HttpResponse("", status=200)
 
-    # Normal request
     return redirect("farmer:my-crops")
-
+    
 @require_http_methods(["GET", "POST"])
 def edit_crop(request, crop_id):
     crop = get_object_or_404(Crop, id=crop_id, plot__farmer=request.user)
@@ -424,7 +399,7 @@ def edit_crop(request, crop_id):
             crop.save()
 
             response = HttpResponse()
-            response["HX-Redirect"] = "/my-crops"
+            response["HX-Redirect"] = reverse('farmer:my-crops')
             return response
 
         except Exception as e:

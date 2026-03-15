@@ -30,7 +30,7 @@ SECRET_KEY = 'django-insecure-gulxa+xulmob(6&2#6s^l$n5#iigjemem_i#_cvh3q-ryj@vk3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'web', '0.0.0.0', '.ngrok-free.dev']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'web', '0.0.0.0', '.ngrok-free.dev',"*"]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://cousinly-burseraceous-vicente.ngrok-free.dev',
@@ -136,7 +136,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-            ],
+                'apps.officer.context_processors.query_count',            
+                ],
         },
     },
 ]
@@ -252,7 +253,8 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
-
+# settings.py
+STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
 # production
 # STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')

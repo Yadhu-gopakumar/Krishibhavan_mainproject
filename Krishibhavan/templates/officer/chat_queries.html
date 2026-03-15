@@ -1,0 +1,124 @@
+{% extends "officer/base.html" %}
+{% load static %} {% block content %}
+<link rel="stylesheet" href="{% static 'css/officer/chat_queries.css' %}">
+
+<div class="query-page-container">
+    <div class="page-header">
+        <div>
+            <h3>Farmer Enquiries 💬</h3>
+            <p class="text-muted">Manage and respond to direct messages with attachments.</p>
+        </div>
+        <div class="stats-badge">
+            <span class="count-num">{{ queries|length }}</span> Total Queries
+        </div>
+    </div>
+
+    <div class="query-list">
+        {% for query in queries %}
+        <div class="query-card {% if not query.is_replied %}unreplied{% endif %}">
+            <div class="card-status-bar"></div>
+
+            <div class="card-content">
+                <div class="user-info-row">
+                    <div class="user-meta">
+                        <div class="avatar-sm">{{ query.user.username|slice:":1"|upper }}</div>
+                        <div>
+                            <span class="user-name">{{ query.user.get_full_name|default:query.user.username }}</span>
+                            <span class="query-date">{{ query.created_at|date:"d M, Y • H:i" }}</span>
+                        </div>
+                    </div>
+                    {% if not query.is_replied %}
+                    <span class="new-indicator"><span class="pulse"></span> New Message</span>
+                    {% else %}
+                    <span class="status-replied">✅ Replied</span>
+                    {% endif %}
+                </div>
+
+                <div class="message-bubble">
+                    {{ query.message }}
+
+                    {% if query.file %}
+                    <div class="attachment-preview">
+                        {% if query.is_image %}
+                        <img src="{{ query.file.url }}" alt="Farmer Attachment" style="cursor: zoom-in;"
+                            onclick="openModal(this.src, '{{ query.user.username }}')">
+                        {% else %}
+                        <a href="{{ query.file.url }}" download target="_blank" hx-boost="false" class="pdf-file-card">
+                            <i class="fas fa-file-pdf"></i>
+                            <div class="pdf-info">
+                                <span class="pdf-name">Farmer Document (PDF)</span>
+                                <span class="pdf-size">{{ query.file.size|filesizeformat }}</span>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if query.officer_reply.file %}
+                    <div class="attachment-preview sent">
+                        {% if query.officer_reply.is_image %}
+                        <img src="{{ query.officer_reply.file.url }}" style="max-width: 150px; cursor: zoom-in;"
+                            onclick="openModal(this.src, 'Your Reply')">
+                        {% else %}
+                        <a href="{{ query.officer_reply.file.url }}" target="_blank" class="pdf-link-small">
+                            <i class="fas fa-file-pdf"></i> View Sent PDF
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if not query.is_replied %}
+                <form action="{% url 'officer:reply-to-query' query.id %}" method="POST" class="reply-form"
+                    enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="reply-box">
+                        <textarea name="reply_message" rows="2" placeholder="Write your response..."
+                            required></textarea>
+
+                        <div class="reply-actions">
+                            <label class="file-label-officer">
+                                <i class="fas fa-paperclip"></i> Attach PDF/Image
+                                <input type="file" name="attachment" style="display:none;"
+                                    onchange="updateFileName(this)">
+                            </label>
+                            <span class="selected-file-name"></span>
+
+                            <button type="submit" class="btn-reply">
+                                Send Reply <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                {% else %}
+                <div class="sent-reply-section">
+                    <div class="reply-header"><i class="fas fa-reply"></i> Your Response:</div>
+                    <div class="sent-message-bubble">
+                        {{ query.officer_reply.message|safe }}
+                    </div>
+                    <div class="resolved-footer">
+                        <i class="fas fa-check-circle"></i> Resolved on {{ query.officer_reply.created_at|date:"d M, Y •
+                        H:i" }}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="empty-state">
+            <p>All caught up! No pending enquiries.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div id="imageModal" class="modal-overlay" onclick="closeModal()">
+    <span class="close-modal">&times;</span>
+    <img class="modal-content" id="fullImage">
+    <div id="caption"></div>
+</div>
+
+<script src="{% static 'js/officer/chat_queries.js' %}"></script>
+{% endblock %}

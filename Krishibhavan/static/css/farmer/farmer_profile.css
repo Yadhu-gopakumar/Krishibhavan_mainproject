@@ -1,0 +1,189 @@
+/* ===== Profile View Wrapper ===== */
+.profile-view-wrapper {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0; /* Slightly reduced for mobile */
+    font-family: 'Inter', sans-serif;
+  }
+  
+  .profile-view-header {
+    margin-bottom: 2rem;
+    text-align: center; /* Better for mobile */
+  }
+  
+  @media (min-width: 768px) {
+    .profile-view-header { text-align: left; }
+    .profile-view-wrapper {
+    padding: 0;
+  }
+  
+  }
+  
+  .profile-view-header h1 {
+    font-size: 1.5rem;
+    color: #2d3e2f;
+    margin-bottom: 0.5rem;
+  }
+  
+  /* Main Layout Card */
+  .profile-main-card {
+    background: #ffffff;
+    border-radius: 1.5rem;
+    display: flex;
+    flex-direction: column; /* Stack by default */
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    border: 1px solid #edf2f7;
+  }
+  
+  /* Sidebar Styling */
+  .profile-sidebar {
+    width: 100%; /* Full width on mobile */
+    background: #f9fafb;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-bottom: 1px solid #edf2f7;
+  }
+  
+  /* Desktop Sidebar */
+  @media (min-width: 850px) {
+    .profile-main-card { flex-direction: row; }
+    .profile-sidebar { 
+      width: 300px; 
+      border-right: 1px solid #edf2f7; 
+      border-bottom: none;
+    }
+  }
+  
+  .profile-avatar {
+    width: 80px;
+    height: 80px;
+    background: #547558;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+  }
+  
+  .profile-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  
+  /* Content Area Styling */
+  .profile-content {
+    flex: 1;
+    padding: 1.5rem; /* Reduced padding for mobile */
+  }
+  
+  @media (min-width: 768px) {
+    .profile-content { padding: 3rem; }
+  }
+  
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr; /* FORCES VERTICAL STACK ON MOBILE */
+    gap: 1.25rem;
+  }
+  
+  /* Move to 2 columns ONLY on tablet/desktop */
+  @media (min-width: 768px) {
+    .info-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  .detail-item label {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-bottom: 0.2rem;
+  }
+  
+  .detail-item p {
+    color: #374151;
+    font-weight: 500;
+    font-size: 1rem;
+    word-break: break-all; /* Prevents email overflow */
+  }
+  
+  /* Ensure full width items stay full width */
+  .full-width {
+    grid-column: 1 / -1; 
+  }
+  
+  .bank-card {
+    background: #f8fafc;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    margin-bottom: 2rem;
+    border: 1px solid #e2e8f0;
+  }
+  
+  .highlight {
+    background: #f0fdf4;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px dashed #bbf7d0;
+  }
+  .profile-actions {
+    margin-top: 2rem;
+    width: 100%;
+    display: flex;
+    flex-direction: column; /* Stack by default for mobile */
+    gap: 0.75rem;
+  }
+
+  /* When on tablets/desktops, make buttons look like a balanced row if needed */
+  @media (max-width: 850px) {
+    .profile-sidebar {
+      justify-content: flex-start; /* Align content to top */
+    }
+    .profile-actions {
+      margin-top: auto; /* Push buttons to the bottom of sidebar on desktop */
+    }
+    .profile-content{
+        padding: 0.5rem;
+    }
+  }
+
+  .btn-primary, .btn-outline-danger {
+    display: block;
+    width: 100%; /* Full width for better tap targets on mobile */
+    padding: 0.8rem;
+    border-radius: 0.75rem;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: center;
+    transition: all 0.2s ease;
+    box-sizing: border-box; /* Crucial for padding */
+  }
+
+  .btn-primary {
+    background: #547558;
+    color: white;
+    border: none;
+  }
+
+  .btn-outline-danger {
+    color: #ef4444;
+    border: 1px solid #fca5a5;
+    background: transparent;
+  }
+
+  .btn-outline-danger:hover {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }

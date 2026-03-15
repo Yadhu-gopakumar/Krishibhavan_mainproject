@@ -1,0 +1,14 @@
+{% load i18n %}
+
+<div class="forecast-compact-box">
+  <h4 class="forecast-heading">{% trans "5-Day Forecast" %}</h4>
+  <div class="forecast-mini-grid">
+    {% for day in forecast %}
+      <div class="forecast-mini-item">
+        <span class="f-date-sm">{{ day.date }}</span>
+        <img src="{{ day.icon_url }}" alt="{{ day.condition }}" class="f-icon-sm">
+        <span class="f-temp-sm">{{ day.temp }}°C</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
