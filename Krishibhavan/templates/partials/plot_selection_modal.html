@@ -7,9 +7,9 @@
         
         <div class="plot-list" style="margin: 20px 0;">
             {% for plot in plots %}
-                <a href="{% url 'farmer:application_form' %}?plot_id={{ plot.id }}" 
-                   class="btn-plot" 
-                   style="display:block; padding:12px; margin-bottom:10px; border:1px solid #314D1C; border-radius:5px; text-decoration:none; color:#314D1C; transition: 0.2s;">
+                <a href="{% url 'farmer:application_form' %}?plot_id={{ plot.id }}{% if farmer_id %}&farmer_id={{ farmer_id }}{% endif %}" 
+                class="btn-plot" 
+                style="display:block; padding:12px; margin-bottom:10px; border:1px solid #314D1C; border-radius:5px; text-decoration:none; color:#314D1C; transition: 0.2s;">
                     <strong>{{ plot.ward_no }}</strong> - {{ plot.survey_number }} ({{ plot.type_of_land }})
                 </a>
             {% endfor %}
