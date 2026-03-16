@@ -146,6 +146,17 @@ LOCALE_PATHS = [
     BASE_DIR / "locale",
 ]
 
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://127.0.0.1:6379/1",
+        "KEY_PREFIX": "NK_krishibhavan",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        }
+    }
+}
+
 WSGI_APPLICATION = 'Krishibhavan.wsgi.application'
 
 

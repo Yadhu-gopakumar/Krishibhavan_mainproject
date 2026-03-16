@@ -215,18 +215,45 @@ document.addEventListener('keydown', function(e) {
     scrollBottom();
 }
 
-    function addUserMessage(text) {
-        const chatWindow = document.getElementById("chat-window");
+function addUserMessage(text) {
+    const chatWindow = document.getElementById("chat-window");
+    const fileInput = document.getElementById('file-upload');
+    const file = fileInput.files[0];
+    
+    const msg = document.createElement("div");
+    msg.className = "msg-group user";
+    
+    let attachmentHtml = "";
 
-        const msg = document.createElement("div");
-        msg.className = "msg-group user";
-        msg.innerHTML = `
-        <div class="msg">${text}</div>
-        <span class="msg-time">${new Date().toLocaleTimeString()}</span>
-    `;
-        chatWindow.appendChild(msg);
-        scrollBottom();
+    // If there is a file, create a local preview URL
+    if (file) {
+        const fileUrl = URL.createObjectURL(file);
+        if (file.type.startsWith('image/')) {
+            attachmentHtml = `
+                <div class="attachment-wrapper" style="margin-top: 10px;">
+                    <img src="${fileUrl}" class="chat-img-preview" style="max-width: 200px; border-radius: 8px;">
+                </div>`;
+        } else {
+            attachmentHtml = `
+                <div class="attachment-wrapper" style="margin-top: 10px;">
+                    <div class="pdf-file-card">
+                        <span class="pdf-name">📄 ${file.name}</span>
+                    </div>
+                </div>`;
+        }
     }
+
+    msg.innerHTML = `
+        <div class="msg">
+            <div class="message-text">${text}</div>
+            ${attachmentHtml}
+        </div>
+        <span class="msg-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+    `;
+
+    chatWindow.appendChild(msg);
+    scrollBottom();
+}
     // Map technical keys to Malayalam Display Labels
     const cropLabels = {
         "black_pepper": "കുരുമുളക്", "cardamom": "ഏലം", "coffee": "കാപ്പി", "rubber": "റബ്ബർ",
@@ -483,8 +510,12 @@ document.addEventListener('keydown', function(e) {
     }
 
     function scrollBottom() {
-        const chatWindow = document.getElementById('chat-window');
-        chatWindow.scrollTop = chatWindow.scrollHeight;
+        setTimeout(() => {
+            const chatWindow = document.getElementById('chat-window');
+            if (chatWindow) {
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }
+        }, 100);
     }
 
     window.onload = scrollBottom;

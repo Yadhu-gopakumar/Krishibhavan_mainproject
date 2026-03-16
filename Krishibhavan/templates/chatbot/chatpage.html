@@ -45,7 +45,7 @@
     <div class="attachment-wrapper" style="margin-top: 10px;">
         {% if msg.is_image %}
             <img src="{{ msg.file.url }}" class="chat-img-preview" 
-                 onclick="openModal(this.src, 'Attachment')">
+                 onclick="openModal(this.src, 'Attachment')" loading="lazy">
         {% else %}
 
         <a href="{{ msg.file.url }}" 

@@ -1106,3 +1106,75 @@ def reply_to_query(request, message_id):
             original_msg.save()
             
     return redirect('officer:chat-queries')
+
+import os
+from django.shortcuts import render, get_object_or_404, redirect
+from django.core.paginator import Paginator
+from django.core.files.base import ContentFile
+from django.contrib import messages
+from .models import GalleryItem
+from PIL import Image
+from io import BytesIO
+
+def compress_image(image_field):
+    """Compresses image to 200-300kb range."""
+    img = Image.open(image_field)
+    if img.mode != 'RGB':
+        img = img.convert('RGB')
+    
+    im_io = BytesIO()
+    # Initial quality
+    img.save(im_io, 'JPEG', quality=70, optimize=True)
+    return ContentFile(im_io.getvalue(), name=image_field.name)
+
+def gallery_management(request):
+    # Handling the ADD form
+    if request.method == "POST":
+        title = request.POST.get('title')
+        media_type = request.POST.get('media_type')
+        video_url = request.POST.get('video_url')
+        image_file = request.FILES.get('image')
+
+        item = GalleryItem(title=title, media_type=media_type, video_url=video_url)
+        
+        if media_type == 'image' and image_file:
+            item.image = compress_image(image_file)
+        
+        item.save()
+        messages.success(request, "Item added successfully!")
+        return redirect('officer:gallery_management')
+
+    # Listing with Pagination
+    items_list = GalleryItem.objects.all()
+    paginator = Paginator(items_list, 12) # 12 items per page
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    return render(request, 'officer/gallery/management.html', {'page_obj': page_obj})
+
+def gallery_item_management(request, id):
+    """Handles Editing"""
+    item = get_object_or_404(GalleryItem, id=id)
+    if request.method == "POST":
+        item.title = request.POST.get('title')
+        item.media_type = request.POST.get('media_type')
+        item.video_url = request.POST.get('video_url')
+        
+        new_image = request.FILES.get('image')
+        if item.media_type == 'image' and new_image:
+            item.image = compress_image(new_image)
+            
+        item.save()
+        messages.success(request, "Item updated!")
+        return redirect('officer:gallery_management')
+    
+    return render(request, 'officer/gallery/edit_item.html', {'item': item})
+
+def delete_gallery_item(request, id):
+    item = get_object_or_404(GalleryItem, id=id)
+    if item.image:
+        if os.path.isfile(item.image.path):
+            os.remove(item.image.path)
+    item.delete()
+    messages.error(request, "Item deleted.")
+    return redirect('officer:gallery_management')

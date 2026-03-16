@@ -1,0 +1,96 @@
+{% extends "officer/base.html" %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 40px auto; padding: 20px; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;">
+    
+    <a href="{% url 'officer:gallery_management' %}" style="text-decoration: none; color: #0d6efd; display: flex; align-items: center; gap: 5px; margin-bottom: 20px; font-weight: 500;">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/></svg>
+        Back to Gallery
+    </a>
+
+    <div style="background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; border: 1px solid #eee;">
+        <div style="background: #f8f9fa; padding: 20px; border-bottom: 1px solid #eee;">
+            <h2 style="margin: 0; color: #2c3e50; font-size: 1.5rem;">Edit Gallery Item</h2>
+            <p style="margin: 5px 0 0 0; color: #6c757d; font-size: 0.9rem;">Update your media details and settings.</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" style="padding: 30px;">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Item Title</label>
+                <input type="text" name="title" value="{{ item.title }}" 
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Media Type</label>
+                <select name="media_type" id="editTypeSelect" onchange="toggleEditFields()" 
+                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; background-color: white; font-size: 1rem;">
+                    <option value="image" {% if item.media_type == 'image' %}selected{% endif %}>Image</option>
+                    <option value="video" {% if item.media_type == 'video' %}selected{% endif %}>Video (YouTube)</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 20px; padding: 15px; background: #f1f3f5; border-radius: 8px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #666; font-size: 0.85rem; text-transform: uppercase;">Current Media</label>
+                {% if item.media_type == 'image' and item.image %}
+                    <img src="{{ item.image.url }}" style="max-width: 200px; border-radius: 6px; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                {% elif item.media_type == 'video' %}
+                    <div style="color: #0d6efd; font-size: 0.9rem; word-break: break-all;">
+                        <strong>YouTube URL:</strong> {{ item.video_url }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div id="editImageField" style="margin-bottom: 25px; display: {% if item.media_type == 'image' %}block{% else %}none{% endif %};">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Replace Image</label>
+                <input type="file" name="image" accept="image/*" style="width: 100%; font-size: 0.9rem;">
+                <p style="margin: 8px 0 0 0; color: #6c757d; font-size: 0.8rem;">Leave blank to keep current image. New images will be compressed.</p>
+            </div>
+
+            <div id="editVideoField" style="margin-bottom: 25px; display: {% if item.media_type == 'video' %}block{% else %}none{% endif %};">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">YouTube URL</label>
+                <input type="url" name="video_url" value="{{ item.video_url|default:'' }}" placeholder="https://www.youtube.com/watch?v=..."
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem;">
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 10px;">
+                <div id="editLoading" style="display: none; text-align: center; margin-bottom: 20px; padding: 15px; background: #fff4e5; border-radius: 8px; color: #664d03; font-weight: 600;">
+                    <svg class="spinner" width="20" height="20" viewBox="0 0 50 50" style="animation: rotate 2s linear infinite; vertical-align: middle; margin-right: 8px;">
+                        <circle cx="25" cy="25" r="20" fill="none" stroke="#664d03" stroke-width="5" stroke-dasharray="90,150" stroke-linecap="round"></circle>
+                    </svg>
+                    Applying Changes & Compressing...
+                </div>
+                
+                <div id="buttonGroup" style="display: flex; gap: 15px; margin-top: 10px;">
+                    <button type="submit" onclick="showEditLoading()" style="flex: 2; background: #198754; color: white; border: none; padding: 14px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        Update Item
+                    </button>
+                    </div>
+                <a href="{% url 'officer:gallery_management' %}" style="flex: 1; text-align: center; background: #f8f9fa; color: #444; border: 1px solid #ddd; padding: 14px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 1rem;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<script>
+function showEditLoading() {
+    const form = document.querySelector('form');
+    if (form.checkValidity()) {
+        document.getElementById('buttonGroup').style.display = 'none';
+        document.getElementById('editLoading').style.display = 'block';
+    }
+}
+</script>
+<script>
+function toggleEditFields() {
+    const type = document.getElementById('editTypeSelect').value;
+    document.getElementById('editImageField').style.display = type === 'image' ? 'block' : 'none';
+    document.getElementById('editVideoField').style.display = type === 'video' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

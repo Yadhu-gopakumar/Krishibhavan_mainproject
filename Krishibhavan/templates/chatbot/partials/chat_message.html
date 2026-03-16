@@ -1,9 +1,28 @@
 <div class="msg-group user">
-    <div class="msg">{{ user_message }}</div>
+    <div class="msg">
+        <div class="message-text">{{ user_msg.message }}</div>
+        
+        {% if user_msg.file %}
+            <div class="attachment-wrapper" style="margin-top: 10px;">
+                {% if user_msg.is_image %}
+                    <img src="{{ user_msg.file.url }}" class="chat-img-preview" 
+                         style="max-width: 200px; border-radius: 8px; cursor: pointer;"
+                         onclick="openModal(this.src, 'Attachment')">
+                {% else %}
+                    <div class="pdf-file-card">
+                        <span class="pdf-name">📄 Document</span>
+                        <a href="{{ user_msg.file.url }}" download>Download</a>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
     <span class="msg-time">Just now</span>
 </div>
 
 <div class="msg-group bot">
-    <div class="msg">{{ bot_response|safe }}</div>
+    <div class="msg">
+        <div class="message-text">{{ bot_msg.message|safe }}</div>
+    </div>
     <span class="msg-time">Just now</span>
 </div>

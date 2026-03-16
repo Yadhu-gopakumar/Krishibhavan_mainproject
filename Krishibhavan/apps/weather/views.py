@@ -2,7 +2,11 @@ from django.shortcuts import render
 from django.http import JsonResponse
 from .models import WeatherHistory
 from django.utils.translation import gettext as _
-# Ensure ALL these are imported from your services file
+
+from django.core.cache import cache
+from django.utils.translation import gettext_lazy as _
+
+
 from .services import (
     get_5day_forecast, 
     get_crop_recommendation, 
@@ -10,10 +14,24 @@ from .services import (
     get_and_store_weather
 )
 
+def get_cached_weather():
+    cache_key = "current_weather"
+    weather = cache.get(cache_key)
+
+    if weather is not None: # Explicitly check for None
+        return weather
+
+    weather = get_and_store_weather()
+
+    # Only cache if we actually got data back
+    if weather:
+        cache.set(cache_key, weather, 600) 
+
+    return weather
+
 def weather_page(request):
     return render(request, "weather/dashboard.html")
 
-from django.utils.translation import gettext_lazy as _
 
 def get_advisory(temp, rain):
     """
@@ -26,9 +44,11 @@ def get_advisory(temp, rain):
         return _("High temperature. Ensure adequate irrigation.")
     else:
         return _("Weather conditions are suitable for farming.")
-def current_weather_card(request):
-    data = get_and_store_weather()
 
+        
+def current_weather_card(request):
+    data = get_cached_weather()
+    
     if not data:
         return render(request, "weather/partials/error.html")
 
@@ -73,7 +93,12 @@ def current_weather_card(request):
     return render(request, "weather/partials/current.html", context)
 
 def forecast_card(request):
-    forecast = get_5day_forecast()
+    forecast = cache.get("forecast")
+
+    if not forecast:
+        forecast = get_5day_forecast()
+        cache.set("forecast", forecast, 3600)  # 1 hour
+
     return render(request, "weather/partials/forecast.html", {"forecast": forecast})
 
 def crop_recommendation_card(request):
@@ -86,11 +111,19 @@ def crop_recommendation_card(request):
     return render(request, "weather/partials/recommendation.html", {"grouped_crops": grouped_crops})
 
 def weather_chart_data(request):
-    """Returns JSON for the Chart.js graph"""
-    history = WeatherHistory.objects.all().order_by('date')[:30] # Last 30 days
-    data = {
-        "labels": [h.date.strftime("%d-%b") for h in history],
-        "temps": [h.temp for h in history],
-        "rains": [h.rainfall for h in history]
-    }
+
+    data = cache.get("weather_chart")
+
+    if not data:
+
+        history = WeatherHistory.objects.all().order_by('date')[:30]
+
+        data = {
+            "labels": [h.date.strftime("%d-%b") for h in history],
+            "temps": [h.temp for h in history],
+            "rains": [h.rainfall for h in history]
+        }
+
+        cache.set("weather_chart", data, 1800)
+
     return JsonResponse(data)

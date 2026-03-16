@@ -47,5 +47,8 @@ urlpatterns = [
 
     path('plot-modal/<int:farmer_id>/', views.officer_plot_modal, name='officer_plot_modal'),
     path('download-form/<int:farmer_id>/', views.download_form_check, name='download_form_check'),
+    path('gallery/', views.gallery_management, name='gallery_management'),
+    path('gallery/<int:id>/', views.gallery_item_management, name='gallery_item_management'),
+    path("gallery/delete/<int:id>/", views.delete_gallery_item, name="delete_gallery_item"),
 ]
 

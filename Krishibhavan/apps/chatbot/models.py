@@ -18,7 +18,7 @@ class ChatMessage(models.Model):
     user = models.ForeignKey('accounts.User', on_delete=models.CASCADE)
     role = models.CharField(max_length=10, choices=ROLE_CHOICES)
     message = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True,db_index=True)
     is_to_officer = models.BooleanField(default=False) 
     is_replied = models.BooleanField(default=False)   
     file = models.FileField(upload_to='chat_attachments/', null=True, blank=True,validators=[validate_file_size])

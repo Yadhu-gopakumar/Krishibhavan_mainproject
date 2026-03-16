@@ -94,23 +94,25 @@ def chat_home(request):
         is_officer_query = request.POST.get('is_officer_query') == 'true'
 
         attachment = request.FILES.get('attachment')
-        # 2. Save User Message ONCE with the correct flag
-        ChatMessage.objects.create(
+        # 1. Save User Message and capture the object
+        user_msg = ChatMessage.objects.create(
             user=request.user,
             role="user",
             message=user_message,
             is_to_officer=is_officer_query,
-            file=attachment  # <-- SAVE THE FILE HERE
+            file=attachment 
         )
-
-        # 3. BRANCH: Officer Query
         if is_officer_query:
             bot_response = "നിങ്ങളുടെ സന്ദേശം കൃഷി ഓഫീസർക്ക് കൈമാറി. മറുപടി ലഭ്യമാകുമ്പോൾ ഇവിടെ കാണാം. 👨‍💼"
-            ChatMessage.objects.create(user=request.user, role="bot", message=bot_response)
-
+            bot_msg = ChatMessage.objects.create(
+                user=request.user, 
+                role="bot", 
+                message=bot_response
+            )
             return render(request, "chatbot/partials/chat_message.html", {
-                "user_message": user_message, "bot_response": bot_response
-            })
+                    "user_msg": user_msg, 
+                    "bot_msg": bot_msg   
+                    })
 
         intent = detect_intent(user_message)
 
@@ -170,7 +172,7 @@ def chat_home(request):
 
             # 4. Call FastAPI
             try:
-                response = requests.post(f"{FASTAPI_URL}/predict-disease", json=input_data)
+                response = requests.post(f"{FASTAPI_URL}/predict-disease", json=input_data,timeout=5)
                 result = response.json()
                 
                 bot_response = f"""
@@ -283,7 +285,7 @@ def chat_home(request):
 
             try:
                 # Call FastAPI
-                api_resp = requests.post(f"{FASTAPI_URL}/fertilizer-advice", json=payload)
+                api_resp = requests.post(f"{FASTAPI_URL}/fertilizer-advice", json=payload,timeout=5)
                 result = api_resp.json()
                 
                 advice_list = result.get("advice", [])
@@ -318,24 +320,25 @@ def chat_home(request):
             bot_response = "ക്ഷമിക്കണം, കൂടുതൽ വിശദീകരിക്കുക 🌾"
         
         # Save Bot message
-        ChatMessage.objects.create(
-            user=request.user,
-            role="bot",
-            message=bot_response.strip()
-        )
+        # 2. Capture the BOT message object in a variable
+        bot_msg = ChatMessage.objects.create(
+                    user=request.user, 
+                    role="bot", 
+                    message=bot_response.strip()
+                )
 
         return render(
             request,
             "chatbot/partials/chat_message.html",
             {
-                "user_message": user_message,
-                "bot_response": bot_response
+                "user_msg": user_msg, 
+                "bot_msg": bot_msg    
             }
         )
 
     # Load chat history on GET
-    messages = ChatMessage.objects.filter(user=request.user).order_by("created_at")
-
+    messages = ChatMessage.objects.filter(user=request.user).only("role","message","file","created_at").order_by("-created_at")[:15]
+    messages = list(messages)[::-1]
     return render(
         request,
         "chatbot/chatpage.html",

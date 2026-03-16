@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from datetime import date
 from .models import MarketPrice
+from django.core.cache import cache
 
 def market_page(request):
     # Find the latest date in the DB to set the default calendar value
@@ -9,26 +10,37 @@ def market_page(request):
     
     return render(request, "market/market.html", {"today": initial_date})
 
+
 def market_prices_table(request):
-    selected_date_str = request.GET.get('date')
-    
-    if selected_date_str:
-        selected_date = selected_date_str
-    else:
-        # If no date picked, default to the latest data in the DB
-        latest = MarketPrice.objects.order_by('-arrival_date').first()
+
+    selected_date = request.GET.get("date")
+
+    if not selected_date:
+        latest_date = cache.get("market_latest_date")
+
+        if not latest_date:
+            latest = MarketPrice.objects.latest("arrival_date")
+            latest_date = latest.arrival_date
+            cache.set("market_latest_date", latest_date, 3600)
+
         selected_date = latest.arrival_date if latest else date.today()
 
+    cache_key = f"market_prices_{selected_date}"
 
-    # We trust the DB only has Kottayam data because of your fetch script.
-    prices = MarketPrice.objects.filter(arrival_date=selected_date)
+    prices = cache.get(cache_key)
+
+    if prices is None:
+        prices = list(
+            MarketPrice.objects.filter(arrival_date=selected_date)
+        )
+        cache.set(cache_key, prices, 3600)  # cache 1 hour
 
     return render(
         request,
         "market/price_table.html",
         {
-            "prices": prices, 
-            "is_empty": not prices.exists() # Pass a flag for the template
+            "prices": prices,
+            "is_empty": len(prices) == 0
         }
     )
 

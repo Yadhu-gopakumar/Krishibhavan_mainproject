@@ -73,3 +73,5 @@ class WorkDiaryForm(forms.ModelForm):
             if not cleaned_data.get("work_done"):
                 self.add_error('work_done', "Required for working days")
         return cleaned_data
+
+
