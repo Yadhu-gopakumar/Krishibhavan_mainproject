@@ -201,28 +201,37 @@
                 padding: 1cm;
                 width: 100%;
             }
-
-
         }
     </style>
 </head>
 
 <body>
-    {% if selected_plot %}
-    <div class="download-btn">
-        <a href="{% url 'farmer:application_form_pdf' %}?plot_id={{ selected_plot.id }}" style="text-decoration: none;">
-            <button>
-                Download Form
-            </button>
-        </a>
-    </div>
-    {% endif %}
+
+        {% if selected_plot %}
+        <div class="download-btn" style="display: inline-block; margin-left: 10px;">
+            <a href="{% url 'farmer:application_form_pdf' %}?plot_id={{ selected_plot.id }}" style="text-decoration: none;">
+                <button style="padding: 8px 15px; cursor: pointer;">
+                    Download Form
+                </button>
+                <br>
+            </a>
+            <a href="{% url 'farmer:application_form_2' %}?plot_id={{ selected_plot.id }}" style="text-decoration: none;">
+                <button style="padding: 8px 15px; cursor: pointer;">
+                    Go to Form 2
+                </button>
+            </a>
+        </div>
+        {% endif %}
+    
 
     <div class="form-container">
         {% if profile.barcode_image %}
-        <div class="barcode-container" >
-            <img src="{{ request.scheme }}://{{ request.get_host }}{{ profile.barcode_image.url }}" alt="Barcode"
-                >
+        <div class="barcode-container">
+            {% if barcode_path %}
+                <img src="{{ barcode_path }}" alt="Barcode">
+            {% else %}
+                <img src="{{ profile.barcode_image.url }}" alt="Barcode">
+            {% endif %}
         </div>
         {% endif %}
 

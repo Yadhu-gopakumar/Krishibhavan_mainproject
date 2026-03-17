@@ -14,8 +14,10 @@ from django.template.loader import render_to_string
 from django.db.models import Q
 from apps.officer.models import GalleryItem,Notification,Scheme
 from apps.accounts.utils import decrypt_data
-
-
+import os
+from django.conf import settings
+from django.templatetags.static import static
+from pathlib import Path
 
 WARD_LIST = [
     (1, "മാന്തുരുത്തി (1)"),
@@ -232,6 +234,10 @@ def application_form_pdf(request):
     raw_account = decrypt_data(profile.account_no)
     decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
 
+    barcode_path = ""
+    if profile.barcode_image:
+        barcode_path = 'file://' + profile.barcode_image.path
+
     if raw_account and len(raw_account) > 4:
         masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
     else:
@@ -246,6 +252,7 @@ def application_form_pdf(request):
             "masked_account": raw_account, # You might want to pass masked_account here if you want it masked in the PDF
             "decrypted_ifsc": decrypted_ifsc,
             "request": request,
+            "barcode_path": barcode_path,
         }
     )
 
@@ -253,6 +260,106 @@ def application_form_pdf(request):
 
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f"attachment; filename=application_form_{profile.user.username}.pdf"
+
+    return response
+
+
+@login_required
+def application_form_2(request):
+    profile = get_object_or_404(FarmerProfile, user=request.user)
+    all_plots = FarmerPlot.objects.filter(farmer=request.user)
+
+    selected_plot_id = request.GET.get("plot_id")
+    logo_path = static('images/MIDH LOGO.jpg')
+
+    if not selected_plot_id:
+        if all_plots.count() == 1:
+            return redirect(f"{reverse('farmer:application_form_2')}?plot_id={all_plots.first().id}")
+        elif all_plots.count() > 1:
+            return render(request, "partials/plot_selection_modal.html", {"plots": all_plots})
+        else:
+            return HttpResponse("Please add a plot first.")
+
+    selected_plot = get_object_or_404(all_plots, id=selected_plot_id)
+
+    raw_account = decrypt_data(profile.account_no)
+    decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
+
+    masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:] if raw_account and len(raw_account) > 4 else raw_account or ""
+
+    return render(
+        request,
+        "pages/application_form_2.html",
+        {
+            "profile": profile,
+            "today": date.today(),
+            "all_plots": all_plots,
+            "selected_plot": selected_plot,
+            "masked_account": masked_account,
+            "decrypted_ifsc": decrypted_ifsc,
+            "logo_path": logo_path,
+        },
+    )
+
+@login_required
+def application_form_2_pdf(request):
+    # Fetch both parameters
+    selected_plot_id = request.GET.get('plot_id')
+    farmer_id = request.GET.get('farmer_id')
+    logo_path = Path(os.path.join(settings.BASE_DIR, 'static', 'images', 'MIDH LOGO.jpg')).as_uri()
+
+    if farmer_id and request.user.role != "officer":
+        return HttpResponseForbidden()
+
+    if farmer_id:
+        # Officer side logic
+        profile = get_object_or_404(FarmerProfile, user_id=farmer_id)
+        
+        # If downloading directly from the list, grab their first plot
+        if not selected_plot_id:
+            selected_plot = FarmerPlot.objects.filter(farmer_id=farmer_id).first()
+            if not selected_plot:
+                return HttpResponse("This farmer has no plots added.", status=400)
+        else:
+            selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer_id=farmer_id)
+            
+    else:
+        # Farmer side logic
+        profile = get_object_or_404(FarmerProfile, user=request.user)
+        if not selected_plot_id:
+            return HttpResponse("Plot not selected", status=400)
+        selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user)
+    
+    raw_account = decrypt_data(profile.account_no)
+    decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
+
+    barcode_path = Path(profile.barcode_image.path).as_uri() if profile.barcode_image else ""
+
+    if raw_account and len(raw_account) > 4:
+        masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
+    else:
+        masked_account = raw_account or ""
+
+    # Note: Renders application_form_2.html
+    html_string = render_to_string(
+        "pages/application_form_2.html",
+        {
+            "profile": profile,
+            "today": date.today(),
+            "selected_plot": selected_plot,
+            "masked_account": raw_account, 
+            "decrypted_ifsc": decrypted_ifsc,
+            "request": request,
+            "logo_path": logo_path,
+            "barcode_path": barcode_path,
+        }
+    )
+
+    pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
+
+    response = HttpResponse(pdf, content_type="application/pdf")
+    # Updated the filename to distinguish it from the first form
+    response["Content-Disposition"] = f"attachment; filename=application_form_2_{profile.user.username}.pdf"
 
     return response
 

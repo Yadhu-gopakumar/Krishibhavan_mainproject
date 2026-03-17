@@ -1,0 +1,579 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>സംസ്ഥാന ഹോർട്ടികൾച്ചർ മിഷൻ അപേക്ഷാ ഫോം</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* Global Box Sizing ensures borders/padding don't break flex widths */
+* {
+    box-sizing: border-box;
+}
+
+/* STRICT A4 DEFINITION */
+@page {
+    size: A4;
+    margin: 0mm; /* REMOVE BROWSER MARGINS */
+}
+
+body {
+    font-family: 'Noto Sans Malayalam', sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #525659;
+    font-size: 12px;
+}
+
+.page {
+    width: 210mm;          
+    height: 297mm;         /* EXACT A4 Height, prevents extra pages */
+    margin: 0 auto 20px auto;
+    background: white;
+    padding: 15mm 20mm;    
+    position: relative;
+    overflow: hidden;      /* Stops internal elements from spilling over */
+    page-break-after: always;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.header h2 {
+    margin: 10px 0 5px;
+    font-size: 18px;
+}
+
+.header p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.header img {
+    height: 90px;
+    width: auto;
+    display: block;
+    margin: 0 auto 5px auto;
+}
+
+.line-field {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.line-input {
+    border-bottom: 1px dotted black;
+    min-width: 180px;
+    display: inline-block;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px; /* Tightened slightly for Page 2 */
+    flex-wrap: nowrap;   /* STOP WRAPPING (SCATTERING) */
+}
+
+.row.align-top {
+    align-items: flex-start;
+}
+
+.label {
+    width: 200px;
+    flex-shrink: 0;
+    font-weight: 500;
+}
+
+.box {
+    border: 1px solid black;
+    height: 25px;
+    flex: 1;
+}
+
+.small-box {
+    width: 25px;
+    height: 25px;
+    border: 1px solid black;
+    display: inline-block;
+    margin-right: 10px;
+    margin-left: 5px;
+    flex-shrink: 0;
+}
+
+.medium-box {
+    width: 170px;
+    height: 25px;
+    border: 1px solid black;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.large-box {
+    border: 1px solid black;
+    height: 45px;
+    flex: 1;
+}
+
+/* Adjusted Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+td, th {
+    border: 1px solid black;
+    padding: 4px 6px;
+    height: 25px; /* Fixed from 5px to prevent squished text */
+    font-size: 12px;
+    text-align: left;
+}
+
+th {
+    text-align: center;
+    background-color: #f9f9f9; 
+}
+
+.section-title {
+    text-align: center;
+    font-weight: bold;
+    margin: 12px 0;
+    font-size: 14px;
+    text-decoration: underline;
+}
+
+.dotted {
+    border-bottom: 1px dotted black;
+    display: inline-block;
+    width: 180px;
+}
+
+.signature {
+    text-align: right;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.documents-section {
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.doc-row, .bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.doc-col, .bottom-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 19%;
+}
+
+.doc-label {
+    text-align: left;
+    font-size: 11px;
+}
+
+.vertical-box {
+    width: 30px;
+    height: 35px;
+    border: 1px solid black;
+    flex-shrink: 0;
+}
+
+.other-box {
+    width: 120px;
+    height: 35px;
+    border: 1px solid black;
+    flex-shrink: 0;
+}
+
+.flex-between {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.large-details-box {
+    border: 1px solid black;
+    height: 160mm; /* Reduced slightly so signatures don't jump pages */
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.download-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+.download-btn button {
+    background-color: rgb(44, 92, 44);
+    color: white;
+    border: none;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.barcode-container{
+    position: absolute; 
+    top: 32px;
+    right: 40px;
+}
+.barcode-container img{
+    width: 120px; height: auto;
+}
+
+/* STRICT PRINT RULES */
+@media print {
+    body {
+        background: none;
+        padding: 0;
+        margin: 0;
+    }
+    .page {
+        margin: 0;
+        box-shadow: none;
+        border: none;
+        page-break-after: always;
+        page-break-inside: avoid;
+    }
+    .download-btn {
+        display: none !important;
+    }
+}
+</style>
+</head>
+<body>
+
+    {% if selected_plot %}
+    <div class="download-btn">
+        <a href="{% url 'farmer:application_form_2_pdf' %}?plot_id={{ selected_plot.id }}" style="text-decoration: none;">
+            <button>Download Form</button>
+        </a>
+        <br>
+        <a href="{% url 'farmer:application_form' %}?plot_id={{ selected_plot.id }}" style="text-decoration: none;">
+            <button>Go to APPENDIX I</button>
+        </a>
+    </div>
+    {% endif %}
+
+<div class="page">
+
+    {% if profile.barcode_image %}
+        <div class="barcode-container">
+            {% if barcode_path %}
+                <img src="{{ barcode_path }}" alt="Barcode">
+            {% else %}
+                <img src="{{ profile.barcode_image.url }}" alt="Barcode">
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="header">
+        <img src="{{ logo_path }}" alt="Logo">
+        <h2>സംസ്ഥാന ഹോർട്ടികൾച്ചർ മിഷൻ - കേരള</h2>
+        <p>പദ്ധതി ആനുകൂല്യങ്ങൾ ലഭ്യമാക്കുന്നതിനുള്ള അപേക്ഷാ ഫോം</p>
+    </div>
+
+    <div class="line-field">
+        <div>പദ്ധതിയുടെ പേര്: <span class="line-input"></span></div>
+        <div>കൃഷിഭവൻ: <span class="line-input">നെടുംകുന്നം</span></div>
+    </div>
+
+    <div class="row">
+        <div class="label">1. അപേക്ഷകന്റെ പേര് :</div>
+        <div class="box" style="padding: 0 8px; line-height: 25px;">{{ profile.user.get_full_name|default:profile.user.username }}</div>
+    </div>
+
+    <div class="row align-top">
+        <div class="label">2. മേൽവിലാസം :</div>
+        <div class="large-box" style="padding: 5px 8px;">{{ profile.address }}</div>
+    </div>
+
+    <div class="row">
+        <div style="margin-right: 15px; white-space: nowrap;">3. ഫോൺ :</div>
+        <div class="medium-box" style="padding: 0 8px; line-height: 25px;">{{ profile.phone }}</div>
+        <span style="margin:0 15px;">ഇ-മെയിൽ</span>
+        <div class="medium-box" style="flex: 1; padding: 0 8px; line-height: 25px;">{{ profile.user.email }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">4. ആധാർ നമ്പർ :</div>
+        <div class="box" style="padding: 0 8px; line-height: 25px;">{{ profile.aadhaar_number }}</div>
+    </div>
+
+   <div class="row align-top">
+        <div class="label">5. ഫാർമർ ഐഡി :</div>
+        <div style="flex: 1;">
+            <table style="margin-top: 0;">
+                <tr>
+                    <th style="width: 50%;">ഐഡിയുടെ പേര്</th>
+                    <th style="width: 50%;">നമ്പർ</th>
+                </tr>
+                <tr><td></td><td></td></tr>
+                <tr><td></td><td></td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="label">6. </div>
+        <div>സ്ത്രീ</div><div class="small-box" style="text-align: center; font-weight: bold; line-height: 25px;">{% if profile.gender == 'Female' %}&#10003;{% endif %}</div>
+        <div>പുരുഷൻ</div><div class="small-box" style="text-align: center; font-weight: bold; line-height: 25px;">{% if profile.gender == 'Male' %}&#10003;{% endif %}</div>
+        <div>മറ്റുള്ളവ</div><div class="small-box" style="text-align: center; font-weight: bold; line-height: 25px;">{% if profile.gender == 'Other' %}&#10003;{% endif %}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">7. വിഭാഗം :</div>
+        <div>എസ്.സി.</div><div class="small-box" style="text-align: center; font-weight: bold; line-height: 25px;">{% if profile.category == 'SC' %}&#10003;{% endif %}</div>
+        <div>എസ്.ടി.</div><div class="small-box" style="text-align: center; font-weight: bold; line-height: 25px;">{% if profile.category == 'ST' %}&#10003;{% endif %}</div>
+        <div>ജനറൽ</div><div class="small-box" style="text-align: center; font-weight: bold; line-height: 25px;">{% if profile.category == 'General' %}&#10003;{% endif %}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">8. ഗ്രാമപഞ്ചായത്ത്</div><div class="small-box" style="text-align: center; font-weight: bold; line-height: 25px;">&#10003;</div>
+        <div>മുനിസിപ്പാലിറ്റി</div><div class="small-box"></div>
+        <div>കോർപ്പറേഷൻ</div><div class="small-box"></div>
+    </div>
+
+    <div class="row">
+        <div style="width: 200px; flex-shrink: 0;">9. വാർഡ് നമ്പർ</div>
+        <div class="medium-box" style="padding: 0 8px; line-height: 25px;">{{ profile.ward_no }}</div>
+        <span style="margin:0 15px; white-space: nowrap;">വാർഡിന്റെ പേര്</span>
+        <div class="medium-box" style="flex: 1; padding: 0 8px; line-height: 25px;">{{ selected_plot.ward_no }}</div>
+    </div>
+
+    <div class="row">
+        <div style="width: 200px; flex-shrink: 0;">10. ബ്ലോക്ക്</div>
+        <div class="medium-box" style="padding: 0 8px; line-height: 25px;">{{ selected_plot.survey_number }}</div>
+        <span style="margin:0 15px; width: 80px; text-align: right;">ജില്ല</span>
+        <div class="medium-box" style="flex: 1; margin-left: 15px; padding: 0 8px; line-height: 25px;">Kottayam</div>
+    </div>
+
+    <div class="row">
+        <div class="label">11. ഭൂമിയുടെ വിവരണം</div>
+        <div>സ്വന്തം</div><div class="small-box" style="text-align: center; font-weight: bold; line-height: 25px;">&#10003;</div>
+        <div>പാട്ടം</div><div class="small-box"></div>
+        <div>FRA പട്ടയം</div><div class="small-box"></div>
+    </div>
+
+    <div class="row">
+        <div style="width: 200px; flex-shrink: 0;">12. വില്ലേജ്</div>
+        <div class="medium-box" style="padding: 0 8px; line-height: 25px;">Nedumkunnam</div>
+        <span style="margin:0 15px; width: 80px; text-align: right; white-space: nowrap;">സർവ്വേ നമ്പർ</span>
+        <div class="medium-box" style="flex: 1; margin-left: 15px; padding: 0 8px; line-height: 25px;">{{ selected_plot.survey_number }}</div>
+    </div>
+
+    <div class="row">
+        <div class="label">13. ആകെ സ്ഥലം</div>
+        <div class="medium-box" style="padding: 0 8px; line-height: 25px;">{{ selected_plot.area }}</div>
+        <div style="margin-left:20px; white-space: nowrap;">കൃഷി സ്ഥലം</div>
+        <div class="medium-box" style="flex: 1; margin-left: 15px;"></div>
+    </div>
+
+    <div class="row align-top">
+        <div class="label">14. പാട കൃഷി ആണെങ്കിൽ<br>ധാന്യത്തിന്റെ പേര്</div>
+        <div class="large-box"></div>
+    </div>
+
+    <div class="row">
+        <div class="label">15. ജലസേചന സൗകര്യം</div>
+        <div>ഉണ്ട് / ഇല്ല</div>
+    </div>
+
+    <div class="row">
+        <div class="label">16. ബാങ്ക് വായ്പ ആവശ്യമാണോ?</div>
+        <div>അതെ / ഇല്ല</div>
+    </div>
+
+    <div class="row">
+        <div class="label">17. ബാങ്ക് വായ്പ ആവശ്യമെങ്കിൽ ബാങ്ക്</div>
+        <div class="box"></div>
+    </div>
+</div>
+
+<div class="page">
+    <div style="margin-bottom: 15px;">
+        <div style="font-weight: bold; margin-bottom: 8px;">
+            18. അപേക്ഷകന്റെ പേരിൽ നിലവിൽ ഉള്ള ബാങ്കിന്റെ വിവരങ്ങൾ
+        </div>
+        <table>
+            <tr>
+                <th style="width: 8%;">ക്രമ നം.</th>
+                <th style="width: 42%;">ബാങ്കിന്റെ പേര് / ബ്രാഞ്ച്</th>
+                <th style="width: 25%;">അക്കൗണ്ട് നമ്പർ</th>
+                <th style="width: 25%;">IFSC Code</th>
+            </tr>
+            <tr>
+                <td style="text-align: center;">1</td>
+                <td style="padding-left: 5px;">{{ profile.bank_name }} / {{ profile.branch }}</td>
+                <td style="text-align: center;">{{ masked_account }}</td>
+                <td style="text-align: center;">{{ decrypted_ifsc }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="row" style="margin-bottom: 5px;">
+        <strong>19. അപേക്ഷയോടൊപ്പം സമർപ്പിക്കുന്ന രേഖകൾ</strong>
+    </div>
+
+    <div class="documents-section">
+        <div class="doc-row">
+            <div class="doc-col"><div class="doc-label">ആധാറിന്റെ<br>പകർപ്പ്</div><span class="vertical-box"></span></div>
+            <div class="doc-col"><div class="doc-label">ടാക്സ് രസീതിന്റെ<br>പകർപ്പ്</div><span class="vertical-box"></span></div>
+            <div class="doc-col"><div class="doc-label">കൈവശാവകാശ<br>സർട്ടിഫിക്കറ്റിന്റെ<br>പകർപ്പ്</div><span class="vertical-box"></span></div>
+            <div class="doc-col"><div class="doc-label">ഡി.പി.ആർ</div><span class="vertical-box"></span></div>
+            <div class="doc-col"><div class="doc-label">ബാങ്ക്<br>പാസ്ബുക്കിന്റെ<br>പകർപ്പ്</div><span class="vertical-box"></span></div>
+        </div>
+
+        <div class="bottom-row">
+            <div class="bottom-item"><div class="doc-label">ഇൻവോയിസ് /<br>വൗച്ചർ</div><span class="vertical-box"></span></div>
+            <div class="bottom-item"><div class="doc-label">വാലുവേഷൻ<br>സർട്ടിഫിക്കറ്റ്</div><span class="vertical-box"></span></div>
+            <div class="bottom-item"><div class="doc-label">ഫോട്ടോ</div><span class="vertical-box"></span></div>
+            <div class="bottom-item" style="width: 35%; justify-content: flex-end;"><div class="doc-label">മറ്റുള്ളവ</div><span class="other-box"></span></div>
+        </div>
+    </div>
+
+    <div class="section-title">സത്യവാങ്മൂലം</div>
+    <div style="line-height: 1.5; text-align: justify;">
+        അപേക്ഷയിൽ പറഞ്ഞ കാര്യങ്ങൾ സത്യമാണെന്നും എനിക്ക് സംസ്ഥാന ഹോർട്ടികൾച്ചർ മിഷന്റെ 
+        ................................................ 20....../20...... പദ്ധതി ആനുകൂല്യം അനുവദിച്ചു തരണമെന്ന് അപേക്ഷിക്കുന്നു.
+    </div>
+    <div class="flex-between">
+        <div style="font-weight: normal;">സ്ഥലം:<br>തീയതി:</div>
+        <div class="signature">കർഷകന്റെ പേരും ഒപ്പും</div>
+    </div>
+
+    <div class="section-title">കൃഷി അസിസ്റ്റന്റിന്റെ ശുപാർശ</div>
+    <div style="line-height: 1.5; text-align: justify;">
+        ശ്രീ./ശ്രീമതി <span class="dotted"></span> ന്റെ/യുടെ കൃഷിസ്ഥലവും മറ്റ് 
+        അനുബന്ധ രേഖകളും പരിശോധിച്ച് ബോധ്യപ്പെട്ടതിനാൽ 
+        <span class="dotted"></span> ഹെക്ടർ സംസ്ഥാന ഹോർട്ടികൾച്ചർ മിഷന്റെ 
+        <span class="dotted"></span> പദ്ധതി അനുവദിക്കാവുന്നതാണ്.
+    </div>
+    <div class="flex-between">
+        <div style="font-weight: normal;">സ്ഥലം:<br>തീയതി:</div>
+        <div class="signature">കൃഷി അസിസ്റ്റന്റിന്റെ പേരും ഒപ്പും</div>
+    </div>
+
+    <div class="section-title">കൃഷി ഓഫീസറുടെ അനുമതി</div>
+    <div style="line-height: 1.5; text-align: justify;">
+        ശ്രീ./ശ്രീമതി <span class="dotted"></span> ന്റെ/യുടെ അപേക്ഷയും മറ്റ് അനുബന്ധ രേഖകളും 
+        ഹോർട്ടികൾച്ചർ മിഷന്റെ അതിനിയമാനുസൃതമായി വിധേയമായി പദ്ധതി നടപ്പിലാക്കാൻ അനുമതി നൽകുന്നു.
+    </div>
+    <div class="flex-between">
+        <div style="font-weight: normal;">തീയതി:</div>
+        <div class="signature">കൃഷി ഓഫീസറുടെ പേരും ഒപ്പും</div>
+    </div>
+
+    <div class="section-title">പദ്ധതി നടപ്പിലാക്കിയതിനെ സംബന്ധിച്ചുള്ള കർഷകന്റെ റിപ്പോർട്ട്</div>
+    <table>
+        <tr>
+            <th style="width: 8%;">ക്രമ നം.</th>
+            <th style="width: 42%;">ഉപയോഗിച്ച ഉപകരണങ്ങൾ / ചെലവ്</th>
+            <th style="width: 25%;">അളവ്</th>
+            <th style="width: 25%;">വില / ക്വലി</th>
+        </tr>
+        <tr><td style="text-align: center;">1</td><td>നാടൻ വസ്തു</td><td></td><td></td></tr>
+        <tr><td style="text-align: center;">2</td><td>വൈവിധ്യം</td><td></td><td></td></tr>
+        <tr><td style="text-align: center;">3</td><td>രാസവളം</td><td></td><td></td></tr>
+        <tr><td style="text-align: center;">4</td><td>കീടനാശിനി</td><td></td><td></td></tr>
+        <tr><td style="text-align: center;">5</td><td>തൊഴിൽ കൂലി / പറമ്പ്</td><td></td><td></td></tr>
+        <tr><td style="text-align: center;">6</td><td>ഇതര ചെലവ്</td><td></td><td></td></tr>
+        <tr><td style="text-align: center;">7</td><td>മറ്റ് ചെലവുകൾ</td><td></td><td></td></tr>
+        <tr><td style="text-align: center;"> </td><td>ആകെ ചെലവ്</td><td></td><td></td></tr>
+    </table>
+    <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+        <div>ആകെ തുക (അക്ഷരത്തിൽ) ............................................................</div>
+        <div>രൂപ മാത്രം.</div>
+    </div>
+</div>
+
+<div class="page">
+    <div style="line-height: 1.8; margin-bottom: 30px; text-align: justify;">
+        കൃഷി വകുപ്പ് ഉദ്യോഗസ്ഥരുടെ സാങ്കേതിക ഉപദേശ പ്രകാരം മേൽപ്പറഞ്ഞ ഉത്പാദനോപാധികൾ സംസ്ഥാന ഹോർട്ടികൾച്ചർ മിഷൻ പദ്ധതിയിൽ കൃഷി ചെയ്യുന്നതിനു വേണ്ടി ഉപയോഗിച്ചിട്ടുള്ളതായി ഞാൻ സാക്ഷ്യപ്പെടുത്തിക്കൊള്ളുന്നു.
+    </div>
+    <div class="flex-between">
+        <div>തിയതി :</div>
+        <div>കർഷകന്റെ പേരും ഒപ്പും</div>
+    </div>
+    <div style="text-align: center; font-weight: bold; margin: 30px 0;">
+        ( അല്ലെങ്കിൽ )
+    </div>
+    <div class="large-details-box">
+        <div style="text-align: center; font-weight: bold; font-size: 15px;">
+            നടപ്പിലാക്കിയ പദ്ധതിയെ സംബന്ധിച്ചുള്ള വിശദ വിവരങ്ങൾ
+        </div>
+        <div class="flex-between" style="margin-top: auto;">
+            <div>തിയതി :</div>
+            <div>കർഷകന്റെ പേരും ഒപ്പും</div>
+        </div>
+    </div>
+</div>
+
+<div class="page">
+    <div style="text-align: center; font-weight: bold; font-size: 15px; margin-bottom: 5px;">
+        കൃഷി അസിസ്റ്റന്റിന്റെ പരിശോധനാ റിപ്പോർട്ട്
+    </div>
+    <div style="text-align: center; font-size: 14px; margin-bottom: 20px;">
+        (പദ്ധതി നിർവ്വഹണം സംബന്ധിച്ചുള്ള വിശദമായ റിപ്പോർട്ട്)
+    </div>
+
+    <div style="border: 1px solid black; height: 280px; width: 100%; margin-bottom: 20px;"></div>
+
+    <div style="line-height: 2; text-align: justify; margin-bottom: 30px;">
+        ശ്രീ./ശ്രീമതി.................................................................................................... ന്റെ/യുടെ ............. ഹെക്ടർ കൃഷിയിടം/
+        പദ്ധതി പരിശോധിച്ചതിൽ നിന്നും സംസ്ഥാന ഹോർട്ടികൾച്ചർ മിഷന്റെ ....................................................... പദ്ധതി
+        നടപ്പിലാക്കുന്നതിന് ................................ രൂപ ചെലവാക്കിയിട്ടുണ്ട് എന്ന് ബോധ്യപ്പെട്ടതിനാൽ സബ്സിഡി
+        തുകയായി ................................ രൂപ അനുവദിക്കാവുന്നതാണ്.
+    </div>
+
+    <div class="flex-between">
+        <div>തീയതി :</div>
+        <div>കൃഷി അസിസ്റ്റന്റിന്റെ പേരും ഒപ്പും</div>
+    </div>
+
+    <div style="text-align: center; font-weight: bold; font-size: 15px; margin-top: 50px; margin-bottom: 20px;">
+        കൃഷി ഓഫീസറുടെ ഉത്തരവ്
+    </div>
+
+    <div style="line-height: 2; text-align: justify; margin-bottom: 30px;">
+        ശ്രീ./ശ്രീമതി.................................................................................................... ന്റെ/യുടെ ............. ഹെക്ടർ കൃഷിയിടം
+        പരിശോധിച്ചതിൽ നിന്നും സംസ്ഥാന ഹോർട്ടികൾച്ചർ മിഷന്റെ ....................................................... പദ്ധതി
+        നടപ്പിലാക്കുന്നതിന് ................................ രൂപ ചെലവാക്കിയിട്ടുണ്ട് എന്ന് ബോധ്യപ്പെട്ടതിനാൽ സബ്സിഡി
+        തുകയായി ................................ രൂപ ഹോർട്ടികൾച്ചർ മിഷന്റെ അന്തിമാനുമതിയ്ക്ക് വിധേയമായി
+        അനുവദിച്ചിരിക്കുന്നു.
+    </div>
+
+    <div class="flex-between">
+        <div>തീയതി :</div>
+        <div>കൃഷി ഓഫീസറുടെ പേരും ഒപ്പും</div>
+    </div>
+</div>
+
+</body>
+</html>

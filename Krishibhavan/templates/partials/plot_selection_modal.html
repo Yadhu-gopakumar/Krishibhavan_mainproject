@@ -18,7 +18,7 @@
             {% endfor %}
         </div>
         
-        <button class="btn-cancel" onclick="document.getElementById('plot-modal').remove(); window.location.href='{% url 'farmer:home' %}'">
+        <button class="btn-cancel" data-url="{% url 'farmer:home' %}" onclick="window.location.href=this.dataset.url">
             {% trans "Cancel" %}
         </button>
     </div>
