@@ -7,21 +7,15 @@
         
         <div class="plot-list">
             {% for plot in plots %}
-<<<<<<< HEAD
                 <a href="{% url 'farmer:application_form' %}?plot_id={{ plot.id }}{% if farmer_id %}&farmer_id={{ farmer_id }}{% endif %}" 
                 class="btn-plot" 
                 style="display:block; padding:12px; margin-bottom:10px; border:1px solid #314D1C; border-radius:5px; text-decoration:none; color:#314D1C; transition: 0.2s;">
                     <strong>{{ plot.ward_no }}</strong> - {{ plot.survey_number }} ({{ plot.type_of_land }})
-=======
-                <a href="{% url 'farmer:application_form' %}?plot_id={{ plot.id }}" class="btn-plot">
-                    <span class="ward-badge">{% trans "Ward" %} {{ plot.ward_no }}</span>
-                    <span class="plot-details">{{ plot.survey_number }} ({{ plot.type_of_land }})</span>
->>>>>>> 8650db9 (refactor: ui overhaul and feature expansion for farmer module)
                 </a>
             {% endfor %}
         </div>
         
-        <button class="btn-cancel" onclick="document.getElementById('plot-modal').remove(); window.location.href='{% url 'farmer:home' %}'">
+        <button class="btn-cancel" data-url="{% url 'farmer:home' %}" onclick="window.location.href=this.dataset.url">
             {% trans "Cancel" %}
         </button>
     </div>
