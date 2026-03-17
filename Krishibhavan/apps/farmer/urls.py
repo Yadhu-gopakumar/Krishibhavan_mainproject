@@ -26,6 +26,9 @@ urlpatterns = [
         views.application_form_pdf,
         name='application_form_pdf'
     ),
+    path('application-form-2/', views.application_form_2, name='application_form_2'),
+    path('application-form-2/pdf/', views.application_form_2_pdf, name='application_form_2_pdf'),
+
     path('my-crops', views.my_crops, name='my-crops'),
     path('crop/addcrop/<int:plot_id>/', views.add_crop, name='add-crop'),
     path('crop/addplot', views.add_plot, name='add-plot'),
