@@ -1,22 +1,24 @@
-function openLightbox(src) {
-    const modal = document.getElementById("imageLightbox");
-    const modalImg = document.getElementById("lightboxImg");
-
-    modal.style.display = "block";
-    modalImg.src = src;
-
-    // Prevent scrolling behind the modal
-    document.body.style.overflow = "hidden";
+// This should go in your ekart.js or a <script> tag
+function openLightbox(url) {
+    const modal = document.getElementById('imageLightbox'); 
+    const fullImg = document.getElementById('lightboxImg'); 
+    
+    if (modal && fullImg) {
+        fullImg.src = url;
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden'; 
+    } else {
+        console.error("Lightbox elements not found! Check your IDs.");
+    }
 }
 
 function closeLightbox() {
-    const modal = document.getElementById("imageLightbox");
-    modal.style.display = "none";
-
-    // Re-enable scrolling
-    document.body.style.overflow = "auto";
+    const modal = document.getElementById('imageLightbox');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
 }
-
 // Close with Escape key
 document.addEventListener('keydown', function (e) {
     if (e.key === "Escape") closeLightbox();
@@ -46,10 +48,11 @@ async function handleImageUpload(event) {
     if (statusLabel) statusLabel.style.display = "block";
 
     const options = {
-        maxSizeMB: 0.5,
-        maxWidthOrHeight: 1200,
+        maxSizeMB: 0.1,            // Target 100KB (Great for mobile storage)
+        maxWidthOrHeight: 1024,    // Standard web resolution
         useWebWorker: true,
-        initialQuality: 0.7
+        initialQuality: 0.5,       // Lower initial pass to 50%
+        alwaysKeepResolution: false // Allows the library to shrink width/height to meet the size limit
     };
 
     try {

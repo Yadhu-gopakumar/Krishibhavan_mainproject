@@ -1,0 +1,329 @@
+    :root {
+        --primary: #10b981;
+        --primary-dark: #059669;
+        --slate-50: #f8fafc;
+        --slate-100: #f1f5f9;
+        --slate-200: #e2e8f0;
+        --slate-700: #334155;
+        --accent-amber: #f59e0b;
+    }
+
+    .diary-container {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--slate-50);
+        /* padding: 1.5rem; */
+    }
+
+    .action-header {
+        background: white;
+        padding: 0.75rem 1.25rem;
+        /* Reduced padding */
+        border-radius: 12px;
+        border: 1px solid var(--slate-200);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        gap: 1rem;
+    }
+
+    .toolbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Small inputs for a tighter look */
+    .compact-select {
+        padding: 0.4rem 0.6rem !important;
+        font-size: 0.85rem !important;
+        height: 36px;
+        border: 1px solid var(--slate-200);
+        border-radius: 6px;
+        background: var(--slate-50);
+    }
+
+    .btn-icon-only {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+    }
+
+    /* Hide text on mobile to save more space if needed */
+    @media (max-width: 640px) {
+        .btn-text {
+            display: none;
+        }
+
+        .action-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .toolbar-right {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .filter-group select {
+        padding: 0.5rem 2rem 0.5rem 1rem;
+        border: 1px solid var(--slate-200);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        background-color: white;
+        color: var(--slate-700);
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.6rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+        background: var(--slate-100);
+        color: var(--slate-700);
+        border: 1px solid var(--slate-200);
+        padding: 0.6rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Form Section */
+    .card {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid var(--slate-200);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--slate-700);
+        margin-bottom: 1.25rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--slate-700);
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.6rem 0.8rem;
+        border: 1px solid var(--slate-200);
+        border-radius: 8px;
+        font-size: 0.95rem;
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 42px;
+        /* Fits roughly 2 lines of text initially */
+        max-height: 80px;
+        /* Limits how much the user can "break" the layout */
+        line-height: 1.4;
+    }
+
+    /* Table Enhancement */
+    .table-wrapper {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--slate-200);
+        background: white;
+    }
+
+    .diary-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .diary-table th {
+        background: var(--slate-50);
+        padding: 1rem;
+        text-align: left;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: var(--slate-700);
+        border-bottom: 1px solid var(--slate-200);
+    }
+
+    .diary-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--slate-100);
+        font-size: 0.9rem;
+    }
+
+    .status-holiday {
+        background-color: #fffbeb !important;
+        color: #92400e;
+    }
+
+    /* Abstract Section */
+    .abstract-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .abstract-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .abstract-table td {
+        padding: 0.8rem 1rem;
+        border-bottom: 1px solid var(--slate-200);
+    }
+
+    .abstract-table tr td:first-child {
+        font-weight: 600;
+        color: var(--slate-700);
+        background: var(--slate-50);
+    }
+
+    .certification {
+        border-left: 4px solid var(--primary);
+        padding-left: 1.5rem;
+        color: var(--slate-700);
+        font-style: italic;
+        line-height: 1.6;
+    }
+
+    /* Professional Toolbar Styling */
+    .diary-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #ffffff;
+        padding-top: 8px;
+        margin-bottom: 1rem;
+    }
+
+    .toolbar-section {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Minimalist Selects */
+    .minimal-select {
+        border: none;
+        background: transparent;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #475569;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: background 0.2s;
+        border: 0.7px solid rgba(0, 0, 0, 0.158);
+    }
+
+    .minimal-select:hover {
+        background: #f1f5f9;
+    }
+
+    /* Ghost Action Button */
+    .btn-ghost {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #4e9263;
+        background: #b4c2aa62;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 6px 8px;
+        border-radius: 6px;
+        transition: all 0.2s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+        background: #f1f5f9;
+        color: #10b981;
+        /* Agri-Green hint */
+    }
+
+    .btn-ghost i {
+        width: 16px;
+        height: 16px;
+    }
+
+    .v-divider {
+        width: 1px;
+        height: 18px;
+        background: #e2e8f0;
+
+    }
+
+    .toolbar-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #94a3b8;
+        font-weight: 700;
+        margin-right: -4px;
+    }
+
+    @media (max-width: 768px) {
+        .abstract-container {
+            grid-template-columns: 1fr;
+        }
+
+        .action-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .diary-toolbar {
+            border-top: 1px solid #e2e8f0;
+        }
+    }

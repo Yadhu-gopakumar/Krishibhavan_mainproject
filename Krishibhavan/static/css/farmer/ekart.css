@@ -262,7 +262,7 @@
 }
 
 .lightbox-content {
-    margin: auto;
+    margin: 0 auto;
     display: block;
     max-width: 90%;
     max-height: 80vh;

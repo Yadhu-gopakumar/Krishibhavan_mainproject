@@ -102,13 +102,25 @@ def forecast_card(request):
     return render(request, "weather/partials/forecast.html", {"forecast": forecast})
 
 def crop_recommendation_card(request):
-    """Calculates recommendation based on DB history and FastAPI"""
-    
-    # You can dynamically pass coordinates here if you have them from the request/user profile
-    grouped_crops = get_crop_recommendation(lat=10.0, lon=76.2, alt=10.0)
-    
-    # Pass the grouped dictionary to the Django HTML template
-    return render(request, "weather/partials/recommendation.html", {"grouped_crops": grouped_crops})
+    try:
+        # Try to get the data from FastAPI
+        grouped_crops = get_crop_recommendation(lat=10.0, lon=76.2, alt=10.0)
+        
+        # If it returns empty/None, force an error message
+        if not grouped_crops:
+            return render(request, "weather/partials/recommendation.html", {
+                "error_message": "Error in ML service",
+                "grouped_crops": None
+            })
+            
+        return render(request, "weather/partials/recommendation.html", {"grouped_crops": grouped_crops})
+
+    except Exception as e:
+        # If it crashes (Connection Error), show this in the UI!
+        return render(request, "weather/partials/recommendation.html", {
+            "error_message": "Could not connect to the ML API. Is it running?",
+            "grouped_crops": None
+        })
 
 def weather_chart_data(request):
 

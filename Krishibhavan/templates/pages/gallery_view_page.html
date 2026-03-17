@@ -19,7 +19,11 @@
     {% for item in images %}
       {% if item.media_type == 'video' and item.youtube_id %}
         <div class="gallery-card video-type" onclick="watchVideo('{{ item.video_url }}')">
-          <img src="https://img.youtube.com/vi/{{ item.youtube_id }}/maxresdefault.jpg" alt="{{ item.title }}" loading="lazy">
+          {# Changed to hqdefault for better reliability #}
+          <img src="https://img.youtube.com/vi/{{ item.youtube_id }}/hqdefault.jpg" 
+               alt="{{ item.title }}" 
+               loading="lazy">
+          
           <div class="play-button-overlay">
             <svg viewBox="0 0 24 24" fill="white" width="48"><path d="M8 5v14l11-7z" /></svg>
           </div>
@@ -28,9 +32,18 @@
             <span class="overlay-date">{{ item.uploaded_at|date:"F d, Y" }}</span>
           </div>
         </div>
+  
       {% else %}
+        {# The 'onclick' sends the ORIGINAL full-quality image to the modal #}
         <div class="gallery-card" onclick="openMedia('{{ item.image.url }}', 'image')">
-          <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+          
+          {# The <img> tag displays the SMALL fast-loading thumbnail #}
+          {% if item.thumbnail %}
+            <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}" loading="lazy">
+          {% else %}
+            <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+          {% endif %}
+  
           <div class="gallery-overlay">
             <h3 class="overlay-title">{{ item.title|default:"കൃഷി കാഴ്ചകൾ" }}</h3>
             <span class="overlay-date">{{ item.uploaded_at|date:"F d, Y" }}</span>

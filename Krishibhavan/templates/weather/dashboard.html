@@ -5,20 +5,27 @@
 
 <link rel="stylesheet" href="{% static 'css/farmer/weather.css' %}">
 
-
 <div class="layout-grid">
   <div class="grid-row top-row">
-    <div class="weather-now" hx-get="{% url 'weather-current' %}" hx-trigger="load" hx-swap="innerHTML">
+    <div class="weather-now" 
+         hx-get="{% url 'weather-current' %}" 
+         hx-trigger="load" 
+         hx-swap="innerHTML"
+         data-no-loader>
       <div class="shimmer-loader"></div>
     </div>
 
-    <div class="card forecast-five" hx-get="{% url 'weather-forecast' %}" hx-trigger="load" hx-swap="innerHTML">
+    <div class="card forecast-five" 
+         hx-get="{% url 'weather-forecast' %}" 
+         hx-trigger="load" 
+         hx-swap="innerHTML"
+         data-no-loader>
       <div class="shimmer-loader"></div>
     </div>
   </div>
 
   <div class="grid-row mid-row">
-    <div class="card recommendation-wide" id="recommendation-container">
+    <div class="card recommendation-wide">
       {% include "weather/partials/recommendation.html" %}
     </div>
   </div>
@@ -29,7 +36,10 @@
         <h3><i class="fas fa-chart-area"></i> {% trans "30 ദിവസത്തെ കാലാവസ്ഥാ വിശകലനം" %}</h3>
         <p>{% trans "താപനിലയിലെ മാറ്റങ്ങളും മഴയുടെ അളവും തമ്മിലുള്ള താരതമ്യം" %}</p>
       </div>
-      <div class="chart-canvas-box">
+      <div class="chart-canvas-box" id="chart-parent" style="position: relative; min-height: 300px;">
+        <div id="chart-loader" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+            {% trans "ചാർട്ട് തയ്യാറാക്കുന്നു..." %}
+        </div>
         <canvas id="weatherChart"></canvas>
       </div>
     </div>
@@ -41,6 +51,7 @@
   fetch("{% url 'weather-chart-data' %}")
     .then(r => r.json())
     .then(data => {
+      document.getElementById('chart-loader').style.display = 'none'; // Hide loader
       const ctx = document.getElementById('weatherChart').getContext('2d');
       new Chart(ctx, {
         type: 'line',
@@ -64,14 +75,14 @@
         },
         options: {
           responsive: true,
-          maintainAspectRatio: false, // Crucial: This allows the chart to follow the container height
-          resizeDelay: 200, // Debounces the resize to prevent layout jumping
+          maintainAspectRatio: false, 
+          resizeDelay: 200, 
           plugins: {
             legend: {
               display: true,
               position: 'bottom',
               labels: {
-                boxWidth: 12, // Smaller icons for better fit
+                boxWidth: 12, 
                 padding: 20
               }
             }
@@ -80,13 +91,13 @@
             x: {
               grid: { display: false },
               ticks: {
-                autoSkip: true, // Automatically hides labels if they overlap
+                autoSkip: true, 
                 maxRotation: 0
               }
             },
             y: {
               border: { display: false },
-              beginAtZero: true // Recommended for rainfall data
+              beginAtZero: true 
             }
           }
         }

@@ -5,6 +5,9 @@ from django.conf.urls.static import static
 from django.views.i18n import set_language
 from django.conf.urls.i18n import i18n_patterns
 from django.shortcuts import redirect
+from django.contrib.staticfiles.storage import staticfiles_storage
+from django.views.generic.base import RedirectView
+
 
 def redirect_to_login(request):
     return redirect('accounts:login') 
@@ -42,6 +45,7 @@ urlpatterns = [
     path("officer/", include('apps.officer.urls')),  
 
     path('account/mfa/', include('allauth.mfa.urls')),
+    path('favicon.ico', RedirectView.as_view(url=staticfiles_storage.url('images/favicon.ico'))),
 ]
 # ALL user-facing apps go INSIDE i18n_patterns
 urlpatterns += i18n_patterns(

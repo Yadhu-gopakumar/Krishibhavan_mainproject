@@ -6,6 +6,9 @@ from urllib.parse import urlparse, parse_qs
 from django.utils import timezone
 from django.contrib.auth import get_user_model
 
+from imagekit.processors import ResizeToFill
+from imagekit.models import ImageSpecField # Change this import
+
 User = get_user_model()
 
 
@@ -27,12 +30,17 @@ class GalleryItem(models.Model):
 
     title = models.CharField(max_length=150, blank=True)
     media_type = models.CharField(max_length=10, choices=MEDIA_CHOICES, default='image')
-    
     image = models.ImageField(upload_to="gallery/", blank=True, null=True)
-    
     video_url = models.URLField(max_length=300, blank=True, null=True, help_text="Enter YouTube Video URL")
-    
     uploaded_at = models.DateTimeField(auto_now_add=True)
+    
+    thumbnail = ImageSpecField(
+        source='image',              # This links it to the field above
+        processors=[ResizeToFill(300, 200)],
+        format='WEBP',
+        options={'quality': 80}
+    )
+
 
     class Meta:
         ordering = ['-uploaded_at']

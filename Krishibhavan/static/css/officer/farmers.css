@@ -1,0 +1,197 @@
+
+.page-header {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+    border: 1px solid #e2e8f0;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+}
+
+/* On Mobile: Stack Title and Buttons */
+@media (max-width: 640px) {
+    .header-top {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* Buttons sit side-by-side on mobile */
+        gap: 8px;
+    }
+
+    .header-actions button, 
+    .header-actions a {
+        justify-content: center;
+        padding: 12px 8px !important;
+        font-size: 0.85rem;
+    }
+}
+
+/* On Tablets: Adjust Filter Grid */
+@media (max-width: 768px) {
+    #filter-form {
+        grid-template-columns: 1fr 1fr !important; /* 2 columns on tablets */
+    }
+}
+
+/* On Phones: Stack Filters */
+@media (max-width: 480px) {
+    #filter-form {
+        grid-template-columns: 1fr !important; /* 1 column on phones */
+    }
+    
+    .page-header {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+}
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+    /* 1. Main Table Container */
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 2. Grid Layout - Shared between Header and Rows */
+    .table-header,
+    .farmer-row {
+        display: grid;
+        grid-template-columns: 2fr 1.5fr 0.8fr 1fr 2fr 1.2fr 1.2fr;
+        /* 7 Columns */
+        padding: 14px 20px;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .table-header {
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+        font-weight: 700;
+        color: #64748b;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .farmer-row {
+        background: white;
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.2s;
+    }
+
+    .farmer-row:hover {
+        background: #fdfdfd;
+        box-shadow: inset 4px 0 0 #2563eb;
+    }
+
+    /* 3. Typography and Badges */
+    .cell-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 0.95rem;
+    }
+
+    .cell-data {
+        color: #475569;
+        font-size: 0.9rem;
+    }
+
+    .badge-caste {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* 4. Action Buttons */
+    .cell-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .action-btn-edit {
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #dbeafe;
+        padding: 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .action-btn-delete {
+        background: #fff5f5;
+        color: #e53e3e;
+        border: 1px solid #fed7d7;
+        padding: 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .action-btn-edit:hover {
+        background: #2563eb;
+        color: white;
+    }
+
+    .action-btn-delete:hover {
+        background: #e53e3e;
+        color: white;
+    }
+
+    /* 5. Mobile Responsiveness */
+    @media (max-width: 992px) {
+        .table-header {
+            display: none;
+        }
+
+        .farmer-row {
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.418);
+        }
+
+        .cell-mobile-label {
+            display: block;
+            font-size: 0.65rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .cell-actions {
+            grid-column: span 2;
+            justify-content: flex-start;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #e2e8f0;
+        }
+    }
+
+    @media (min-width: 993px) {
+        .cell-mobile-label {
+            display: none;
+        }
+    }
+</style>

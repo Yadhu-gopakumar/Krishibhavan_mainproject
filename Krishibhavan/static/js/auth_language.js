@@ -115,17 +115,17 @@ function switchLanguage(lang) {
     });
 
     // 2. Page Detection & Title Mapping
-  // 2. Page Detection & Title Mapping
-  const formTitle = document.getElementById('formTitle');
-    
-  // We target the H2 specifically based on which page we are actually on
-  if (isLoginPage && loginTitle) {
-      loginTitle.innerText = t.loginTitle;
-  } else if (isRegisterPage) {
-      // Use the ID if it exists, otherwise fallback to the querySelector result
-      const actualTitle = formTitle || loginTitle;
-      if (actualTitle) actualTitle.innerText = t.formTitle;
-  }
+    // 2. Page Detection & Title Mapping
+    const formTitle = document.getElementById('formTitle');
+
+    // We target the H2 specifically based on which page we are actually on
+    if (isLoginPage && loginTitle) {
+        loginTitle.innerText = t.loginTitle;
+    } else if (isRegisterPage) {
+        // Use the ID if it exists, otherwise fallback to the querySelector result
+        const actualTitle = formTitle || loginTitle;
+        if (actualTitle) actualTitle.innerText = t.formTitle;
+    }
     // NEW: Translate the Role Tabs
     const tabs = document.querySelectorAll('.role-tab');
     tabs.forEach(tab => {

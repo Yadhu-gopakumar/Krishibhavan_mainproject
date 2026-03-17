@@ -1,0 +1,152 @@
+
+    /* Table Container Improvements */
+    .table-container {
+        background: white;
+        border-radius: 16px; /* Smoother corners */
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Desktop Grid System */
+    .table-header, .row-item {
+        display: grid;
+        grid-template-columns: 3fr 1.5fr 1fr 0.8fr 1.5fr; /* Optimized ratios */
+        padding: 16px 24px;
+        align-items: center;
+    }
+
+    .table-header {
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+        font-weight: 700;
+        color: #475569;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .row-item {
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+    }
+
+    .row-item:hover { background: #fdfdfd; }
+
+    /* Touch Target & Button Improvements */
+    .action-btn-group {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px; /* Large touch target */
+        height: 42px;
+        border-radius: 10px;
+        transition: 0.2s;
+        border: 1px solid transparent;
+        background: #f8fafc;
+        color: #64748b;
+    }
+
+    .icon-btn:hover { background: #f1f5f9; color: #1e293b; border-color: #cbd5e1; }
+    .icon-btn.edit:hover { color: #2563eb; background: #eff6ff; }
+    .icon-btn.manage:hover { color: #059669; background: #ecfdf5; }
+
+    .btn-delete-icon {
+        max-width: 80px;
+        padding: 10px 30px;
+        height: 42px;
+        background: #fff1f2;
+        color: #e11d48;
+        border: 1px solid #ffe4e6;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+    }
+    .btn-delete-icon:hover { background: #fb7185; color: white; border-color: #fb7185; }
+    .paginator-btn {
+        background: white;
+        border: 1px solid #e2e8f0;
+        padding: 10px 20px;
+        border-radius: 10px;
+        color: #1e293b;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 100px;
+    }
+
+    .paginator-btn:hover:not([disabled]) {
+        background: #f8fafc;
+        border-color: #2563eb;
+        color: #2563eb;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .paginator-btn:active:not([disabled]) {
+        transform: translateY(0);
+    }
+
+    @media (max-width: 480px) {
+        .pagination-container {
+            flex-direction: column;
+            gap: 15px;
+        }
+        .paginator-btn {
+            width: 100%;
+        }
+    }
+    /* Mobile UX Transformation */
+    @media (max-width: 992px) {
+        .table-header { display: none; }
+        
+        .row-item {
+            grid-template-columns: 1fr; /* Stack everything */
+            gap: 5px;
+            padding: 10px;
+            position: relative;
+            border-bottom: 20px solid rgb(17, 17, 17)
+        }
+
+        .cell-label {
+            display: block;
+            font-size: 0.65rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .row-item > div:first-child {
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 12px;
+            margin-bottom: 4px;
+        }
+
+        /* Action Bar for Mobile */
+        .action-btn-group {
+            background: #f8fafc;
+            margin: 8px -20px -20px -20px;
+            padding: 12px 20px;
+            justify-content: space-around; /* Distribute buttons for thumbs */
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .icon-btn, .btn-delete-icon {
+            flex: 1; /* Make buttons wider on mobile */
+            max-width: 120px;
+        }
+    }

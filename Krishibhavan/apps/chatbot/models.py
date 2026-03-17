@@ -1,7 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-
+from imagekit.models import ImageSpecField
+from imagekit.processors import ResizeToFit
 
 class ChatMessage(models.Model):
     ROLE_CHOICES = (
@@ -22,12 +23,17 @@ class ChatMessage(models.Model):
     is_to_officer = models.BooleanField(default=False) 
     is_replied = models.BooleanField(default=False)   
     file = models.FileField(upload_to='chat_attachments/', null=True, blank=True,validators=[validate_file_size])
-
-    # helper to check if file is an image
+    file_thumbnail = ImageSpecField(source='file',
+                                      processors=[ResizeToFit(250, 250)],
+                                      format='WEBP',
+                                      options={'quality': 70})
+    
     def is_image(self):
         if self.file:
-            extension = self.file.name.split('.')[-1].lower()
-            return extension in ['jpg', 'jpeg', 'png', 'gif', 'webp']
+            # Safer way to check extensions
+            import os
+            ext = os.path.splitext(self.file.name)[1].lower()
+            return ext in ['.jpg', '.jpeg', '.png', '.gif', '.webp']
         return False
 
     def __str__(self):

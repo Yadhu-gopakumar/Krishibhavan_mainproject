@@ -1,6 +1,36 @@
 {% load i18n %}
-
+<style>
+    /* Hide the loader by default */
+    .htmx-indicator {
+        display: none;
+    }
+    
+    /* When button is clicked, hide the normal text */
+    button.htmx-request .btn-text {
+        display: none;
+    }
+    
+    /* When button is clicked, show the loader setup */
+    button.htmx-request .htmx-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px; /* Adds a little space between the spinning icon and the text */
+    }
+    
+    /* Dim the button and prevent double-clicks */
+    button.htmx-request {
+        opacity: 0.7;
+        pointer-events: none;
+    }
+    </style>
 <div class="ai-box-inner" id="recommendation-box">
+    
+    {% if error_message %}
+    <div style="background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem;">
+        <i class="fas fa-exclamation-triangle"></i> {{ error_message }}
+    </div>
+    {% endif %}
+
     {% if not grouped_crops %}
     <div class="ai-hero">
         <div class="icon-stack">
@@ -11,12 +41,17 @@
         <p>{% trans "നെടുംകുന്നത്തെ കഴിഞ്ഞ 5 വർഷത്തെ കാലാവസ്ഥാ വിവരങ്ങൾ വിശകലനം ചെയ്യുക." %}</p>
 
         <button class="btn-ai-primary" 
-                hx-get="{% url 'weather-recommendation' %}" 
-                hx-target="#recommendation-box" 
-                hx-swap="outerHTML" 
-                hx-indicator="#ai-loader">
-            <span class="btn-text"><i class="fas fa-magic"></i> {% trans "വിശകലനം ആരംഭിക്കുക" %}</span>
-            <div id="ai-loader" class="spinner-sm htmx-indicator"></div>
+        hx-get="{% url 'weather-recommendation' %}" 
+        hx-target="#recommendation-box" 
+        hx-swap="outerHTML" 
+        data-no-loader> 
+            
+            <span class="btn-text">
+                <i class="fas fa-magic"></i> {% trans "വിശകലനം ആരംഭിക്കുക" %}
+            </span>
+            
+            <span class="htmx-indicator">
+                <span>{% trans "വിശകലനം ചെയ്യുന്നു..." %}</span> </span>
         </button>
     </div>
     {% else %}

@@ -1,5 +1,5 @@
 {% extends "components/base.html" %}
-{% load static %} 
+{% load static %}
 {% block title %}Chat | Krishi Muthassan{% endblock %}
 {% load i18n %}
 
@@ -42,30 +42,30 @@
                     {% endif %}
 
                     {% if msg.file %}
-    <div class="attachment-wrapper" style="margin-top: 10px;">
-        {% if msg.is_image %}
-            <img src="{{ msg.file.url }}" class="chat-img-preview" 
-                 onclick="openModal(this.src, 'Attachment')" loading="lazy">
-        {% else %}
-
-        <a href="{{ msg.file.url }}" 
-        download 
-        target="_blank" 
-        hx-boost="false" 
-        class="pdf-file-card">
-        <div class="pdf-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ea4335">
-                        <path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z"/>
-                    </svg>
-                </div>
-                <div class="pdf-info">
-                    <span class="pdf-name">{% trans "View Document (PDF)" %}</span>
-                    <span class="pdf-size">{{ msg.file.size|filesizeformat }}</span>
-                </div>
-            </a>
-        {% endif %}
-    </div>
-{% endif %}
+                    <div class="attachment-wrapper" style="margin-top: 10px;">
+                        {% if msg.is_image %}
+                            {# 1. Display the FAST thumbnail in the chat bubble #}
+                            {# 2. The onclick still passes 'msg.file.url' for the high-quality popup #}
+                            <img src="{{ msg.file_thumbnail.url }}" 
+                                 class="chat-img-preview"
+                                 onclick="openModal('{{ msg.file.url }}', 'Attachment')" 
+                                 loading="lazy"
+                                 style="cursor: pointer; max-width: 250px; border-radius: 8px;">
+                        {% else %}
+                            <a href="{{ msg.file.url }}" download target="_blank" hx-boost="false" class="pdf-file-card">
+                                <div class="pdf-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ea4335">
+                                        <path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z" />
+                                    </svg>
+                                </div>
+                                <div class="pdf-info">
+                                    <span class="pdf-name">{% trans "View Document (PDF)" %}</span>
+                                    <span class="pdf-size">{{ msg.file.size|filesizeformat }}</span>
+                                </div>
+                            </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
                     {% if msg.is_to_officer and not msg.is_replied %}
                     <small class="waiting-tag">
                         <span class="pulse-tiny"></span> {% trans "Sent to Officer (Waiting...)" %}
@@ -159,7 +159,7 @@
 </div>
 
 <script>
-    window.farmerCrops = {{ farmer_crops|safe|default:"[]" }};
+    window.farmerCrops = {{ farmer_crops|default:"[]"|safe }};
     window.userRole = "{{ request.user.role }}";
     window.predictApiUrl = "{% url 'chatbot:predict_api' %}";
     window.csrfToken = "{{ csrf_token }}";

@@ -1,69 +1,9 @@
 {% extends "officer/base.html" %}
-
+{% load static %}
+{% load i18n %}
 {% block content %}
-<style>
-    /* Responsive Header Styles */
-.page-header {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 16px;
-    margin-bottom: 2rem;
-    border: 1px solid #e2e8f0;
-}
+<link rel="stylesheet" href="{% static 'css/officer/farmers.css' %}">
 
-.header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1.5rem;
-    gap: 1rem;
-}
-
-/* On Mobile: Stack Title and Buttons */
-@media (max-width: 640px) {
-    .header-top {
-        flex-direction: column;
-        align-items: stretch;
-    }
-    
-    .header-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr; /* Buttons sit side-by-side on mobile */
-        gap: 8px;
-    }
-
-    .header-actions button, 
-    .header-actions a {
-        justify-content: center;
-        padding: 12px 8px !important;
-        font-size: 0.85rem;
-    }
-}
-
-/* On Tablets: Adjust Filter Grid */
-@media (max-width: 768px) {
-    #filter-form {
-        grid-template-columns: 1fr 1fr !important; /* 2 columns on tablets */
-    }
-}
-
-/* On Phones: Stack Filters */
-@media (max-width: 480px) {
-    #filter-form {
-        grid-template-columns: 1fr !important; /* 1 column on phones */
-    }
-    
-    .page-header {
-        padding: 1rem;
-        margin-bottom: 1rem;
-    }
-}
-@keyframes slideIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-</style>
 {% if messages %}
 <div id="message-container" style="margin-bottom: 1.5rem;">
     {% for message in messages %}
@@ -217,82 +157,14 @@
 
 
 </div>
+
 <script>
-    // Elements
-    const phoneInput = document.getElementById('reg_phone');
-    const submitBtn = document.getElementById('submit_btn');
-
-    // CSRF Fix for HTMX
-    document.body.addEventListener('htmx:configRequest', (event) => {
-        event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
-    });
-
-    // Phone Validation
-    phoneInput.addEventListener('input', function(e) {
-        const val = e.target.value;
-        const isValid = /^[0-9]{10}$/.test(val);
-        phoneInput.style.borderColor = (val.length > 0 && !isValid) ? '#e53e3e' : '#e2e8f0';
-        submitBtn.disabled = (val.length > 0 && !isValid);
-        submitBtn.style.opacity = (val.length > 0 && !isValid) ? '0.5' : '1';
-    });
-
-    phoneInput.addEventListener('keypress', (e) => {
-        if (e.which < 48 || e.which > 57) e.preventDefault();
-    });
-
-    // OPEN EDIT MODAL
-    // Add 'email' here ----------------------------v
-function openEditModal(id, first, last, email, phone, age, caste, address) {
-    console.log("Captured Age Value:", age);
-    const modal = document.getElementById('addFarmerModal');
-    const idInput = document.getElementById('edit_farmer_id');
-
-    if (idInput) {
-        idInput.value = id;
-        modal.querySelector('h2').innerText = "Edit Farmer Details";
-        document.getElementById('submit_btn').innerText = "Update Record";
-
-        document.querySelector('input[name="first_name"]').value = first;
-        document.querySelector('input[name="last_name"]').value = last;
-        
-        // Fixed: The function now knows what 'email' is
-        const emailBox = document.querySelector('input[name="email"]');
-        if (emailBox) emailBox.value = email || "";
-        
-        document.querySelector('input[name="phone"]').value = phone;
-
-        let ageBox = document.getElementById('model_age');
-        let cleanAge = (age === 'None' || age === 'null' || !age || age === '-') ? "" : age;
-        ageBox.value = cleanAge;
-
-        document.querySelector('select[name="caste"]').value = caste;
-        document.querySelector('textarea[name="address"]').value = address;
-
-        modal.style.display = 'flex';
-    }
-}
-
-    // OPEN ADD MODAL
-    function openAddModal() {
-        const modal = document.getElementById('addFarmerModal');
-        // Reset form completely
-        modal.querySelector('form').reset();
-        
-        // Clear hidden ID and age box manually to be safe
-        document.getElementById('edit_farmer_id').value = "";
-        document.getElementById('model_age').value = "";
-        
-        modal.querySelector('h2').innerText = "Register New Farmer";
-        document.getElementById('submit_btn').innerText = "Complete Registration";
-        modal.style.display = 'flex';
-    }
-
-    function updateExportHref(element) {
-        const search = document.querySelector('input[name="search"]').value;
-        const age = document.querySelector('input[name="age"]').value;
-        const caste = document.querySelector('select[name="caste"]').value;
-        const params = new URLSearchParams({ search, age, caste });
-        element.href = "{% url 'officer:export-farmers' %}?" + params.toString();
-    }
+    window.CSRF_TOKEN = "{{ csrf_token }}";
+    window.EXPORT_URL = "{% url 'officer:export-farmers' %}";
+    window.TRANS_EDIT_TITLE = "{% trans 'Edit Farmer Details' %}";
+    window.TRANS_ADD_TITLE = "{% trans 'Register New Farmer' %}";
+    window.TRANS_UPDATE_BTN = "{% trans 'Update Record' %}";
+    window.TRANS_REGISTER_BTN = "{% trans 'Complete Registration' %}";
 </script>
+<script src="{% static 'js/officer/farmer_management.js' %}"></script>
 {% endblock %}
