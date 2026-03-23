@@ -573,8 +573,8 @@ msgid "Notifications"
 msgstr "അറിയിപ്പുകൾ"
 
 #: templates/components/sidebar.html:61 templates/components/sidebar.html:126
-msgid "Krishi Muthassan"
-msgstr "കൃഷി മുത്തശ്ശൻ"
+msgid "AgriBot"
+msgstr "അഗ്രിബോട്ട്"
 
 #: templates/components/sidebar.html:67 templates/components/sidebar.html:139
 msgid "My Crops"
