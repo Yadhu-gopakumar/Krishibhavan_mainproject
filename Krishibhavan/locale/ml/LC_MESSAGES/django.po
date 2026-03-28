@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-17 18:37+0000\n"
+"POT-Creation-Date: 2026-03-28 16:37+0000\n"
 "Language: ml\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -25,6 +25,34 @@ msgstr "സബ് ഓഫീസർ"
 #: apps/accounts/models.py:18
 msgid "Officer"
 msgstr "ഓഫീസർ"
+
+#: apps/accounts/models.py:25 templates/accounts/edit_profile.html:227
+msgid "Male"
+msgstr "പുരുഷൻ"
+
+#: apps/accounts/models.py:26 templates/accounts/edit_profile.html:228
+msgid "Female"
+msgstr "സ്ത്രീ"
+
+#: apps/accounts/models.py:27 templates/accounts/edit_profile.html:229
+msgid "Other"
+msgstr "മറ്റുള്ളവ"
+
+#: apps/accounts/models.py:30 templates/accounts/edit_profile.html:217
+msgid "General"
+msgstr "ജനറൽ"
+
+#: apps/accounts/models.py:31 templates/accounts/edit_profile.html:218
+msgid "OBC"
+msgstr "ഒ.ബി.സി (OBC)"
+
+#: apps/accounts/models.py:32 templates/accounts/edit_profile.html:219
+msgid "SC"
+msgstr "എസ്.സി (SC)"
+
+#: apps/accounts/models.py:33 templates/accounts/edit_profile.html:220
+msgid "ST"
+msgstr "എസ്.ടി (ST)"
 
 # Clouds
 #: apps/weather/services.py:27
@@ -210,6 +238,7 @@ msgstr "തുടരുന്നതിന് ലോഗിൻ ചെയ്യു�
 
 #: templates/accounts/auth/login_page.html:120
 #: templates/accounts/auth/register_page.html:94
+#: templates/pages/contact.html:320
 msgid "Phone"
 msgstr "ഫോൺ"
 
@@ -259,18 +288,19 @@ msgid "General Citizen Registration"
 msgstr "സാധാരണ പൗരൻ രജിസ്ട്രേഷൻ"
 
 #: templates/accounts/auth/register_page.html:79
-#: templates/accounts/edit_profile.html:105
+#: templates/accounts/edit_profile.html:204 templates/pages/contact.html:330
 msgid "Email"
 msgstr "ഇമെയിൽ"
 
 #: templates/accounts/auth/register_page.html:84
 #: templates/accounts/auth/register_page.html:215
-#: templates/accounts/farmer_profile.html:68
+#: templates/accounts/farmer_profile.html:68 templates/pages/contact.html:354
+#: templates/pages/contact.html:355
 msgid "Full Name"
-msgstr "പൂർണ്ണനാമം"
+msgstr "മുഴുവൻ പേര്"
 
 #: templates/accounts/auth/register_page.html:89
-#: templates/accounts/edit_profile.html:94
+#: templates/accounts/edit_profile.html:199
 msgid "Secretary Name"
 msgstr "സെക്രട്ടറിയുടെ പേര്"
 
@@ -299,7 +329,7 @@ msgid "IFSC Code"
 msgstr "IFSC കോഡ്"
 
 #: templates/accounts/auth/register_page.html:124
-#: templates/accounts/farmer_profile.html:124
+#: templates/accounts/farmer_profile.html:129
 msgid "Account Number"
 msgstr "അക്കൗണ്ട് നമ്പർ"
 
@@ -320,6 +350,7 @@ msgid "Group / SHG Registration"
 msgstr "ഗ്രൂപ്പ് / SHG രജിസ്ട്രേഷൻ"
 
 #: templates/accounts/auth/register_page.html:224
+#: templates/accounts/edit_profile.html:194
 #: templates/accounts/farmer_profile.html:66
 msgid "Group Name"
 msgstr "ഗ്രൂപ്പിന്റെ പേര്"
@@ -332,74 +363,54 @@ msgstr ""
 msgid "PINs do not match"
 msgstr ""
 
-#: templates/accounts/edit_profile.html:55
+#: templates/accounts/edit_profile.html:181
 msgid "Edit Group Profile"
 msgstr "ഗ്രൂപ്പ് പ്രൊഫൈൽ തിരുത്തുക"
 
-#: templates/accounts/edit_profile.html:57
+#: templates/accounts/edit_profile.html:182
 msgid "Edit Citizen Profile"
 msgstr "പൗരൻ പ്രൊഫൈൽ തിരുത്തുക"
 
-#: templates/accounts/edit_profile.html:59
+#: templates/accounts/edit_profile.html:183
 msgid "Edit Farmer Profile"
 msgstr "കർഷക പ്രൊഫൈൽ തിരുത്തുക"
 
-#: templates/accounts/edit_profile.html:65
+#: templates/accounts/edit_profile.html:185
 msgid "Back"
 msgstr "തിരികെ"
 
-#: templates/accounts/edit_profile.html:80
-msgid "Group / SHG Name"
-msgstr "ഗ്രൂപ്പ് / SHG പേര്"
-
-#: templates/accounts/edit_profile.html:82
+#: templates/accounts/edit_profile.html:194
 msgid "First Name"
 msgstr "ആദ്യ പേര്"
 
-#: templates/accounts/edit_profile.html:96
+#: templates/accounts/edit_profile.html:199
 msgid "Last Name"
 msgstr "അവസാന പേര്"
 
-#: templates/accounts/edit_profile.html:113
+#: templates/accounts/edit_profile.html:210
+#: templates/accounts/farmer_profile.html:76
+msgid "Age"
+msgstr "പ്രായം"
+
+#: templates/accounts/edit_profile.html:215
 #: templates/accounts/farmer_profile.html:81
 msgid "Caste Category"
 msgstr "ജാതി വിഭാഗം"
 
-#: templates/accounts/edit_profile.html:115
-#, fuzzy
-#| msgid "General Citizen"
-msgid "General"
-msgstr "പൗരൻ"
+#: templates/accounts/edit_profile.html:225
+#: templates/accounts/farmer_profile.html:86
+msgid "Gender"
+msgstr "ലിംഗഭേദം"
 
-#: templates/accounts/edit_profile.html:116
-msgid "OBC"
-msgstr ""
-
-#: templates/accounts/edit_profile.html:117
-msgid "OBC (Non-Creamy Layer)"
-msgstr ""
-
-#: templates/accounts/edit_profile.html:118
-msgid "Scheduled Caste (SC)"
-msgstr ""
-
-#: templates/accounts/edit_profile.html:119
-msgid "Scheduled Tribe (ST)"
-msgstr ""
-
-#: templates/accounts/edit_profile.html:120
-msgid "EWS"
-msgstr ""
-
-#: templates/accounts/edit_profile.html:127
+#: templates/accounts/edit_profile.html:236
 msgid "Address"
 msgstr "വിലാസം"
 
-#: templates/accounts/edit_profile.html:138
+#: templates/accounts/edit_profile.html:243
 msgid "Save Changes"
 msgstr "മാറ്റങ്ങൾ സംരക്ഷിക്കുക"
 
-#: templates/accounts/edit_profile.html:143 templates/chatbot/chatpage.html:103
+#: templates/accounts/edit_profile.html:244 templates/chatbot/chatpage.html:124
 #: templates/ekart/add_ekart_page.html:77
 #: templates/officer/partials/officer_plot_modal.html:21
 #: templates/partials/plot_selection_modal.html:22
@@ -447,47 +458,39 @@ msgstr "കർഷക പ്രൊഫൈൽ"
 msgid "Personal Details"
 msgstr "വ്യക്തിഗത വിവരങ്ങൾ"
 
-#: templates/accounts/farmer_profile.html:76
-msgid "Age"
-msgstr "പ്രായം"
-
-#: templates/accounts/farmer_profile.html:77
-msgid "Years"
-msgstr "വർഷം"
-
-#: templates/accounts/farmer_profile.html:89
+#: templates/accounts/farmer_profile.html:94
 msgid "Contact & Address"
 msgstr "ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും വിലാസവും"
 
-#: templates/accounts/farmer_profile.html:105
+#: templates/accounts/farmer_profile.html:110
 msgid "Group Office Address"
 msgstr "ഗ്രൂപ്പ് ഓഫീസ് വിലാസം"
 
-#: templates/accounts/farmer_profile.html:107
+#: templates/accounts/farmer_profile.html:112
 msgid "Permanent Address"
 msgstr "സ്ഥിര വിലാസം"
 
-#: templates/accounts/farmer_profile.html:121
+#: templates/accounts/farmer_profile.html:126
 msgid "Bank Account Details"
 msgstr "ബാങ്ക് അക്കൗണ്ട് വിവരങ്ങൾ"
 
-#: templates/accounts/farmer_profile.html:122
+#: templates/accounts/farmer_profile.html:127
 msgid "Bank"
 msgstr "ബാങ്ക്"
 
-#: templates/accounts/farmer_profile.html:123
+#: templates/accounts/farmer_profile.html:128
 msgid "IFSC"
 msgstr "IFSC"
 
-#: templates/accounts/farmer_profile.html:128
+#: templates/accounts/farmer_profile.html:133
 msgid "Land Information"
 msgstr "ഭൂമി സംബന്ധമായ വിവരങ്ങൾ"
 
-#: templates/accounts/farmer_profile.html:131
+#: templates/accounts/farmer_profile.html:136
 msgid "Total Land Area"
 msgstr "ആകെ ഭൂമി"
 
-#: templates/accounts/farmer_profile.html:132
+#: templates/accounts/farmer_profile.html:137
 msgid "cents"
 msgstr "സെന്റ്"
 
@@ -503,15 +506,10 @@ msgstr ""
 msgid "Save and continue editing"
 msgstr ""
 
-#: templates/chatbot/chatpage.html:62
-#, fuzzy
-#| msgid "View Document"
-msgid "View Document (PDF)"
-msgstr "രേഖ കാണുക"
-
-#: templates/chatbot/chatpage.html:71
-msgid "Sent to Officer (Waiting...)"
-msgstr ""
+#: templates/chatbot/chatpage.html:12 templates/components/sidebar.html:61
+#: templates/components/sidebar.html:126
+msgid "AgriBot"
+msgstr "അഗ്രിബോട്ട്"
 
 #: templates/components/footer.html:8
 msgid "NK-Krishibhavan"
@@ -534,6 +532,7 @@ msgstr "ഹോം"
 msgid "About"
 msgstr "വിവരങ്ങൾ"
 
+# General Page Info
 #: templates/components/footer.html:21 templates/components/sidebar.html:104
 #: templates/components/sidebar.html:166
 msgid "Contact"
@@ -571,10 +570,6 @@ msgstr "കൂടുതൽ"
 #: templates/pages/notifications.html:4 templates/pages/notifications.html:7
 msgid "Notifications"
 msgstr "അറിയിപ്പുകൾ"
-
-#: templates/components/sidebar.html:61 templates/components/sidebar.html:126
-msgid "AgriBot"
-msgstr "അഗ്രിബോട്ട്"
 
 #: templates/components/sidebar.html:67 templates/components/sidebar.html:139
 msgid "My Crops"
@@ -642,6 +637,7 @@ msgid "Plant"
 msgstr "തൈ"
 
 #: templates/ekart/add_ekart_page.html:45 templates/ekart/ekart_page.html:51
+#: templates/pages/contact.html:310
 msgid "Location"
 msgstr "സ്ഥലം"
 
@@ -653,7 +649,7 @@ msgstr "ഗ്രാമം / പഞ്ചായത്ത്"
 msgid "Contact Number"
 msgstr "ഫോൺ നമ്പർ"
 
-#: templates/ekart/add_ekart_page.html:53
+#: templates/ekart/add_ekart_page.html:53 templates/pages/contact.html:359
 msgid "10-digit mobile number"
 msgstr "10 അക്ക മൊബൈൽ നമ്പർ"
 
@@ -822,6 +818,30 @@ msgstr "ഈ ദിവസത്തെ വിപണി വിവരങ്ങൾ �
 msgid "Try selecting a previous working day."
 msgstr "മുൻപുള്ള പ്രവൃത്തി ദിവസങ്ങളിലെ വില പരിശോധിക്കുക."
 
+#: templates/officer/farmers.html:164
+#: templates/officer/partials/farmer_cards.html:129
+#, fuzzy
+#| msgid "Edit Farmer Profile"
+msgid "Edit Farmer Details"
+msgstr "കർഷക പ്രൊഫൈൽ തിരുത്തുക"
+
+#: templates/officer/farmers.html:165
+#: templates/officer/partials/farmer_cards.html:130
+msgid "Register New Farmer"
+msgstr ""
+
+#: templates/officer/farmers.html:166
+#: templates/officer/partials/farmer_cards.html:131
+msgid "Update Record"
+msgstr ""
+
+#: templates/officer/farmers.html:167
+#: templates/officer/partials/farmer_cards.html:132
+#, fuzzy
+#| msgid "Group / SHG Registration"
+msgid "Complete Registration"
+msgstr "ഗ്രൂപ്പ് / SHG രജിസ്ട്രേഷൻ"
+
 #: templates/officer/partials/officer_plot_modal.html:5
 #, fuzzy
 #| msgid "Select Plot"
@@ -938,6 +958,92 @@ msgstr ""
 msgid "സ്ഥലം സംരക്ഷിക്കുക"
 msgstr ""
 
+#: templates/pages/contact.html:285
+msgid "Get in Touch"
+msgstr "ഞങ്ങളുമായി ബന്ധപ്പെടുക"
+
+#: templates/pages/contact.html:286
+msgid ""
+"Have questions about agricultural schemes, crop insurance, or soil testing? "
+"The Nedumkunnam Krishibhavan team is here to assist you."
+msgstr ""
+"കാർഷിക പദ്ധതികൾ, വിള ഇൻഷുറൻസ്, അല്ലെങ്കിൽ മണ്ണ് പരിശോധന എന്നിവയെക്കുറിച്ച് സംശയങ്ങളുണ്ടോ? "
+"നെടുംകുന്നം കൃഷിഭവൻ ടീം നിങ്ങളെ സഹായിക്കാൻ സന്നദ്ധരാണ്."
+
+# Office Section
+#: templates/pages/contact.html:303
+msgid "Our Office"
+msgstr "ഞങ്ങളുടെ ഓഫീസ്"
+
+#: templates/pages/contact.html:311 templates/pages/homepage.html:77
+msgid "Krishibhavan Nedumkunnam"
+msgstr "കൃഷിഭവൻ നെടുംകുന്നം"
+
+#: templates/pages/contact.html:311
+msgid "Nedumkunnam P.O."
+msgstr "നെടുംകുന്നം പി.ഒ."
+
+#: templates/pages/contact.html:311
+msgid "Kottayam, Kerala - 686542"
+msgstr "കോട്ടയം, കേരളം - 686542"
+
+#: templates/pages/contact.html:340
+msgid "Working Hours"
+msgstr "പ്രവൃത്തി സമയം"
+
+#: templates/pages/contact.html:341
+msgid "Mon - Sat"
+msgstr "തിങ്കൾ - ശനി"
+
+#: templates/pages/contact.html:341
+msgid "(Closed on 2nd Saturdays & Sundays)"
+msgstr "(രണ്ടാം ശനിയാഴ്ചകളിലും ഞായറാഴ്ചകളിലും അവധിയാണ്)"
+
+# Form Section
+#: templates/pages/contact.html:347
+msgid "Send an Inquiry"
+msgstr "അന്വേഷണങ്ങൾ അയക്കുക"
+
+#: templates/pages/contact.html:358
+msgid "Phone Number"
+msgstr "ഫോൺ നമ്പർ"
+
+#: templates/pages/contact.html:364
+msgid "Subject"
+msgstr "വിഷയം"
+
+#: templates/pages/contact.html:366
+msgid "Select an option..."
+msgstr "ഒരു ഓപ്ഷൻ തിരഞ്ഞെടുക്കുക..."
+
+#: templates/pages/contact.html:367
+msgid "Crop Subsidy"
+msgstr "വിള സബ്സിഡി"
+
+#: templates/pages/contact.html:368
+msgid "Insurance Claim"
+msgstr "ഇൻഷുറൻസ് ക്ലെയിം"
+
+#: templates/pages/contact.html:369
+msgid "Seed/Fertilizer Availability"
+msgstr "വിത്ത്/വളം ലഭ്യത"
+
+#: templates/pages/contact.html:370
+msgid "General Inquiry"
+msgstr "പൊതുവായ അന്വേഷണം"
+
+#: templates/pages/contact.html:375
+msgid "Your Message"
+msgstr "സന്ദേശം"
+
+#: templates/pages/contact.html:376
+msgid "Please describe your query in detail..."
+msgstr "നിങ്ങളുടെ സംശയം വിശദമായി രേഖപ്പെടുത്തുക..."
+
+#: templates/pages/contact.html:380
+msgid "Send Message"
+msgstr "സന്ദേശം അയക്കുക"
+
 #: templates/pages/gallery_view_page.html:14
 msgid "Photo"
 msgstr "ഫോട്ടോ"
@@ -984,23 +1090,15 @@ msgstr "ഞങ്ങളുടെ ചിത്രങ്ങൾ"
 msgid "Key activities and glimpses of Nedumkunnam Krishibhavan."
 msgstr "നെടുംകുന്നം കൃഷിഭവനിലെ പ്രധാന പ്രവർത്തനങ്ങളും കാഴ്ചകളും."
 
-#: templates/pages/homepage.html:62
-msgid "No recent photos available."
-msgstr "സമീപകാല ചിത്രങ്ങളൊന്നും ലഭ്യമല്ല."
-
-#: templates/pages/homepage.html:69
+#: templates/pages/homepage.html:76
 msgid "Office Location"
 msgstr "ഓഫീസ് സ്ഥാനം"
 
-#: templates/pages/homepage.html:70
-msgid "Krishibhavan Nedumkunnam"
-msgstr "നെടുംകുന്നം കൃഷിഭവൻ"
-
-#: templates/pages/homepage.html:74
+#: templates/pages/homepage.html:81
 msgid "Get Directions"
 msgstr "വഴി അറിയാൻ"
 
-#: templates/pages/homepage.html:85
+#: templates/pages/homepage.html:92
 msgid "Click to view interactive map"
 msgstr "മാപ്പ് കാണുന്നതിനായി ഇവിടെ ക്ലിക്ക് ചെയ്യുക"
 
@@ -1211,6 +1309,29 @@ msgstr ""
 #: templates/weather/partials/recommendation.html:104
 msgid "വിളയുടെ വളർച്ചാ കാലയളവിനെ അടിസ്ഥാനമാക്കി കണക്കാക്കിയ ഏകദേശ സമയം."
 msgstr ""
+
+#~ msgid "Group / SHG Name"
+#~ msgstr "ഗ്രൂപ്പ് / SHG പേര്"
+
+#~ msgid "Years"
+#~ msgstr "വർഷം"
+
+#~ msgid "Select Gender"
+#~ msgstr "ലിംഗഭേദം തിരഞ്ഞെടുക്കുക"
+
+#~ msgid "OBC-NCL"
+#~ msgstr "ഒ.ബി.സി - എൻ.സി.എൽ"
+
+#~ msgid "e.g. Yadhu Gopakumar"
+#~ msgstr "ഉദാ: യദു ഗോപകുമാർ"
+
+#, fuzzy
+#~| msgid "View Document"
+#~ msgid "View Document (PDF)"
+#~ msgstr "രേഖ കാണുക"
+
+#~ msgid "No recent photos available."
+#~ msgstr "സമീപകാല ചിത്രങ്ങളൊന്നും ലഭ്യമല്ല."
 
 # ===== Weather =====
 #~ msgid "Weather – Nedumkunnam Krishi Bhavan"

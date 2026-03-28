@@ -461,3 +461,19 @@
     background-color: #385027c9;
 
 }
+.gallery-item-card.is-missing {
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px; /* Match your normal card height */
+    border: 1px dashed #d1d5db;
+}
+
+.missing-image-placeholder {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}

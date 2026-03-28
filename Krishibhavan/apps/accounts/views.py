@@ -254,60 +254,63 @@ def profile_view(request):
         "masked_account": masked_account,
         "decrypted_ifsc": decrypted_ifsc
     })
-
+    
 @login_required
+@transaction.atomic
 def edit_profile(request):
     user = request.user
-    # 1. Handle Profile Data lookup (None for Citizens)
     profile_data = None
+    
     if user.role in ["farmer", "group"]:
         profile_data = get_object_or_404(FarmerProfile, user=user)
 
     if request.method == "POST":
-        email = request.POST.get("email", "").strip()
+        email = request.POST.get("email", "").strip().lower()
         
+        # Helper for HTMX errors
         def htmx_error(msg):
             response = HttpResponse("")
             response["HX-Trigger"] = json.dumps({"profileUpdateError": {"value": msg}})
             return response
 
-        # 2. Email Conflict Check
         if email and User.objects.exclude(id=user.id).filter(email=email).exists():
             return htmx_error("This email is already in use")
 
         try:
-            with transaction.atomic():
-                # 3. Update Base User Info
-                user.first_name = request.POST.get("first_name", "").strip()
-                user.last_name = request.POST.get("last_name", "").strip()
-                user.email = email
-                user.save()
+            # 1. Update User Model
+            user.first_name = request.POST.get("first_name", "").strip()
+            user.last_name = request.POST.get("last_name", "").strip()
+            user.email = email
+            user.save()
 
-                # 4. Update Profile Info only if it exists
-                if profile_data:
-                    profile_data.address = request.POST.get("address", "").strip()
-                    profile_data.house_number = request.POST.get("house_number", "").strip()
-                    profile_data.caste = request.POST.get("caste")
-                    
-                    # Age is only for Farmers
-                    if user.role == "farmer":
-                        profile_data.age = request.POST.get("age")
-                    
-                    # Land area is for Farmers and Groups
-                    profile_data.land_area = request.POST.get("landarea")
-                    profile_data.save()
+            # 2. Update Profile Model (Farmer/Group specific)
+            if profile_data:
+                profile_data.address = request.POST.get("address", "").strip()
+                profile_data.caste = request.POST.get("caste")
+                profile_data.gender = request.POST.get("gender")
+                # profile_data.aadhaar_no = request.POST.get("aadhaar_no", "").strip() 
+                
+                # Safe integer conversion for Age
+                age_val = request.POST.get("age")
+                if age_val:
+                    try:
+                        profile_data.age = int(age_val)
+                    except ValueError:
+                        pass # Or return htmx_error("Invalid age format")
+
+                profile_data.save()
 
             response = HttpResponse("")
             response["HX-Trigger"] = "profileUpdateSuccess"
             return response
 
         except Exception as e:
-            return htmx_error("Failed to update profile. Please check your inputs.")
+            print(f"Update Error: {e}") # Log it for debugging
+            return htmx_error("Failed to update profile.")
 
     return render(request, "accounts/edit_profile.html", {
         "profile_data": profile_data
     })
-
 
 
 def logout_view(request):

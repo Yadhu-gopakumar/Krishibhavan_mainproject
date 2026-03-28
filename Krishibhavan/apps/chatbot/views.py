@@ -10,7 +10,7 @@ from apps.farmer.models import FarmerPlot
 from apps.officer.models import Notification
 from apps.weather.models import WeatherHistory
 
-FASTAPI_URL = "http://ml_api:3001"
+FASTAPI_URL = "http://0.0.0.0:3000"
 
 def detect_intent(message):
     message = message.lower()
@@ -103,16 +103,17 @@ def chat_home(request):
             file=attachment 
         )
         if is_officer_query:
-            bot_response = "നിങ്ങളുടെ സന്ദേശം കൃഷി ഓഫീസർക്ക് കൈമാറി. മറുപടി ലഭ്യമാകുമ്പോൾ ഇവിടെ കാണാം. 👨‍💼"
+            bot_response = "നിങ്ങളുടെ സന്ദേശം കൃഷി ഓഫീസർക്ക് കൈമാറി..."
             bot_msg = ChatMessage.objects.create(
-                user=request.user, 
+                user=request.user, # Assign farmer to satisfy database
                 role="bot", 
                 message=bot_response
             )
             return render(request, "chatbot/partials/chat_message.html", {
-                    "user_msg": user_msg, 
-                    "bot_msg": bot_msg   
-                    })
+                "user_msg": user_msg, 
+                "bot_msg": bot_msg,
+                "is_confirmation": True 
+            })
 
         intent = detect_intent(user_message)
 

@@ -74,13 +74,18 @@
           {% if user.role == 'farmer' %}
           <div class="detail-item">
             <label>{% trans "Age" %}</label>
-            <p>{{ profile_data.age }} {% trans "Years" %}</p>
+            <p>{{ profile_data.age }}</p>
           </div>
 
           <div class="detail-item">
             <label>{% trans "Caste Category" %}</label>
-            <p>{{ profile_data.caste }}</p>
-          </div>
+            <p>{{ profile_data.get_caste_display|default:"Not Specified" }}</p>
+        </div>
+        
+        <div class="detail-item">
+            <label>{% trans "Gender" %}</label>
+            <p>{{ profile_data.get_gender_display|default:"Not Specified" }}</p>
+        </div>
           {% endif %}
         </div>
       </div>

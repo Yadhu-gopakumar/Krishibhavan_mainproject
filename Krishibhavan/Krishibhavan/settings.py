@@ -212,6 +212,21 @@ SESSION_SAVE_EVERY_REQUEST = True
 # django-axes ip blocking
 
 
+# --- Gmail SMTP Configuration ---
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+# The email address that will DO the sending
+EMAIL_HOST_USER = 'nedumkunnamkb@gmail.com' 
+
+# Generate this in Google Account -> Security -> 2-Step Verification -> App Passwords
+EMAIL_HOST_PASSWORD = 'ezrklyafzkezzqpg' 
+
+# This appears as the sender name in the inbox
+DEFAULT_FROM_EMAIL = 'Nedumkunnam Krishibhavan <nedumkunnamkb@gmail.com>'
+
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 

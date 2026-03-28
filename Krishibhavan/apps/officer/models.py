@@ -8,6 +8,7 @@ from django.contrib.auth import get_user_model
 
 from imagekit.processors import ResizeToFill
 from imagekit.models import ImageSpecField # Change this import
+import os 
 
 User = get_user_model()
 
@@ -29,6 +30,7 @@ class GalleryItem(models.Model):
     ]
 
     title = models.CharField(max_length=150, blank=True)
+    description=models.TextField(blank=True)
     media_type = models.CharField(max_length=10, choices=MEDIA_CHOICES, default='image')
     image = models.ImageField(upload_to="gallery/", blank=True, null=True)
     video_url = models.URLField(max_length=300, blank=True, null=True, help_text="Enter YouTube Video URL")
@@ -72,7 +74,26 @@ class GalleryItem(models.Model):
 
         return None
 
+    @property
+    def thumbnail_safe(self):
+        """Checks if thumbnail exists without crashing the template."""
+        try:
+            # Check if field has a value and the physical file exists
+            if self.thumbnail and os.path.exists(self.thumbnail.path):
+                return self.thumbnail.url
+            return None
+        except (ValueError, FileNotFoundError):
+            return None
 
+    @property
+    def image_safe(self):
+        """Checks if main image exists without crashing the template."""
+        try:
+            if self.image and os.path.exists(self.image.path):
+                return self.image.url
+            return None
+        except (ValueError, FileNotFoundError):
+            return None
 
 class CashMemo(models.Model):
     officer = models.ForeignKey(

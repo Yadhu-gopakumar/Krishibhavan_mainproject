@@ -17,9 +17,11 @@
 
   <div class="gallery-grid">
     {% for item in images %}
+      
+      {# 1. Check if it's a video first #}
       {% if item.media_type == 'video' and item.youtube_id %}
         <div class="gallery-card video-type" onclick="watchVideo('{{ item.video_url }}')">
-          {# Changed to hqdefault for better reliability #}
+          {# Model now handles this URL via thumbnail_safe, but we keep the direct link for extra reliability #}
           <img src="https://img.youtube.com/vi/{{ item.youtube_id }}/hqdefault.jpg" 
                alt="{{ item.title }}" 
                loading="lazy">
@@ -33,29 +35,42 @@
           </div>
         </div>
   
+      {# 2. Handle Images using the NEW Safe Properties #}
       {% else %}
-        {# The 'onclick' sends the ORIGINAL full-quality image to the modal #}
-        <div class="gallery-card" onclick="openMedia('{{ item.image.url }}', 'image')">
-          
-          {# The <img> tag displays the SMALL fast-loading thumbnail #}
-          {% if item.thumbnail %}
-            <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}" loading="lazy">
+        {% with full_url=item.image_safe thumb_url=item.thumbnail_safe %}
+          {% if full_url %}
+            <div class="gallery-card" onclick="openMedia('{{ full_url }}', 'image')">
+              
+              {# Use thumb if exists, otherwise full image #}
+              {% if thumb_url %}
+                <img src="{{ thumb_url }}" alt="{{ item.title }}" loading="lazy">
+              {% else %}
+                <img src="{{ full_url }}" alt="{{ item.title }}" loading="lazy">
+              {% endif %}
+      
+              <div class="gallery-overlay">
+                <h3 class="overlay-title">{{ item.title|default:"കൃഷി കാഴ്ചകൾ" }}</h3>
+                <span class="overlay-date">{{ item.uploaded_at|date:"F d, Y" }}</span>
+              </div>
+            </div>
           {% else %}
-            <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+            {# 3. Fallback: If the record exists but the file is missing from disk #}
+            <div class="gallery-card is-missing">
+               <div class="missing-image-placeholder">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="40" viewBox="0 -960 960 960" width="40" fill="#cbd5e1"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-480H200v480Zm0 0v-480 480Zm80-80h400L530-480 410-320l-50-70-80 110Z"/></svg>
+                  <p>ചിത്രം ലഭ്യമല്ല</p>
+               </div>
+            </div>
           {% endif %}
-  
-          <div class="gallery-overlay">
-            <h3 class="overlay-title">{{ item.title|default:"കൃഷി കാഴ്ചകൾ" }}</h3>
-            <span class="overlay-date">{{ item.uploaded_at|date:"F d, Y" }}</span>
-          </div>
-        </div>
+        {% endwith %}
       {% endif %}
+
     {% empty %}
       <div class="no-gallery" style="grid-column: 1/-1; text-align: center; padding: 50px;">
         <p>ചിത്രങ്ങൾ ലഭ്യമല്ല.</p>
       </div>
     {% endfor %}
-  </div>
+</div>
 </div>
 
 <dialog id="media-modal">

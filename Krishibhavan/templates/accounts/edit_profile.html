@@ -1,6 +1,7 @@
 {% load i18n %}
 
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,190 +10,276 @@
     <title>Edit Profile | Krishibhavan</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
 
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        agri: {
-                            primary: "#547558",
-                            accent: "#7fb241",
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-<script src="{% static 'js/page_language.js' %}"></script>
-<script>
-  // Run this before the page even finishes loading
-  document.addEventListener("DOMContentLoaded", function() {
-      const savedLang = localStorage.getItem('preferredLang') || 'en';
-      if (typeof switchLanguage === 'function') {
-          switchLanguage(savedLang);
-      }
-  });
-  </script>
 </head>
+<style>
+  /* --- Theme Variables --- */
+  :root {
+      --agri-primary: #547558;
+      --agri-accent: #7fb241;
+      --agri-bg: #f4f8f4;
+      --agri-text: #2d3748;
+      --agri-border: #e2e8f0;
+      --white: #ffffff;
+      --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
 
+  /* --- Base Styles --- */
+  body {
+      background-color: var(--agri-bg);
+      color: var(--agri-text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+  }
+
+  .container {
+      max-width: 48rem; /* 3xl */
+      margin: 2rem auto;
+      padding: 0 1rem;
+  }
+
+  /* --- Header & Navigation --- */
+  .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+  }
+
+  .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--agri-primary);
+      margin: 0;
+  }
+
+  .btn-back {
+      text-decoration: none;
+      font-weight: 700;
+      color: var(--agri-primary);
+      background-color: #ffedd5; /* orange-100 */
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: opacity 0.2s;
+  }
+
+  .btn-back:hover { text-decoration: underline; opacity: 0.9; }
+
+  /* --- Form Card --- */
+  .edit-card {
+      background: var(--white);
+      border-radius: 1.25rem;
+      box-shadow: var(--shadow);
+      padding: 2rem;
+  }
+
+  .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .full-width { grid-column: span 2; }
+  }
+
+  /* --- Inputs & Labels --- */
+  .form-group { display: flex; flex-direction: column; }
+
+  .form-group label {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      font-size: 0.95rem;
+  }
+
+  .input-field {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--agri-border);
+      box-sizing: border-box;
+      font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-field:focus {
+      outline: none;
+      border-color: var(--agri-accent);
+      box-shadow: 0 0 0 3px rgba(127, 178, 65, 0.2);
+  }
+
+  textarea.input-field { resize: vertical; min-height: 80px; }
+
+  /* --- Buttons --- */
+  .action-row {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--agri-border);
+      display: flex;
+      gap: 1rem;
+  }
+
+  .btn-save {
+      background-color: var(--agri-primary);
+      color: var(--white);
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+  }
+
+  .btn-save:hover { background-color: #435e46; }
+
+  .btn-cancel {
+      text-decoration: none;
+      color: #4b5563;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      border: 1px solid #9ca3af;
+      font-weight: 600;
+      transition: background 0.2s;
+  }
+
+  .btn-cancel:hover { background-color: #f9fafb; }
+
+  /* --- Flash Messages --- */
+  #flash-container {
+      position: fixed;
+      top: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: 100%;
+      max-width: 400px;
+      pointer-events: none;
+  }
+
+  .flash-msg {
+      pointer-events: auto;
+      margin-bottom: 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid;
+      padding: 0.75rem 1rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+  }
+
+  .flash-success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+  .flash-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+</style>
 <body class="bg-[#f4f8f4] min-h-screen">
-    <div id="flash-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100]
-           w-full max-w-md px-4 pointer-events-none">
-    </div>
+  <div id="flash-container"></div>
 
-    {% load i18n %}
-
-    <div class="max-w-3xl mx-auto px-4 py-8">
-    
-      <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-bold text-agri-primary">
-          {% if user.role == 'group' %}
-            {% trans "Edit Group Profile" %}
-          {% elif user.role == 'citizen' %}
-            {% trans "Edit Citizen Profile" %}
-          {% else %}
-            {% trans "Edit Farmer Profile" %}
-          {% endif %}
-        </h1>
-    
-        <a href="{% url 'accounts:farmer-profile' %}"
-           class="text-lg font-bold text-agri-primary hover:underline bg-orange-100 px-4 py-2 rounded-md">
-          ← {% trans "Back" %}
-        </a>
+  <div class="container">
+      <div class="header-row">
+          <h1 class="page-title">
+              {% if user.role == 'group' %}{% trans "Edit Group Profile" %}
+              {% elif user.role == 'citizen' %}{% trans "Edit Citizen Profile" %}
+              {% else %}{% trans "Edit Farmer Profile" %}{% endif %}
+          </h1>
+          <a href="{% url 'accounts:farmer-profile' %}" class="btn-back">← {% trans "Back" %}</a>
       </div>
-    
-      <div class="bg-white rounded-2xl shadow-lg p-8">
-        <form hx-post="{% url 'accounts:edit-profile' %}" hx-swap="none">
-    
-          {% csrf_token %}
-    
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-    
-            <!-- First / Group name -->
-            <div>
-              <label class="block mb-1 font-semibold">
-                {% if user.role == 'group' %}
-                  {% trans "Group / SHG Name" %}
-                {% else %}
-                  {% trans "First Name" %}
-                {% endif %}
-              </label>
-              <input type="text" name="first_name" required
-                     value="{{ request.user.first_name }}"
-                     class="w-full px-4 py-3 rounded-xl border">
-            </div>
-    
-            <!-- Last / Secretary name -->
-            <div>
-              <label class="block mb-1 font-semibold">
-                {% if user.role == 'group' %}
-                  {% trans "Secretary Name" %}
-                {% else %}
-                  {% trans "Last Name" %}
-                {% endif %}
-              </label>
-              <input type="text" name="last_name"
-                     value="{{ request.user.last_name }}"
-                     class="w-full px-4 py-3 rounded-xl border">
-            </div>
-    
-            <div>
-              <label class="block mb-1 font-semibold">{% trans "Email" %}</label>
-              <input type="email" name="email"
-                     value="{{ request.user.email }}"
-                     class="w-full px-4 py-3 rounded-xl border">
-            </div>
-    
-            {% if profile_data and user.role == 'farmer' %}
-            <div>
-              <label class="block mb-1 font-semibold">{% trans "Caste Category" %}</label>
-              <select name="caste" required class="w-full px-4 py-3 rounded-xl border bg-white">
-                <option value="General">{% trans "General" %}</option>
-                <option value="OBC">{% trans "OBC" %}</option>
-                <option value="OBC-NCL">{% trans "OBC (Non-Creamy Layer)" %}</option>
-                <option value="SC">{% trans "Scheduled Caste (SC)" %}</option>
-                <option value="ST">{% trans "Scheduled Tribe (ST)" %}</option>
-                <option value="EWS">{% trans "EWS" %}</option>
-              </select>
-            </div>
-            {% endif %}
-    
-            {% if profile_data %}
-            <div class="sm:col-span-2">
-              <label class="block mb-1 font-semibold">{% trans "Address" %}</label>
-              <textarea name="address" rows="2" required
-                class="w-full px-4 py-3 rounded-xl border">{{ profile_data.address }}</textarea>
-            </div>
-            {% endif %}
-    
-          </div>
-    
-          <div class="mt-8 flex gap-4 border-t pt-6">
-            <button type="submit"
-              class="px-6 py-3 rounded-xl bg-agri-primary text-white font-semibold">
-              {% trans "Save Changes" %}
-            </button>
-    
-            <a href="{% url 'accounts:farmer-profile' %}"
-               class="px-6 py-3 rounded-xl border border-gray-400 text-gray-600">
-              {% trans "Cancel" %}
-            </a>
-          </div>
-    
-        </form>
+  
+      <div class="edit-card">
+          <form hx-post="{% url 'accounts:edit-profile' %}" hx-swap="none">
+              {% csrf_token %}
+  
+              <div class="form-grid">
+                  <div class="form-group">
+                      <label>{% if user.role == 'group' %}{% trans "Group Name" %}{% else %}{% trans "First Name" %}{% endif %}</label>
+                      <input type="text" name="first_name" required value="{{ request.user.first_name }}" class="input-field">
+                  </div>
+  
+                  <div class="form-group">
+                      <label>{% if user.role == 'group' %}{% trans "Secretary Name" %}{% else %}{% trans "Last Name" %}{% endif %}</label>
+                      <input type="text" name="last_name" value="{{ request.user.last_name }}" class="input-field">
+                  </div>
+  
+                  <div class="form-group">
+                      <label>{% trans "Email" %}</label>
+                      <input type="email" name="email" value="{{ request.user.email }}" class="input-field">
+                  </div>
+  
+                  {% if profile_data and user.role == 'farmer' %}
+                  <div class="form-group">
+                      <label>{% trans "Age" %}</label>
+                      <input type="number" name="age" value="{{ profile_data.age|default:'' }}" class="input-field">
+                  </div>
+  
+                  <div class="form-group">
+                      <label>{% trans "Caste Category" %}</label>
+                      <select name="caste" class="input-field">
+                          <option value="General" {% if profile_data.caste == 'General' %}selected{% endif %}>{% trans 'General' %}</option>
+                          <option value="OBC" {% if profile_data.caste == 'OBC' %}selected{% endif %}>{% trans 'OBC' %}</option>
+                          <option value="SC" {% if profile_data.caste == 'SC' %}selected{% endif %}>{% trans 'SC' %}</option>
+                          <option value="ST" {% if profile_data.caste == 'ST' %}selected{% endif %}>{% trans 'ST' %}</option>
+                      </select>
+                  </div>
+  
+                  <div class="form-group">
+                      <label>{% trans "Gender" %}</label>
+                      <select name="gender" class="input-field">
+                          <option value="M" {% if profile_data.gender == 'M' %}selected{% endif %}>{% trans "Male" %}</option>
+                          <option value="F" {% if profile_data.gender == 'F' %}selected{% endif %}>{% trans "Female" %}</option>
+                          <option value="O" {% if profile_data.gender == 'O' %}selected{% endif %}>{% trans "Other" %}</option>
+                      </select>
+                  </div>
+                  {% endif %}
+  
+                  {% if profile_data %}
+                  <div class="form-group full-width">
+                      <label>{% trans "Address" %}</label>
+                      <textarea name="address" rows="2" required class="input-field">{{ profile_data.address }}</textarea>
+                  </div>
+                  {% endif %}
+              </div>
+  
+              <div class="action-row">
+                  <button type="submit" class="btn-save">{% trans "Save Changes" %}</button>
+                  <a href="{% url 'accounts:farmer-profile' %}" class="btn-cancel">{% trans "Cancel" %}</a>
+              </div>
+          </form>
       </div>
-    </div>
+  </div>
     
-    <script>
-        function showFlash(message, type = "success") {
-            const container = document.getElementById("flash-container");
-            container.innerHTML = "";
+  <script>
+    const globalTranslations = {
+        'en': { 'success': "Profile updated!", 'error': "Update failed." },
+        'ml': { 'success': "പ്രൊഫൈൽ പുതുക്കി!", 'error': "പുതുക്കാൻ സാധിച്ചില്ല." }
+    };
 
-            const colors = {
-                success: "bg-green-50 border-green-300 text-green-700",
-                error: "bg-red-50 border-red-300 text-red-700",
-                info: "bg-blue-50 border-blue-300 text-blue-700",
-            };
+    function showFlash(message, type = "success") {
+        const container = document.getElementById("flash-container");
+        container.innerHTML = "";
+        
+        const flash = document.createElement("div");
+        flash.className = `flash-msg flash-${type}`;
+        flash.innerText = message;
+        container.appendChild(flash);
 
-            const flash = document.createElement("div");
-            flash.className = `
-            pointer-events-auto mb-3 rounded-xl border px-4 py-3 shadow-lg
-            transition-all duration-300 ${colors[type]}
-          `;
-            flash.innerText = message;
+        setTimeout(() => {
+            flash.style.opacity = "0";
+            flash.style.transform = "translateY(-10px)";
+            setTimeout(() => flash.remove(), 300);
+        }, 3000);
+    }
 
-            container.appendChild(flash);
+    document.body.addEventListener("profileUpdateSuccess", () => {
+        const lang = localStorage.getItem('preferredLang') || 'en';
+        showFlash(globalTranslations[lang].success, "success");
+        setTimeout(() => { window.location.href = "{% url 'accounts:farmer-profile' %}"; }, 1500);
+    });
 
-            setTimeout(() => {
-                flash.classList.add("opacity-0", "translate-y-2");
-                setTimeout(() => flash.remove(), 300);
-            }, 3000);
-        }
-
-        document.body.addEventListener("profileUpdateSuccess", () => {
-    const lang = localStorage.getItem('preferredLang') || 'en';
-    
-    // 1. Show the success message
-    showFlash(globalTranslations[lang].success_update, "success");
-
-    // 2. Wait for 1.5 seconds (so user sees the message) then redirect
-    setTimeout(() => {
-        window.location.href = "{% url 'accounts:farmer-profile' %}";
-    }, 1500);
-});
-
-document.body.addEventListener("profileUpdateError", (e) => {
-    const lang = localStorage.getItem('preferredLang') || 'en';
-    const errorMsg = e.detail.value || globalTranslations[lang].error_update;
-    showFlash(errorMsg, "error");
-});
-    </script>
-
+    document.body.addEventListener("profileUpdateError", (e) => {
+        const lang = localStorage.getItem('preferredLang') || 'en';
+        showFlash(e.detail.value || globalTranslations[lang].error, "error");
+    });
+</script>
 </body>
 
 </html>

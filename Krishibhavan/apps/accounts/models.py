@@ -18,14 +18,28 @@ class User(AbstractUser):
             ("officer", _("Officer")),
         ]
     )
+    
 
 class FarmerProfile(models.Model):
+    GENDER_CHOICES = [
+        ('M', _('Male')),   
+        ('F', _('Female')),
+        ('O', _('Other')),
+    ]
+    CASTE_CHOICES = [
+        ('General', _('General')),
+        ('OBC', _('OBC')),
+        ('SC', _('SC')),
+        ('ST', _('ST')),
+    ]
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     phone = models.CharField(max_length=15, unique=True)
     address = models.TextField(null=True,blank=True)
     house_number = models.CharField(max_length=50,null=True,blank=True)
-    caste = models.CharField(max_length=50,null=True,blank=True)
+    caste = models.CharField(max_length=20, choices=CASTE_CHOICES) 
     age = models.PositiveIntegerField(null=True,blank=True)
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES, null=True, blank=True)
+    
    # Bank Details (Stored as Encrypted Strings)
     bank_name = models.CharField(max_length=100, null=True, blank=True)
     branch = models.CharField(max_length=100, null=True, blank=True)
@@ -83,8 +97,26 @@ class FarmerProfile(models.Model):
 
         super().save(*args, **kwargs)
 
+    @property
+    def barcode_safe(self):
+        """Safe access to barcode image to prevent FileNotFoundError."""
+        import os
+        try:
+            if self.barcode_image and os.path.exists(self.barcode_image.path):
+                return self.barcode_image.url
+        except (ValueError, FileNotFoundError):
+            pass
+        return None
+
+    @property
+    def masked_account(self):
+        if self.account_no and len(self.account_no) > 4:
+            return f"****{self.account_no[-4:]}"
+        return self.account_no
+
     def __str__(self):
         return self.user.username
+
 
 class FarmerUser(User):
     class Meta:

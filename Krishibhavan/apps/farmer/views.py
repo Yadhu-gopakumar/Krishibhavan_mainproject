@@ -18,6 +18,12 @@ import os
 from django.conf import settings
 from django.templatetags.static import static
 from pathlib import Path
+import re
+from django.core.mail import send_mail
+from django.contrib import messages
+from django.utils.translation import gettext as _
+
+
 
 WARD_LIST = [
     (1, "മാന്തുരുത്തി (1)"),
@@ -85,40 +91,6 @@ def application_form_check(request):
     # Multiple plots? Return the Modal HTML
     return render(request, "partials/plot_selection_modal.html", {"plots": plots})
 
-# @login_required
-# def application_form(request):
-#     profile = get_object_or_404(FarmerProfile, user=request.user)
-
-#     # Decrypt values
-#     raw_account = decrypt_data(profile.account_no)
-#     decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
-#     all_plots = FarmerPlot.objects.filter(farmer=request.user)
-
-#     # Get the specific plot selected via GET parameter
-#     selected_plot_id = request.GET.get('plot_id')
-#     selected_plot = None
-#     if selected_plot_id:
-#         selected_plot = all_plots.filter(id=selected_plot_id).first()
-
-#     # Mask account number
-#     if raw_account and len(raw_account) > 4:
-#         masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
-#     else:
-#         masked_account = raw_account or ""
-
-#     return render(
-#         request,
-#         "pages/application_form.html",
-#         {
-#             "profile": profile,
-#             "today": date.today(),
-#             "all_plots": all_plots,
-#             "selected_plot": selected_plot,
-#             "masked_account": masked_account,
-#             "decrypted_ifsc": decrypted_ifsc,
-#         }
-#     )
-
 @login_required
 def application_form(request):
     profile = get_object_or_404(FarmerProfile, user=request.user)
@@ -153,59 +125,6 @@ def application_form(request):
             "decrypted_ifsc": decrypted_ifsc,
         },
     )
-
-# def application_form_pdf(request):
-#     profile = get_object_or_404(FarmerProfile, user=request.user)
-
-#     selected_plot_id = request.GET.get('plot_id')
-#     if not selected_plot_id:
-#         return HttpResponse("Plot not selected", status=400)
-
-#     # selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user)
-
-#     if farmer_id:
-#         profile = get_object_or_404(FarmerProfile, user_id=farmer_id)
-#         selected_plot = get_object_or_404(
-#             FarmerPlot,
-#             id=selected_plot_id,
-#             farmer_id=farmer_id
-#         )
-#     else:
-#         profile = get_object_or_404(FarmerProfile, user=request.user)
-#         selected_plot = get_object_or_404(
-#             FarmerPlot,
-#             id=selected_plot_id,
-#             farmer=request.user
-#         )
-    
-#     raw_account = decrypt_data(profile.account_no)
-#     decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
-
-#     if raw_account and len(raw_account) > 4:
-#         masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
-#     else:
-#         masked_account = raw_account or ""
-
-#     html_string = render_to_string(
-#         "pages/application_form.html",
-#         {
-#             "profile": profile,
-#             "today": date.today(),
-#             "selected_plot": selected_plot,
-#             "masked_account": raw_account,
-#             "decrypted_ifsc": decrypted_ifsc,
-#             "request": request,
-#         }
-#     )
-
-#     # Add base_url=request.build_absolute_uri('/')
-#     # This converts /media/barcodes/... into http://127.0.0.1:8000/media/barcodes/...
-#     pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
-
-#     response = HttpResponse(pdf, content_type="application/pdf")
-#     response["Content-Disposition"] = f"attachment; filename=application_form_{profile.user.username}.pdf"
-
-#     return response
 
 def application_form_pdf(request):
     # Fetch both parameters
@@ -570,17 +489,6 @@ def edit_plot(request, plot_id):
         }
     )
     
-
-# def schemes(request):
-#     farmer_caste = request.user.farmerprofile.caste
-
-#     schemes = Scheme.objects.filter(
-#         Q(castes__icontains="all") |
-#         Q(castes__icontains=farmer_caste)
-#     )
-
-#     return render(request, "pages/schemes.html", {"schemes": schemes})
-
 def farmer_schemes_view(request):
     # Fetch schemes where the current logged-in user is enrolled
     applied_schemes = Scheme.objects.filter(enrolled_farmers=request.user)
@@ -601,3 +509,48 @@ def gallery(request):
             "images": items
         }
     )
+
+def contact(request):
+    if request.method == "POST":
+        # 1. Extract and Clean Data
+        name = request.POST.get('name', '').strip()
+        phone = request.POST.get('phone', '').strip()
+        subject_type = request.POST.get('subject', '').strip()
+        message_body = request.POST.get('message', '').strip()
+
+        # 2. Server-side Validation Logic
+        errors = False
+        
+        if not all([name, phone, subject_type, message_body]):
+            messages.error(request, _("Please fill in all required fields."))
+            errors = True
+        
+        # Validate Indian Phone Number (Starts with 6-9, 10 digits total)
+        if not re.match(r"^[6-9]\d{9}$", phone):
+            messages.error(request, _("Please enter a valid 10-digit mobile number."))
+            errors = True
+
+        if errors:
+            return redirect("farmer:contact")
+
+        # 3. Attempt to Send Email
+        try:
+            full_message = f"Farmer Name: {name}\nPhone: {phone}\n\nMessage:\n{message_body}"
+            
+            send_mail(
+                subject=f"New Inquiry: {subject_type} from {name}",
+                message=full_message,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=['nedumkunnamkb@gmail.com'],
+                fail_silently=False,
+            )
+            
+            messages.success(request, _("Your inquiry has been sent successfully! We will contact you soon."))
+            return redirect("farmer:contact")
+
+        except Exception as e:
+            # Log the error if possible (e.g., logging.error(e))
+            messages.error(request, _("Failed to send message. Please try again later or call us directly."))
+            return redirect("farmer:contact")
+
+    return render(request, "pages/contact.html")

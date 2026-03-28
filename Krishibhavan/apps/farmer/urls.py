@@ -36,5 +36,5 @@ urlpatterns = [
     path('crop/editplot/<int:plot_id>/', views.edit_plot, name='edit-plot'),
     path('crop/deletecrop/<int:crop_id>/', views.delete_crop, name='delete-crop'),
     path('crop/editcrop/<int:crop_id>/', views.edit_crop, name='edit-crop'),
-
+    path('contact', views.contact, name='contact'),
 ]

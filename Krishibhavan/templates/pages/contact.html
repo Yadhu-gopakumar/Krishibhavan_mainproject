@@ -1,0 +1,392 @@
+{% extends "components/base.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}Contact | Nedumkunnam Krishibhavan{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --agri-primary: #3b5f41;
+        --agri-accent: #7fb241;
+        --agri-bg: #f8faf8;
+        --agri-border: #e2e8f0;
+        --agri-text: #2d3748;
+        --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    body {
+        background-color: var(--agri-bg);
+    }
+    
+    .main-content {
+        padding: 0;
+    }
+
+    /* Page Header */
+    .contact-header {
+        text-align: center;
+        padding: 0 1.5rem;
+        max-width: 800px;
+        margin: 2rem auto;
+    }
+
+    .contact-header h1 {
+        color: var(--agri-primary);
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .contact-header p {
+        color: #64748b;
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    /* Main Grid Layout */
+    .contact-wrapper {
+        max-width: 1100px;
+        margin: 0 auto 4rem;
+        padding: 0 1.5rem;
+    }
+
+    .contact-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+        align-items: start;
+    }
+
+    @media (min-width: 850px) {
+        .contact-layout { 
+            grid-template-columns: 40% 60%; 
+        }
+    }
+
+    /* Left Card: Office Info */
+    .office-info {
+        background: linear-gradient(135deg, var(--agri-primary) 0%, #2a442e 100%);
+        color: white;
+        padding: 3rem 2.5rem;
+        border-radius: 1.5rem;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Decorative background circles in the green card */
+    .office-info::before {
+        content: '';
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 150px;
+        height: 150px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    .office-info::after {
+        content: '';
+        position: absolute;
+        bottom: -80px;
+        left: -20px;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .info-icon {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 0.8rem;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+    }
+
+    .info-icon svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .info-text h4 { 
+        font-size: 0.85rem; 
+        text-transform: uppercase; 
+        letter-spacing: 1.5px; 
+        opacity: 0.8;
+        margin: 0 0 0.4rem 0;
+    }
+    
+    .info-text p { 
+        font-size: 1.1rem; 
+        margin: 0; 
+        font-weight: 500; 
+        line-height: 1.4;
+    }
+
+    /* Right Card: Contact Form */
+    .contact-form-card {
+        background: white;
+        padding: 3rem;
+        border-radius: 1.5rem;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    /* Side-by-side inputs on tablet and larger */
+    @media (min-width: 600px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .form-group { margin-bottom: 1.5rem; }
+    
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.6rem;
+        color: var(--agri-text);
+        font-size: 0.95rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 1rem 1.2rem;
+        border-radius: 0.75rem;
+        border: 1.5px solid var(--agri-border);
+        font-size: 1rem;
+        background-color: #fafafa;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--agri-accent);
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(127, 178, 65, 0.1);
+    }
+
+    textarea.form-input {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .btn-submit {
+        background: var(--agri-primary);
+        color: white;
+        border: none;
+        padding: 1.2rem 2rem;
+        border-radius: 0.75rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s ease;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-submit:hover { 
+        background: #2a442e; 
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(59, 95, 65, 0.3);
+    }
+
+    /* Map Section */
+    .map-container {
+        margin-top: 3rem;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        height: 350px;
+        border: 4px solid white;
+    }
+
+    .map-container iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    /* Flash Messages */
+    .flash-msg {
+        padding: 1rem 1.5rem;
+        border-radius: 0.75rem;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .flash-success { background-color: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .flash-error { background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+    /* Mobile Responsive Adjustments */
+    @media (max-width: 768px) {
+        .contact-header h1 {
+            font-size: 2rem;
+        }
+        
+        .contact-layout {
+            gap: 1.5rem;
+        }
+
+        .office-info, 
+        .contact-form-card {
+            padding: 2rem 1.5rem;
+        }
+        .contact-wrapper{
+            padding: 0.5rem;
+        }
+        .info-item {
+            gap: 1rem;
+        }
+
+        .map-container {
+            height: 250px;
+        }
+        .info-text p{
+            font-size: 0.8rem;
+        }
+        .info-icon{
+            padding:0.3rem;
+        }
+    }
+</style>
+<div class="contact-header">
+    <h1>{% trans "Get in Touch" %}</h1>
+    <p>{% trans "Have questions about agricultural schemes, crop insurance, or soil testing? The Nedumkunnam Krishibhavan team is here to assist you." %}</p>
+</div>
+
+<div class="contact-wrapper">
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="flash-msg {% if message.tags == 'success' %}flash-success{% else %}flash-error{% endif %}">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="contact-layout">
+        
+        <div class="office-info">
+            <h2 style="margin-top: 0; margin-bottom: 2rem; font-size: 1.7rem; position: relative; z-index: 1;">{% trans "Our Office" %}</h2>
+            
+            <div class="info-item">
+                <div class="info-icon">
+                    <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                </div>
+                <div class="info-text">
+                    <h4>{% trans "Location" %}</h4>
+                    <p>{% trans "Krishibhavan Nedumkunnam" %},<br>{% trans "Nedumkunnam P.O." %},<br>{% trans "Kottayam, Kerala - 686542" %}</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                </div>
+                <div class="info-text">
+                    <h4>{% trans "Phone" %}</h4>
+                    <p>0481 - 241XXXX</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                </div>
+                <div class="info-text">
+                    <h4>{% trans "Email" %}</h4>
+                    <p>nedumkunnamkb@gmail.com</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <div class="info-text">
+                    <h4>{% trans "Working Hours" %}</h4>
+                    <p>{% trans "Mon - Sat" %}: 10:00 AM - 5:00 PM<br><small style="opacity: 0.8;">{% trans "(Closed on 2nd Saturdays & Sundays)" %}</small></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-form-card">
+            <h2 style="margin-top: 0; margin-bottom: 1.5rem; color: var(--agri-primary); font-size: 1.7rem;">{% trans "Send an Inquiry" %}</h2>
+            
+            <form action="{% url 'farmer:contact' %}" method="POST">
+                {% csrf_token %}
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>{% trans "Full Name" %} *</label>
+                        <input type="text" name="name" required class="form-input" minlength="3" maxlength="100" placeholder="{% trans 'Full Name' %}">
+                    </div>
+                    <div class="form-group">
+                        <label>{% trans "Phone Number" %} *</label>
+                        <input type="tel" name="phone" required class="form-input" pattern="[6-9][0-9]{9}" placeholder="{% trans '10-digit mobile number' %}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>{% trans "Subject" %} *</label>
+                    <select name="subject" required class="form-input">
+                        <option value="" disabled selected>{% trans "Select an option..." %}</option>
+                        <option value="Crop Subsidy">{% trans "Crop Subsidy" %}</option>
+                        <option value="Insurance Claim">{% trans "Insurance Claim" %}</option>
+                        <option value="Seed/Fertilizer Availability">{% trans "Seed/Fertilizer Availability" %}</option>
+                        <option value="General Inquiry">{% trans "General Inquiry" %}</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>{% trans "Your Message" %} *</label>
+                    <textarea name="message" required class="form-input" placeholder="{% trans 'Please describe your query in detail...' %}"></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    {% trans "Send Message" %}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById('phone').addEventListener('input', function (e) {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+    });
+</script>
+{% endblock %}

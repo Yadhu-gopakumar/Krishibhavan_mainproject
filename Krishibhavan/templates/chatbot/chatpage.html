@@ -1,157 +1,166 @@
 {% extends "components/base.html" %}
 {% load static %}
-{% block title %}Chat | Krishi Muthassan{% endblock %}
+{% block title %}Chat | AgriBot{% endblock %}
 {% load i18n %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/chatbot/chatpage.css' %}">
-
-
-<div class="container-fluid">
-    <div class="chat-container">
-        <div class="chat-header">
-            <div class="avatar-circle">👨‍🌾</div>
-            <div class="header-info">
-                <h6>കൃഷി മുത്തശ്ശൻ</h6>
-                <div class="status-tag">
-                    <span class="status-dot"></span>
-                    Online • നെടുംകുന്നം കൃഷിഭവൻ
-                </div>
+<div class="modern-chat-layout">
+    <header class="modern-chat-header">
+        <div class="header-avatar">👨‍🌾</div>
+        <div class="header-info">
+            <h2>{% trans "AgriBot" %}</h2>
+            <div class="status-indicator">
+                <span class="pulse-dot"></span>
+                <span>Online • നെടുംകുന്നം കൃഷിഭവൻ</span>
             </div>
         </div>
+    </header>
 
-
-        <div id="chat-window">
+    <main id="chat-window" class="modern-chat-window">
+        <div class="chat-content-constrained">
             {% for msg in messages %}
-            <div
-                class="msg-group {% if msg.role == 'user' %}user{% elif msg.role == 'officer' %}officer{% else %}bot{% endif %}">
-                <div class="msg">
+<div class="message-row {% if msg.role == 'user' %}is-user{% elif msg.role == 'officer' %}is-officer{% else %}is-bot{% endif %}">
+    
+    {% if msg.role != 'user' %}
+    <div class="msg-avatar">{% if msg.role == 'officer' %}👨‍💼{% else %}👨‍🌾{% endif %}</div>
+    {% endif %}
 
-                    {% if msg.role == "officer" %}
-                    <small class="officer-name-label">
-                        {{ msg.user.get_full_name|default:msg.user.username }} (Officer)
-                    </small>
+    <div class="msg-bubble">
+        
+        {% if msg.role == "officer" %}
+            <span class="officer-label">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-right:4px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+               Officer
+            </span>
 
-                    <div class="officer-reply-content">
-                        {{ msg.message|safe }}
+            {% if msg.parent_message %}
+            <div class="reply-context">
+                <div class="reply-context-inner">
+                    <div class="reply-text-col">
+                        <span class="context-label">നിങ്ങൾ ചോദിച്ചത് ({{ msg.parent_message.created_at|date:"d M" }}):</span>
+                        <p class="quoted-text">
+                            {% if msg.parent_message.message %}
+                                {{ msg.parent_message.message|truncatechars:60 }}
+                            {% else %}
+                                <i>File attached</i>
+                            {% endif %}
+                        </p>
                     </div>
-                    {% else %}
-                    <div class="message-text">
-                        {{ msg.message|safe }}
-                    </div>
-                    {% endif %}
-
-                    {% if msg.file %}
-                    <div class="attachment-wrapper" style="margin-top: 10px;">
-                        {% if msg.is_image %}
-                            {# 1. Display the FAST thumbnail in the chat bubble #}
-                            {# 2. The onclick still passes 'msg.file.url' for the high-quality popup #}
-                            <img src="{{ msg.file_thumbnail.url }}" 
-                                 class="chat-img-preview"
-                                 onclick="openModal('{{ msg.file.url }}', 'Attachment')" 
-                                 loading="lazy"
-                                 style="cursor: pointer; max-width: 250px; border-radius: 8px;">
+                    
+                    {% if msg.parent_message.file %}
+                    <div class="reply-media-col">
+                        {% if msg.parent_message.is_image %}
+                            <img src="{{ msg.parent_message.file_thumbnail.url }}" alt="Preview" class="quote-thumb">
                         {% else %}
-                            <a href="{{ msg.file.url }}" download target="_blank" hx-boost="false" class="pdf-file-card">
-                                <div class="pdf-icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ea4335">
-                                        <path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z" />
-                                    </svg>
-                                </div>
-                                <div class="pdf-info">
-                                    <span class="pdf-name">{% trans "View Document (PDF)" %}</span>
-                                    <span class="pdf-size">{{ msg.file.size|filesizeformat }}</span>
-                                </div>
-                            </a>
+                            <div class="quote-file-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="18" viewBox="0 -960 960 960" width="18" fill="#ea4335"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z"/></svg>
+                            </div>
                         {% endif %}
                     </div>
                     {% endif %}
-                    {% if msg.is_to_officer and not msg.is_replied %}
-                    <small class="waiting-tag">
-                        <span class="pulse-tiny"></span> {% trans "Sent to Officer (Waiting...)" %}
-                    </small>
-                    {% endif %}
                 </div>
-                <span class="msg-time">
-                    {% if msg.is_to_officer %}{{ msg.created_at|date:"d M" }}, {% endif %}
-                    {{ msg.created_at|time:"H:i" }}
-                </span>
             </div>
-            {% endfor %}
+            {% endif %}
+            
+            <div class="officer-reply-content">
+                {{ msg.message|safe }}
+            </div>
+
+
+        {% else %}
+            {% if msg.role == 'bot' %}
+                <span class="officer-label" style="color:#4b5563;">AgriBot</span>
+            {% endif %}
+
+            <div class="msg-text">
+                {{ msg.message|safe }}
+            </div>
+
+            {% if msg.file %}
+            <div class="msg-attachment">
+                {% if msg.is_image %}
+                    <img src="{{ msg.file_thumbnail.url }}" 
+                         class="modern-img-preview"
+                         onclick="openModal('{{ msg.file.url }}', 'Attachment')" 
+                         loading="lazy" alt="Attached Image">
+                {% else %}
+                    <a href="{{ msg.file.url }}" download target="_blank" hx-boost="false" class="modern-pdf-card">
+                        <div class="pdf-icon-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ea4335"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z"/></svg>
+                        </div>
+                        <div class="pdf-details">
+                            <span class="pdf-title">View Document</span>
+                            <span class="pdf-size">{{ msg.file.size|filesizeformat }}</span>
+                        </div>
+                    </a>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% if msg.is_to_officer and not msg.is_replied %}
+            <div class="waiting-badge">
+                <span class="spinner-tiny"></span> നിങ്ങളുടെ സന്ദേശം ഓഫീസർക്ക് കൈമാറി...
+            </div>
+            {% endif %}
+        {% endif %} <div class="msg-time" style="font-size: 10px; opacity: 0.6; margin-top: 6px; {% if msg.role == 'user' %}text-align: right;{% endif %}">
+            {{ msg.created_at|time:"h:i A" }}
         </div>
-        <div class="typing-indicator" style="margin-left: 15px;">
-            <div class="dot"></div>
-            <div class="dot"></div>
-            <div class="dot"></div>
-        </div>
-        <div class="input-section">
-            <form id="chat-form" hx-encoding="multipart/form-data" data-no-loader onsubmit="event.preventDefault();"
-                hx-post="{% url 'chatbot:chat_home' %}" hx-target="#chat-window" hx-swap="beforeend"
-                hx-indicator=".typing-indicator"
-                hx-on::after-request="this.reset(); scrollBottom();cancelOfficer(false);" class="m-0"
-                autocomplete="off">
 
-                {% csrf_token %}
-                <input type="hidden" name="is_officer_query" id="officer-flag" value="false">
-                <div id="quick-suggestions" class="suggestions-container">
-                    <button type="button" class="sugg-chip" onclick="askOfficer()">
-                        👨‍💼 ഓഫീസറോട് ചോദിക്കുക
-                    </button>
-                    <button type="button" id="cancel-officer-chip" class="sugg-chip"
-                        style="display:none; background-color: #fee2e2; border-color: #ef4444; color: #b91c1c;"
-                        onclick="cancelOfficer()">
-                        ✖ {% trans "Cancel" %}
-                    </button>
-                    <button type="button" class="sugg-chip" onclick="startDiagnosis()">
-                        🐛 രോഗനിർണയം
-                    </button>
-
-                    <button type="button" class="sugg-chip" onclick="sendQuickMessage('വളം ചേർക്കേണ്ട വിധം?')">
-                        🌱 വള നിർദ്ദേശം
-                    </button>
-
-                    <button type="button" class="sugg-chip" onclick="sendQuickMessage('കാലാവസ്ഥ എങ്ങനെ?')">
-                        🌤️ കാലാവസ്ഥ
-                    </button>
-
-                    <button type="button" class="sugg-chip" onclick="sendQuickMessage('അറിയിപ്പുകൾ?')">
-                        📢 അറിയിപ്പുകൾ
-                    </button>
-
-                </div>
-
-                <div class="input-wrapper">
-                    <label for="file-upload" id="file-label" class="attach-btn" style="display: none;">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
-                            fill="#2d6a4f">
-                            <path
-                                d="M720-330q0 104-73 177T470-80q-104 0-177-73t-73-177v-370q0-75 52.5-127.5T400-880q75 0 127.5 52.5T580-700v350q0 46-32 78t-78 32q-46 0-78-32t-32-78v-370h80v370q0 13 8.5 21.5T470-300q13 0 21.5-8.5T500-330v-370q0-42-29-71t-71-29q-42 0-71 29t-29 71v370q0 71 49.5 120.5T470-160q71 0 120.5-49.5T640-330v-370h80v370Z" />
-                        </svg>
-                        <input type="file" id="file-upload" name="attachment" style="display:none;"
-                            onchange="showFileSelected()">
-                    </label>
-
-                    <input type="text" id="user-input" class="chat-input"
-                        placeholder="നിങ്ങളുടെ കൃഷി സംശയങ്ങൾ ചോദിക്കൂ..." spellcheck="false" name="message" required
-                        pattern=".*\S.*" title="ദയവായി ഒരു സന്ദേശം ടൈപ്പ് ചെയ്യുക">
-
-                    <button type="submit" class="btn-send">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
-                            fill="#e3e3e3">
-                            <path
-                                d="M120-160v-640l760 320-760 320Zm80-120 474-200-474-200v140l240 60-240 60v140Zm0 0v-400 400Z" />
-                        </svg>
-                    </button>
-                </div>
-                <div id="file-name-preview" style="display:none; font-size: 12px; color: #2d6a4f; margin: 5px 15px;">
-                    <span id="display-file-name"></span>
-                    <button type="button" onclick="clearSelectedFile()"
-                        style="border:none; background:none; color:red; cursor:pointer;">&times;</button>
-                </div>
-            </form>
-        </div>
     </div>
 </div>
+{% endfor %}
+            <div class="typing-indicator" id="typing-indicator">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </main>
+
+    <footer class="modern-input-area">
+        <div class="input-constrained">
+            
+            <div id="quick-suggestions" class="modern-suggestions">
+                <button type="button" class="chip" onclick="askOfficer()">👨‍💼 ഓഫീസറോട് ചോദിക്കുക</button>
+                <button type="button" id="cancel-officer-chip" class="chip chip-danger" style="display:none;" onclick="cancelOfficer()">✖ {% trans "Cancel" %}</button>
+                <button type="button" class="chip" onclick="startDiagnosis()">🐛 രോഗനിർണയം</button>
+                <button type="button" class="chip" onclick="sendQuickMessage('വളം ചേർക്കേണ്ട വിധം?')">🌱 വള നിർദ്ദേശം</button>
+                <button type="button" class="chip" onclick="sendQuickMessage('കാലാവസ്ഥ എങ്ങനെ?')">🌤️ കാലാവസ്ഥ</button>
+            </div>
+
+            <form id="chat-form" hx-encoding="multipart/form-data" data-no-loader onsubmit="event.preventDefault();"
+                hx-post="{% url 'chatbot:chat_home' %}" hx-target=".chat-content-constrained" hx-swap="beforeend"
+                hx-indicator="#typing-indicator"
+                hx-on::after-request="this.reset(); scrollBottom(); cancelOfficer(false); clearSelectedFile();" 
+                class="modern-input-pill" autocomplete="off">
+                
+                {% csrf_token %}
+                <input type="hidden" name="is_officer_query" id="officer-flag" value="false">
+
+                <label for="file-upload" id="file-label" class="icon-btn attach-btn" title="Attach file" style="display: none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#4b5563">
+                        <path d="M720-330q0 104-73 177T470-80q-104 0-177-73t-73-177v-370q0-75 52.5-127.5T400-880q75 0 127.5 52.5T580-700v350q0 46-32 78t-78 32q-46 0-78-32t-32-78v-370h80v370q0 13 8.5 21.5T470-300q13 0 21.5-8.5T500-330v-370q0-42-29-71t-71-29q-42 0-71 29t-29 71v370q0 71 49.5 120.5T470-160q71 0 120.5-49.5T640-330v-370h80v370Z"/>
+                    </svg>
+                    <input type="file" id="file-upload" name="attachment" style="display:none;" onchange="showFileSelected()">
+                </label>
+
+                <input type="text" id="user-input" class="pill-input"
+                    placeholder="നിങ്ങളുടെ കൃഷി സംശയങ്ങൾ ചോദിക്കൂ..." spellcheck="false" name="message" required
+                    pattern=".*\S.*">
+
+                <button type="submit" class="icon-btn send-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M120-160v-640l760 320-760 320Zm80-120 474-200-474-200v140l240 60-240 60v140Zm0 0v-400 400Z"/></svg>
+                </button>
+            </form>
+
+            <div id="file-name-preview" class="file-preview-toast" style="display:none;">
+                <span id="display-file-name"></span>
+                <button type="button" onclick="clearSelectedFile()">&times;</button>
+            </div>
+
+        </div>
+    </footer>
+</div>
+
 <div id="imageModal" class="modal-overlay" onclick="closeModal()">
     <span class="close-modal">&times;</span>
     <img class="modal-content" id="fullImage">
@@ -164,6 +173,5 @@
     window.predictApiUrl = "{% url 'chatbot:predict_api' %}";
     window.csrfToken = "{{ csrf_token }}";
 </script>
-
 <script src="{% static 'js/chatbot/chatpage.js' %}"></script>
 {% endblock %}
