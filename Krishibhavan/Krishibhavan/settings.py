@@ -68,13 +68,16 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'allauth.mfa',  # The engine for 2FA
-
+    'csp'
    
 ]
 AUTH_USER_MODEL = "accounts.User"
 SITE_ID = 1
 
-X_FRAME_OPTIONS = "SAMEORIGIN"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_BROWSER_XSS_FILTER = True
+
 SILENCED_SYSTEM_CHECKS = ["security.W019"]
 
 MIDDLEWARE = [
@@ -92,6 +95,10 @@ MIDDLEWARE = [
 
     'apps.accounts.middleware.ForceDefaultLanguageMiddleware',
 
+    'corsheaders.middleware.CorsMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'csp.middleware.CSPMiddleware',
+
 ]
 
 ROOT_URLCONF = 'Krishibhavan.urls'
@@ -106,6 +113,7 @@ AUTHENTICATION_BACKENDS = [
 MFA_SUPPORTED_TYPES = ['totp']
 MFA_TOTP_ISSUER = "nk-krishibhavan"
 
+WHITENOISE_ALLOW_ALL_ORIGINS = False
 
 ACCOUNT_ALLOW_ASYNC_UNAUTHENTICATED_ACCESS = True # Helpful for HTMX flows
 ACCOUNT_ALLOW_REGISTRATION = False
@@ -195,6 +203,7 @@ AUTH_PASSWORD_VALIDATORS = []
 # django-axes ip blocking
 
 INSTALLED_APPS += ["axes"]
+
 MIDDLEWARE += ["axes.middleware.AxesMiddleware"]
 
 AUTHENTICATION_BACKENDS = [
@@ -247,6 +256,10 @@ USE_I18N = True
 USE_TZ = True
 
 
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
@@ -287,3 +300,36 @@ MEDIA_ROOT =os.path.join(BASE_DIR, 'media')
 
 # For https
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+CSP_DEFAULT_SRC = ("'self'",)
+
+CSP_STYLE_SRC = (
+    "'self'",
+    "'unsafe-inline'",
+)
+
+CSP_SCRIPT_SRC = (
+    "'self'",
+)
+
+CSP_IMG_SRC = (
+    "'self'",
+    "data:",
+)
+
+CSP_FONT_SRC = (
+    "'self'",
+    "data:",
+)
+
+CSP_CONNECT_SRC = (
+    "'self'",
+)
+
+CSP_FRAME_ANCESTORS = ("'none'",)
+
+CORS_ALLOWED_ORIGINS = [
+    "https://cousinly-burseraceous-vicente.ngrok-free.dev",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+]

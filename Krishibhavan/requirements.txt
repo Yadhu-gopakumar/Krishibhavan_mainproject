@@ -94,3 +94,5 @@ wheel
 whitenoise
 wrapt
 zopfli
+django-csp
+django-cors-headers
