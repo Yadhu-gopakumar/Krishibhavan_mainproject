@@ -76,3 +76,5 @@ django-imagekit==5.0.0
 whitenoise
 django-cleanup
 django-redis
+django-cors-headersrs
+django-csp

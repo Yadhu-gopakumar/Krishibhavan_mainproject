@@ -1,14 +1,7 @@
 {% extends "accounts/auth/auth_base.html" %}
 
 {% block content %}
-<style>
-    /* Disable button and change cursor during HTMX request */
-    #osubmit-btn.htmx-request {
-        opacity: 0.6;
-        pointer-events: none;
-        cursor: not-allowed;
-    }
-</style>
+
 <div class="auth-card-content">
     <div class="auth-header-section" style="text-align: center; margin-bottom: 2rem;">
         <h2 style="color: #1b4332; margin-bottom: 0.5rem;">Officer Portal</h2>

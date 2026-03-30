@@ -1,28 +1,6 @@
+{% load static %}
 {% load i18n %}
-<style>
-    /* Hide the loader by default */
-    .htmx-indicator {
-        display: none;
-    }
-    
-    /* When button is clicked, hide the normal text */
-    button.htmx-request .btn-text {
-        display: none;
-    }
-    
-    /* When button is clicked, show the loader setup */
-    button.htmx-request .htmx-indicator {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px; /* Adds a little space between the spinning icon and the text */
-    }
-    
-    /* Dim the button and prevent double-clicks */
-    button.htmx-request {
-        opacity: 0.7;
-        pointer-events: none;
-    }
-    </style>
+<link rel="stylesheet" href="{% static 'css/farmer/weather-recommendation.css' %}">
 <div class="ai-box-inner" id="recommendation-box">
     
     {% if error_message %}

@@ -1,4 +1,5 @@
 {% load i18n %}
+{% load static %}
 <aside class="app-sidebar">
   <nav class="sidebar-nav">
 
@@ -39,7 +40,7 @@
 
     <a href="#"
       class="sidebar-link mobile-primary mobile-only more-btn {% if request.resolver_match.url_name == '#' %}active{% endif %}"
-      onclick="toggleMoreMenu(event)">
+      >
       <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
         <path
           d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z" />
@@ -109,7 +110,7 @@
   <div class="more-sheet">
     <div class="more-header">
       <h3>More</h3>
-      <button class="more-close" onclick="toggleMoreMenu()">✕</button>
+      <button class="more-close">✕</button>
     </div>
     {% if request.user.is_authenticated %}
     <a href="{% url 'farmer:notifications' %}"
@@ -167,66 +168,5 @@
     </a>
   </div>
 </div>
+<script src="{% static 'js/components/sidebar.js' %%}"></script>
 
-<script>
-  let moreMenuOpen = false;
-
-  function toggleMoreMenu(e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-
-    const menu = document.getElementById("more-menu");
-    if (!menu) return;
-
-    moreMenuOpen = !moreMenuOpen;
-    menu.classList.toggle("show", moreMenuOpen);
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const menu = document.getElementById("more-menu");
-    const sheet = document.querySelector(".more-sheet");
-    const moreBtn = document.querySelector(".more-btn");
-    const footer = document.getElementById("footer-contact");
-    const sidebarLinks = document.querySelectorAll(".sidebar-link");
-
-    if (!menu || !sheet || !moreBtn) return;
-
-    /* ---------- STOP BUBBLING INSIDE MENU ---------- */
-    sheet.addEventListener("click", e => e.stopPropagation());
-
-    /* ---------- CLICK OUTSIDE CLOSES MENU ---------- */
-    document.addEventListener("click", () => {
-      if (moreMenuOpen) {
-        moreMenuOpen = false;
-        menu.classList.remove("show");
-      }
-    });
-
-    /* ---------- CONTACT (HASH) ---------- */
-    const contactLink = document.getElementById("contact-link");
-    if (contactLink && footer) {
-      contactLink.addEventListener("click", e => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        footer.scrollIntoView({ behavior: "smooth" });
-
-        sidebarLinks.forEach(l => l.classList.remove("active"));
-        contactLink.classList.add("active");
-
-        moreMenuOpen = false;
-        menu.classList.remove("show");
-      });
-    }
-
-    /* ---------- MORE MENU LINKS ---------- */
-    menu.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        moreMenuOpen = false;
-        menu.classList.remove("show");
-      });
-    });
-  });
-</script>

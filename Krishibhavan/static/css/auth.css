@@ -402,3 +402,48 @@ select:focus {
         transform: translateY(-10px) scale(0.95);
     }
 }
+
+/* --------language switch--------- */
+    .language-switcher {    
+    flex-direction: row;
+      position: fixed;
+      top: 5.3rem;
+      right: 1rem;
+      display: flex;
+      background: white;
+      padding: 4px;
+      border-radius: 30px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      z-index: 199;
+      gap:5px;
+    }
+
+    .lang-btn {
+      padding: 3px;
+      border-radius: 25px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s ease;
+      background: transparent;
+      color: #666;
+    }
+
+    .lang-btn.active {
+      background: #547558;
+      /* Your agri-primary color */
+      color: white;
+    }
+
+    .lang-pending {
+      visibility: hidden;
+    }
+  
+
+    /* officer login  */
+    #osubmit-btn.htmx-request {
+        opacity: 0.6;
+        pointer-events: none;
+        cursor: not-allowed;
+    }

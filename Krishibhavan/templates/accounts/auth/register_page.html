@@ -10,6 +10,15 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/auth/register.css' %}">
 
+<div id="auth-data" style="display: none;"
+     data-login-url="{% url 'accounts:login' %}"
+     data-citizen-subtitle="{% trans 'General Citizen Registration' %}"
+     data-citizen-label="{% trans 'Full Name' %}"
+     data-group-subtitle="{% trans 'Group / SHG Registration' %}"
+     data-group-label="{% trans 'Group Name' %}"
+     data-pin-match="{% trans 'PINs match' %}"
+     data-pin-mismatch="{% trans 'PINs do not match' %}">
+</div>
 
 <div id="instructionModal" class="modal-overlay" style="display: flex;">
   <div class="modal-content-minimal" style="max-width: 400px;">
@@ -33,7 +42,7 @@
       </div>
     </div>
 
-    <button onclick="closeInstructions()" class="btn-goto mt-6">മനസ്സിലായി (തുടരുക)</button>
+    <button id="btn-close-instructions" class="btn-goto mt-6">മനസ്സിലായി (തുടരുക)</button>
   </div>
 </div>
 
@@ -47,22 +56,20 @@
     </div>
     <h3>{% trans "Success" %}</h3>
     <p>{% trans "Registration complete." %}</p>
-    <button onclick="goToLogin()" class="btn-goto">{% trans "Continue to Login" %}</button>
+    <button id="btn-go-login" class="btn-goto">{% trans "Continue to Login" %}</button>
   </div>
 </div>
 
 <div class="role-tabs">
-  <button type="button" class="role-tab active" onclick="setRole('citizen', this)">
+  <button type="button" class="role-tab active" data-role="citizen">
     <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
-      <path
-        d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q560-607 560-640t-23.5-56.5Q513-720 480-720t-56.5 23.5Q400-673 400-640t23.5 56.5Q447-560 480-560t56.5-23.5ZM480-640Zm0 400Z" />
+      <path d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q560-607 560-640t-23.5-56.5Q513-720 480-720t-56.5 23.5Q400-673 400-640t23.5 56.5Q447-560 480-560t56.5-23.5ZM480-640Zm0 400Z" />
     </svg>
     {% trans "Citizen" %}
   </button>
-  <button type="button" class="role-tab" onclick="setRole('group', this)">
+  <button type="button" class="role-tab" data-role="group">
     <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px" fill="#314D1C">
-      <path
-        d="m160-419 101-101-101-101L59-520l101 101Zm540-21 100-160 100 160H700Zm-220-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-160q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640Zm0 40ZM0-240v-63q0-44 44.5-70.5T160-400q13 0 25 .5t23 2.5q-14 20-21 43t-7 49v65H0Zm240 0v-65q0-65 66.5-105T480-450q108 0 174 40t66 105v65H240Zm560-160q72 0 116 26.5t44 70.5v63H780v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5Zm-320 30q-57 0-102 15t-53 35h311q-9-20-53.5-35T480-370Zm0 50Z" />
+      <path d="m160-419 101-101-101-101L59-520l101 101Zm540-21 100-160 100 160H700Zm-220-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-160q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640Zm0 40ZM0-240v-63q0-44 44.5-70.5T160-400q13 0 25 .5t23 2.5q-14 20-21 43t-7 49v65H0Zm240 0v-65q0-65 66.5-105T480-450q108 0 174 40t66 105v65H240Zm560-160q72 0 116 26.5t44 70.5v63H780v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5Zm-320 30q-57 0-102 15t-53 35h311q-9-20-53.5-35T480-370Zm0 50Z" />
     </svg>
     {% trans "Group / SHG" %}
   </button>
@@ -92,9 +99,7 @@
 
   <div class="form-group">
     <label>{% trans "Phone" %}</label>
-    <input type="text" name="phone" id="phone-input" required inputmode="tel" pattern="[6-9][0-9]{9}"
-      title="{% trans 'Please enter a valid 10-digit mobile number starting with 6-9' %}" autocomplete="tel"
-      placeholder="9876543210">
+    <input type="text" name="phone" id="phone-input" required inputmode="tel" pattern="[6-9][0-9]{9}" title="{% trans 'Please enter a valid 10-digit mobile number starting with 6-9' %}" autocomplete="tel" placeholder="9876543210">
     <span class="error-hint">{% trans "Number must start with 6-9" %}</span>
   </div>
 
@@ -129,14 +134,10 @@
   <div class="form-group">
     <label>{% trans "Create 4-Digit PIN" %}</label>
     <div class="pin-grid">
-      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
-        oninput="collectPin(this)">
-      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
-        oninput="collectPin(this)">
-      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
-        oninput="collectPin(this)">
-      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
-        oninput="collectPin(this)">
+      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" ">
+      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" ">
+      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" ">
+      <input type="password" maxlength="1" class="pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" ">
     </div>
     <input type="hidden" name="password" id="pinValue">
   </div>
@@ -144,14 +145,10 @@
   <div class="form-group">
     <label>{% trans "Confirm PIN" %}</label>
     <div class="pin-grid">
-      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
-        oninput="collectConfirmPin(this)">
-      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
-        oninput="collectConfirmPin(this)">
-      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
-        oninput="collectConfirmPin(this)">
-      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" "
-        oninput="collectConfirmPin(this)">
+      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" ">
+      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" ">
+      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" ">
+      <input type="password" maxlength="1" class="confirm-pin-input" inputmode="numeric" pattern="[0-9]" placeholder=" ">
     </div>
     <input type="hidden" name="password1" id="confirmPinValue" required>
 
@@ -169,152 +166,5 @@
   <a href="{% url 'accounts:login' %}">{% trans "Login" %}</a>
 </p>
 
-<script>
-  function closeInstructions() {
-    const modal = document.getElementById('instructionModal');
-    modal.style.opacity = '0';
-    setTimeout(() => { modal.style.display = 'none'; }, 300);
-  }
-
-  window.onload = function () {
-    if (localStorage.getItem('instructionsShown')) {
-      document.getElementById('instructionModal').style.display = 'none';
-    } else {
-      localStorage.setItem('instructionsShown', 'true');
-    }
-  };
-
-  function toggleSection(container, isRequired) {
-    if (!container) return;
-    const controls = container.querySelectorAll('input, select, textarea');
-
-    controls.forEach(control => {
-      if (isRequired) {
-        control.removeAttribute('disabled');
-        control.setAttribute('required', '');
-      } else {
-        control.setAttribute('disabled', 'true');
-        control.removeAttribute('required');
-        control.value = ""; // Clear data when hiding
-      }
-    });
-  }
-
-  function setRole(role, btn) {
-    // 1. UI Tabs
-    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('userRole').value = role;
-
-    // 2. Headings (These NEED JS translation because they change per role)
-    const formSubtitle = document.getElementById('formSubtitle');
-    const nameLabel = document.getElementById('nameLabel');
-
-    if (role === 'citizen') {
-      formSubtitle.innerText = "{% trans 'General Citizen Registration' %}";
-      nameLabel.innerText = "{% trans 'Full Name' %}";
-
-      // Hide Group fields - Labels will stay translated in HTML
-      const groupFields = document.getElementById('groupOnlyFields');
-      groupFields.style.display = 'none';
-      toggleSection(groupFields, false);
-
-    } else if (role === 'group') {
-      formSubtitle.innerText = "{% trans 'Group / SHG Registration' %}";
-      nameLabel.innerText = "{% trans 'Group Name' %}";
-
-      // Show Group fields
-      const groupFields = document.getElementById('groupOnlyFields');
-      groupFields.style.display = 'block';
-      toggleSection(groupFields, true);
-    }
-  }
-  // 1. Unified Grid Handler
-  function handleGridInput(current, selector, hiddenId) {
-    let combinedValue = '';
-    const inputs = document.querySelectorAll(selector);
-
-    // Auto-advance logic
-    if (current.value.length === 1) {
-      let next = current.nextElementSibling;
-      if (next && next.classList.contains(current.classList[0])) {
-        next.focus();
-      }
-    }
-
-    // Update the hidden field for Django
-    inputs.forEach(input => combinedValue += input.value);
-    document.getElementById(hiddenId).value = combinedValue;
-
-    // Always check for a match if we're in the confirm grid
-    if (selector.includes('confirm')) {
-      checkPinMatch();
-    }
-  }
-
-  // 2. Trigger functions for the HTML oninput events
-  function collectPin(current) {
-    handleGridInput(current, '.pin-input', 'pinValue');
-  }
-
-  function collectConfirmPin(current) {
-    handleGridInput(current, '.confirm-pin-input', 'confirmPinValue');
-  }
-
-  // 3. Live Matching Logic
-  function checkPinMatch() {
-    const pin = document.getElementById('pinValue').value;
-    const confirm = document.getElementById('confirmPinValue').value;
-    const hint = document.getElementById('match-indicator');
-
-    if (!hint) return;
-
-    if (confirm.length === 4) {
-      if (pin === confirm) {
-        hint.innerText = "{% trans 'PINs match' %} ✓";
-        hint.className = "match-hint success";
-      } else {
-        hint.innerText = "{% trans 'PINs do not match' %} ✗";
-        hint.className = "match-hint error";
-      }
-    } else {
-      hint.innerText = "";
-    }
-  }
-
-  // 4. Enhanced Backspace & Navigation
-  document.addEventListener('keydown', (e) => {
-    const isPinInput = e.target.classList.contains('pin-input') ||
-      e.target.classList.contains('confirm-pin-input');
-
-    if (!isPinInput) return;
-
-    if (e.key === 'Backspace' && e.target.value === '') {
-      let prev = e.target.previousElementSibling;
-      if (prev && prev.tagName === 'INPUT') {
-        prev.focus();
-      }
-    }
-  });
-  // HTMX Success Handling
-  document.body.addEventListener("registrationSuccess", function (evt) {
-    const form = document.querySelector("form");
-    if (form) {
-      form.reset();
-      document.getElementById("pinValue").value = "";
-    }
-
-    const modal = document.getElementById("successModal");
-    modal.style.setProperty('display', 'flex', 'important');
-    document.getElementById("submit-btn").style.display = "none";
-
-    setTimeout(function () {
-      window.location.href = "{% url 'accounts:login' %}";
-    }, 5000);
-  });
-
-  function goToLogin() {
-    window.location.href = "{% url 'accounts:login' %}";
-  }
-</script>
+<script src="{% static 'js/auth/farmer_register.js' %}"></script>
 {% endblock %}

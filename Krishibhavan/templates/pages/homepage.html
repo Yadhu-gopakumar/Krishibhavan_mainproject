@@ -9,7 +9,7 @@
 <section class="hero-section">
   <div class="hero-content">
     <h1>
-      {% blocktrans %}Nedumkunnam Krishibhavan <span>Agricultural Services</span>{% endblocktrans %}
+      {% blocktrans %}Nedumkunnam Krishibhavan <span style='margin-top: 20px;'>Agricultural Services</span>{% endblocktrans %}
     </h1>
     <p>
       {% trans "Welcome to Nedumkunnam Krishibhavan. We provide coordinated services and modern farming methods for farmers." %}
@@ -42,8 +42,9 @@
     {% for item in images %}
       {# Use image_safe here to prevent the crash #}
       {% if item.image_safe %}
-        <div class="gallery-item-card" onclick="openMedia('{{ item.image_safe }}', 'image')">
-          
+      <div class="gallery-item-card" 
+      data-src="{{ item.image_safe }}" 
+      data-type="image">          
           {% if item.thumbnail_safe %}
             <img src="{{ item.thumbnail_safe }}" alt="{{ item.title }}" loading="lazy">
           {% else %}
@@ -68,8 +69,22 @@
     {% endfor %}
   </div>
 {% endif %}
-
-  </section>
+<a href="{% url 'farmer:gallery' %}" 
+   class="gallery-btn"
+   style="
+      display:inline-block;
+      padding:10px 20px;
+      background:#2e9b32;
+      color:#fff;
+      text-decoration:none;
+      border-radius:8px;
+      font-weight:600;
+      transition:0.3s;
+      margin-top: 30px;
+   ">
+  {% trans "Our Gallery" %}
+</a>
+</section>
 <section class="map-section">
   <div class="map-header">
     <div class="header-main">
@@ -77,62 +92,33 @@
       <h2 class="map-title">{% trans "Krishibhavan Nedumkunnam" %}</h2>
     </div>
     <div class="header-side">
-      <a href="https://www.google.com/maps/dir//Nedumkunnam+Krishi+Bhavan" target="_blank" class="map-action-btn">
-        <i class="fas fa-directions"></i> {% trans "Get Directions" %}
-      </a>
+      <a href="https://www.google.com/maps/dir/?api=1&destination=9.5093890923609,76.66613342751513" 
+   target="_blank" 
+   class="map-action-btn">
+   <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#314D1C"><path d="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM480-260q45-45 80-93 30-41 55-90t25-97q0-66-47-113t-113-47q-66 0-113 47t-47 113q0 48 25 97t55 90q35 48 80 93Zm-42.5-237.5Q420-515 420-540t17.5-42.5Q455-600 480-600t42.5 17.5Q540-565 540-540t-17.5 42.5Q505-480 480-480t-42.5-17.5Z"/>
+  </svg>
+  
+   {% trans "Get Directions" %}
+</a>
     </div>
   </div>
 
   <div class="map-wrapper" id="mapContainer">
-    <div class="map-placeholder" onclick="loadMap()">
+    <div class="map-placeholder" id="mapPlaceholder">
       <div class="placeholder-content">
         <div class="map-icon-circle">
-          <i class="fas fa-map-marked-alt"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" height="48px" viewBox="0 -960 960 960" width="48px" fill="#487527"><path d="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM480-260q45-45 80-93 30-41 55-90t25-97q0-66-47-113t-113-47q-66 0-113 47t-47 113q0 48 25 97t55 90q35 48 80 93Zm-42.5-237.5Q420-515 420-540t17.5-42.5Q455-600 480-600t42.5 17.5Q540-565 540-540t-17.5 42.5Q505-480 480-480t-42.5-17.5Z"/>
+          </svg>
         </div>
         <p>{% trans "Click to view interactive map" %}</p>
       </div>
     </div>
   </div>
 </section>
-<div id="mediaModal" class="modal-overlay" onclick="closeMedia()" style="display:none;">
+<div id="mediaModal" class="modal-overlay" style="display:none;">
   <span class="close-modal">&times;</span>
   <img class="modal-content" id="modalImg">
 </div>
-<script>
-  // 1. SECURE MAP LOADING
-  function loadMap() {
-    const container = document.getElementById('mapContainer');
-    // Always use HTTPS for iframes to prevent security blocks
-    const mapUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3499.4943267936487!2d76.66144710996511!3d9.507872781271269!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0631ea40d530d9%3A0x844257e38ff90a77!2sKrishi%20Bhavan%20Nedumkunnam!5e1!3m2!1sen!2sin!4v1772555054720!5m2!1sen!2sin";
-    
-    container.innerHTML = `<iframe src="${mapUrl}"
-       width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" 
-       referrerpolicy="no-referrer-when-downgrade">
-    </iframe>`;
-  }
+<script src="{% static 'js/farmer/homepage.js' %}"></script>
 
-  // 2. DEFINE MISSING GALLERY LOGIC
-  function openMedia(src, type) {
-    if (type === 'image') {
-      const modal = document.getElementById('mediaModal');
-      const img = document.getElementById('modalImg');
-      modal.style.display = 'flex';
-      img.src = src;
-      document.body.style.overflow = 'hidden';
-    }
-  }
-
-  function closeMedia() {
-    document.getElementById('mediaModal').style.display = 'none';
-    document.body.style.overflow = 'auto';
-  }
-
-  // 3. SECURE SCROLL LISTENER
-  window.addEventListener('scroll', function () {
-    const header = document.querySelector('.app-header');
-    if (header) { // Check if exists to prevent errors
-      header.classList.toggle('header-scrolled', window.scrollY > 80);
-    }
-  }, { passive: true }); // Better performance
-</script>
 {% endblock %}

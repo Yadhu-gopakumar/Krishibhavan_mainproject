@@ -26,13 +26,15 @@
     <div class="ekart-card">
       <div class="card-img-wrap">
         {% if item.image %}
-        <img src="{% if item.image_thumbnail %}{{ item.image_thumbnail.url }}{% else %}{{ item.image.url }}{% endif %}" 
-         alt="{{ item.crop_name }}" 
-         style="cursor: zoom-in;" 
-         onclick="openLightbox('{{ item.image.url }}')" 
-         loading="lazy"
-         width="300" 
-         height="300">
+        <img 
+  src="{% if item.image_thumbnail %}{{ item.image_thumbnail.url }}{% else %}{{ item.image.url }}{% endif %}"
+  alt="{{ item.crop_name }}"
+  class="lightbox-trigger"
+  data-src="{{ item.image.url }}"
+  loading="lazy"
+  width="300"
+  height="300"
+  style="cursor: zoom-in;">
         {% else %}
         <div class="no-image-placeholder">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor">
@@ -76,11 +78,13 @@
           <div class="seller-name">{{ item.user.get_full_name|default:item.user.username }}</div>
         </div>
         <div class="action-row">
-          <a href="tel:{{ item.phone }}" class="btn-call" onclick="event.stopPropagation();" hx-boost="false">
+          <a href="tel:{{ item.phone }}" class="btn-call stop-prop"  hx-boost="false">
             <i class="fas fa-phone-alt"></i> {% trans "Call Seller" %}
           </a>
           {% if request.user == item.user %}
-          <form method="post" action="{% url 'ekart:delete-ekart-item' item.id %}" onsubmit="return confirm('{% trans "Delete item?" %}')">
+          <form method="post" 
+      action="{% url 'ekart:delete-ekart-item' item.id %}" 
+      class="delete-form">
             {% csrf_token %}
             <button type="submit" class="btn-delete" title="{% trans 'Delete' %}">
               <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
@@ -120,7 +124,7 @@
 
 </div>
 
-<div id="imageLightbox" class="lightbox-overlay" onclick="closeLightbox()">
+<div id="imageLightbox" class="lightbox-overlay" >
   <span class="close-lightbox">&times;</span>
   <img class="lightbox-content" id="lightboxImg">
   <div id="lightboxCaption"></div>

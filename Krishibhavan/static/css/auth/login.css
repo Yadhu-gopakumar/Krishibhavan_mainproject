@@ -1,0 +1,86 @@
+  .loading-text {
+    display: none;
+  }
+
+  .htmx-request#submit-btn {
+    background-color: #1b4332 !important;
+    cursor: wait;
+    opacity: 0.8;
+  }
+
+  .htmx-request .btn-text {
+    display: none;
+  }
+
+  .htmx-request .loading-text {
+    display: inline-block !important;
+    color: white;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100000;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .modal-content-minimal {
+    background: #ffffff;
+    padding: 2.5rem;
+    border-radius: 20px;
+    text-align: center;
+    width: 100%;
+    max-width: 300px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .modal-content-minimal h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .modal-content-minimal p {
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin: 0;
+  }
+
+  .loading-bar-container {
+    width: 60px;
+    height: 3px;
+    background: #f3f4f6;
+    border-radius: 10px;
+    margin: 1.5rem auto 0;
+    overflow: hidden;
+  }
+
+  .loading-bar-progress {
+    width: 0%;
+    height: 100%;
+    background: #22c55e;
+    animation: progressFill 2s linear forwards;
+  }
+
+  @keyframes progressFill {
+    to {
+      width: 100%;
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }

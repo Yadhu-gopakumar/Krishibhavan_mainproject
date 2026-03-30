@@ -40,68 +40,15 @@
         <div id="chart-loader" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
             {% trans "ചാർട്ട് തയ്യാറാക്കുന്നു..." %}
         </div>
-        <canvas id="weatherChart"></canvas>
+        <canvas id="weatherChart" 
+        data-url="{% url 'weather-chart-data' %}"
+        data-label-temp="{% trans 'താപനില' %}"
+        data-label-rain="{% trans 'മഴയുടെ അളവ്' %}">
+</canvas>
       </div>
     </div>
   </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-  fetch("{% url 'weather-chart-data' %}")
-    .then(r => r.json())
-    .then(data => {
-      document.getElementById('chart-loader').style.display = 'none'; // Hide loader
-      const ctx = document.getElementById('weatherChart').getContext('2d');
-      new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: data.labels,
-          datasets: [{
-            label: '{% trans "താപനില" %}',
-            data: data.temps,
-            borderColor: '#ef4444',
-            backgroundColor: 'rgba(239, 68, 68, 0.05)',
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0
-          }, {
-            label: '{% trans "മഴയുടെ അളവ്" %}',
-            data: data.rains,
-            borderColor: '#3b82f6',
-            tension: 0.4,
-            pointRadius: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false, 
-          resizeDelay: 200, 
-          plugins: {
-            legend: {
-              display: true,
-              position: 'bottom',
-              labels: {
-                boxWidth: 12, 
-                padding: 20
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: {
-                autoSkip: true, 
-                maxRotation: 0
-              }
-            },
-            y: {
-              border: { display: false },
-              beginAtZero: true 
-            }
-          }
-        }
-      });
-    });
-</script>
+<script src="{% static 'js/vendor/chart.min.js' %}"></script>
+<script src="{% static 'js/farmer/weather_chart.js' %}"></script>
 {% endblock %}

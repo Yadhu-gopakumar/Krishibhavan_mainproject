@@ -249,7 +249,7 @@
     margin: 0; 
   }
   /* Lightbox Styles */
-.lightbox-overlay {
+  .lightbox-overlay {
     display: none;
     position: fixed;
     z-index: 9999;
@@ -257,23 +257,29 @@
     left: 0;
     width: 100%;
     height: 100%;
+
     background-color: #385027c9;
-    cursor: zoom-out;
-}
+
+    overflow: auto;              /* ✅ allows scrolling */
+    justify-content: center;     /* center horizontally */
+    align-items: center;         /* center vertically */
+    padding: 20px;               /* space around image */
+  }
 
 .lightbox-content {
-    margin: 0 auto;
-    display: block;
-    max-width: 90%;
-    max-height: 80vh;
-    border-radius: 8px;
-    box-shadow: 0 0 20px rgba(0,0,0,0.5);
-    position: relative;
-    top: 50%;
-    transform: translateY(-50%);
-    transition: 0.3s;
-}
+  display: block;
 
+  max-width: 100%;             /* ✅ full width allowed */
+  max-height: none;            /* ❌ remove height restriction */
+
+  width: auto;
+  height: auto;
+
+  border-radius: 8px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  object-fit: contain;
+  transition: 0.3s;
+}
 .close-lightbox {
     position: absolute;
     top: 20px;

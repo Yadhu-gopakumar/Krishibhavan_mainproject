@@ -1049,8 +1049,8 @@ msgid "Photo"
 msgstr "ഫോട്ടോ"
 
 #: templates/pages/homepage.html:12
-msgid "Nedumkunnam Krishibhavan <span>Agricultural Services</span>"
-msgstr "നെടുംകുന്നം കൃഷിഭവൻ <span>കാർഷിക സേവനങ്ങൾ</span>"
+msgid "Nedumkunnam Krishibhavan <span style='margin-top: 20px;'>Agricultural Services</span>"
+msgstr "നെടുംകുന്നം കൃഷിഭവൻ <span style='margin-top: 20px;'>കാർഷിക സേവനങ്ങൾ</span>"
 
 #: templates/pages/homepage.html:15
 msgid ""

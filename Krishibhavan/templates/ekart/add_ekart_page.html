@@ -10,7 +10,7 @@
 
   <h2 class="form-title"> {% trans "Add Planting Material" %}</h2>
 
-  <form method="post" enctype="multipart/form-data" class="form-card">
+  <form method="post" enctype="multipart/form-data" class="form-card add-form">
     {% csrf_token %}
 
     <div class="form-group">
@@ -60,7 +60,7 @@
 
     <div class="form-group">
       <label>{% trans "Image (optional)" %}</label>
-      <input type="file" name="image" accept="image/*" onchange="handleImageUpload(event)">
+      <input type="file" name="image" accept="image/*" id="imageInput">
     </div>
     <div id="upload-status"
       style="font-size: 0.85rem; color: #547558; margin-bottom: 0.5rem; display: none; font-weight: 600;">
@@ -81,6 +81,6 @@
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+<script src="{% static 'js/vendor/browser-image-compression.js' %}"></script>
 <script src="{% static 'js/farmer/ekart.js' %}"></script>
 {% endblock %}

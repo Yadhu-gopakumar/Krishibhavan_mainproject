@@ -226,7 +226,7 @@
     padding-bottom: 20px;
 }
 
-.gallery-btn {
+.more-gallery-btn {
     display: inline-flex;
     align-items: center;
     gap: 12px;
@@ -241,7 +241,7 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.gallery-btn svg {
+.more-gallery-btn svg {
     transition: transform 0.3s ease;
 }
 
@@ -382,6 +382,10 @@
     color: #4a5568;
     text-decoration: none;
     transition: all 0.2s ease;
+    display: flex;
+  align-items: center;
+  gap: 10px;
+
 }
 
 .map-action-btn:hover {
@@ -477,3 +481,6 @@
     align-items: center;
     gap: 10px;
 }
+
+
+/* --------homepage gallery btn---------- */

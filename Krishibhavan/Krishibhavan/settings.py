@@ -86,6 +86,8 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
 
     'django.middleware.locale.LocaleMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
+
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -95,8 +97,6 @@ MIDDLEWARE = [
 
     'apps.accounts.middleware.ForceDefaultLanguageMiddleware',
 
-    'corsheaders.middleware.CorsMiddleware',
-    'django.middleware.common.CommonMiddleware',
     'csp.middleware.CSPMiddleware',
 
 ]
@@ -301,35 +301,52 @@ MEDIA_ROOT =os.path.join(BASE_DIR, 'media')
 # For https
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-CSP_DEFAULT_SRC = ("'self'",)
+# CSP_DEFAULT_SRC = ("'self'",)
 
-CSP_STYLE_SRC = (
-    "'self'",
-    "'unsafe-inline'",
-)
+# CSP_STYLE_SRC = (
+#     "'self'",
+#     "'unsafe-inline'",
+# )
 
-CSP_SCRIPT_SRC = (
-    "'self'",
-)
+# CSP_SCRIPT_SRC = (
+#     "'self'",
+# )
 
-CSP_IMG_SRC = (
-    "'self'",
-    "data:",
-)
+# CSP_IMG_SRC = (
+#     "'self'",
+#     "data:",
+# )
 
-CSP_FONT_SRC = (
-    "'self'",
-    "data:",
-)
+# CSP_FONT_SRC = (
+#     "'self'",
+#     "data:",
+# )
 
-CSP_CONNECT_SRC = (
-    "'self'",
-)
+# CSP_CONNECT_SRC = (
+#     "'self'",
+# )
 
-CSP_FRAME_ANCESTORS = ("'none'",)
+# CSP_FRAME_ANCESTORS = ("'none'",)
+CONTENT_SECURITY_POLICY = {
+    "DIRECTIVES": {
+        "default-src": ("'self'",),
+        "script-src": ("'self'",),
+        "style-src": ("'self'", "'unsafe-inline'"),
+        "font-src": ("'self'", "data:"),
+        "connect-src": ("'self'","https://maps.googleapis.com"),
+        "frame-ancestors": ("'none'",),
+        "img-src": ("'self'", "data:", "https://openweathermap.org"),  
+        "worker-src": ("'self'", "blob:"), 
+        "frame-src": (
+            "'self'",
+            "https://www.google.com"
+        ),
+    }
+}
 
 CORS_ALLOWED_ORIGINS = [
     "https://cousinly-burseraceous-vicente.ngrok-free.dev",
     "http://127.0.0.1:8000",
     "http://localhost:8000",
+    "https://openweathermap.org"
 ]
