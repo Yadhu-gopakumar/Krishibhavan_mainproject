@@ -23,7 +23,7 @@ from django.core.mail import send_mail
 from django.contrib import messages
 from django.utils.translation import gettext as _
 
-
+from django_ratelimit.decorators import ratelimit
 
 WARD_LIST = [
     (1, "മാന്തുരുത്തി (1)"),
@@ -467,8 +467,9 @@ def edit_plot(request, plot_id):
 
             plot.save()
 
+            from django.urls import reverse
             response = HttpResponse()
-            response["HX-Redirect"] = "/my-crops"
+            response["HX-Redirect"] = reverse('farmer:my-crops') 
             return response
 
         except Exception as e:
@@ -510,47 +511,37 @@ def gallery(request):
         }
     )
 
+
+
+@ratelimit(key='ip', rate='5/m', block=True)
 def contact(request):
     if request.method == "POST":
-        # 1. Extract and Clean Data
+        # 1. Honeypot check: if filled, it's a bot.
+        if request.POST.get('honeypot'):
+            return HttpResponse("successfully") # Trick bot into thinking it won
+
         name = request.POST.get('name', '').strip()
         phone = request.POST.get('phone', '').strip()
         subject_type = request.POST.get('subject', '').strip()
-        message_body = request.POST.get('message', '').strip()
-
-        # 2. Server-side Validation Logic
-        errors = False
+        message_body = request.POST.get('message', '')[:1000].strip()
         
         if not all([name, phone, subject_type, message_body]):
-            messages.error(request, _("Please fill in all required fields."))
-            errors = True
-        
-        # Validate Indian Phone Number (Starts with 6-9, 10 digits total)
+            return HttpResponse('<div class="flash-msg flash-error">❌ Fill all fields</div>', status=400)
+
         if not re.match(r"^[6-9]\d{9}$", phone):
-            messages.error(request, _("Please enter a valid 10-digit mobile number."))
-            errors = True
+            return HttpResponse('<div class="flash-msg flash-error">❌ Invalid phone number</div>', status=400)
 
-        if errors:
-            return redirect("farmer:contact")
-
-        # 3. Attempt to Send Email
         try:
-            full_message = f"Farmer Name: {name}\nPhone: {phone}\n\nMessage:\n{message_body}"
-            
             send_mail(
                 subject=f"New Inquiry: {subject_type} from {name}",
-                message=full_message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
+                message=f"Name: {name}\nPhone: {phone}\n\n{message_body}",
+                from_email=settings.DEFAULT_FROM_EMAIL, # Hardcoded sender
                 recipient_list=['nedumkunnamkb@gmail.com'],
                 fail_silently=False,
             )
-            
-            messages.success(request, _("Your inquiry has been sent successfully! We will contact you soon."))
-            return redirect("farmer:contact")
+            return HttpResponse("successfully")
+        except Exception:
 
-        except Exception as e:
-            # Log the error if possible (e.g., logging.error(e))
-            messages.error(request, _("Failed to send message. Please try again later or call us directly."))
-            return redirect("farmer:contact")
-
+            return HttpResponse("error", status=500)
+    
     return render(request, "pages/contact.html")

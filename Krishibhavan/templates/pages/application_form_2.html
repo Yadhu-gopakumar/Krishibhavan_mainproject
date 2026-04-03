@@ -6,9 +6,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>സംസ്ഥാന ഹോർട്ടികൾച്ചർ മിഷൻ അപേക്ഷാ ഫോം</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;700&display=swap" rel="stylesheet">
 
 <style>
+    @font-face {
+    font-family: 'Noto Sans Malayalam';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    /* This points to your local static folder */
+    src: url("{% static 'fonts/noto-sans-malayalam-700.woff2' %}") format('woff2');
+}
+
+@font-face {
+    font-family: 'Noto Sans Malayalam';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("{% static 'fonts/noto-sans-malayalam-regular.woff2' %}") format('woff2');
+}
 /* Global Box Sizing ensures borders/padding don't break flex widths */
 * {
     box-sizing: border-box;

@@ -1469,6 +1469,7 @@ select:focus, input:focus {
   z-index: 9999;
   padding: 20px;
   overflow-y: auto;
+  backdrop-filter: blur(3px); /* Optional: makes it look very modern */
 }
 
 .modal-backdrop.hidden {

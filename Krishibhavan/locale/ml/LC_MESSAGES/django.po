@@ -1145,6 +1145,36 @@ msgstr "തൈ"
 msgid "Delete this crop?"
 msgstr "ഈ വിള ഒഴിവാക്കണോ?"
 
+#: templates/pages/contact.html:105
+msgid "Message Sent!"
+msgstr "സന്ദേശം അയച്ചു!"
+
+#: templates/pages/contact.html:106
+msgid "Thank you for reaching out. We will get back to you shortly."
+msgstr "ഞങ്ങളെ ബന്ധപ്പെട്ടതിന് നന്ദി. ഞങ്ങൾ ഉടൻ തന്നെ നിങ്ങളെ തിരികെ ബന്ധപ്പെടുന്നതാണ്."
+
+#: templates/pages/contact.html:107
+msgid "Submission Failed"
+msgstr "അയക്കാൻ സാധിച്ചില്ല"
+
+#: templates/pages/contact.html:108
+msgid "Something went wrong. Please check your connection and try again."
+msgstr "എന്തോ തകരാർ സംഭവിച്ചു. ദയവായി നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ചു വീണ്ടും ശ്രമിക്കുക."
+
+#: templates/pages/contact.html:109
+msgid "Close"
+msgstr "അടയ്ക്കുക"
+
+msgid "Welcome!"
+msgstr "സ്വാഗതം!"
+
+msgid "Registration successful. We are taking you to your dashboard..."
+msgstr "രജിസ്ട്രേഷൻ വിജയകരമായി പൂർത്തിയായി. ഞങ്ങൾ നിങ്ങളെ ഡാഷ്ബോർഡിലേക്ക് കൊണ്ടുപോകുന്നു..."
+
+msgid "Go to Dashboard"
+msgstr "ഡാഷ്ബോർഡിലേക്ക് പോകുക"
+
+
 #: templates/pages/my_crops.html:107
 #, fuzzy
 #| msgid "No crops added"

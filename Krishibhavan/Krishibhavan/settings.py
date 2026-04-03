@@ -43,7 +43,6 @@ OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 # Application definition
 
 INSTALLED_APPS = [
-    # Project apps
     'apps.accounts.apps.AccountsConfig',
     'apps.farmer.apps.FarmerConfig',
     'apps.weather.apps.WeatherConfig',
@@ -67,7 +66,7 @@ INSTALLED_APPS = [
 
     'allauth',
     'allauth.account',
-    'allauth.mfa',  # The engine for 2FA
+    'allauth.mfa',  
     'csp'
    
 ]
@@ -231,13 +230,11 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'nedumkunnamkb@gmail.com' 
 
 # Generate this in Google Account -> Security -> 2-Step Verification -> App Passwords
-EMAIL_HOST_PASSWORD = 'ezrklyafzkezzqpg' 
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 
 # This appears as the sender name in the inbox
 DEFAULT_FROM_EMAIL = 'Nedumkunnam Krishibhavan <nedumkunnamkb@gmail.com>'
 
-# Internationalization
-# https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 TIME_ZONE = 'UTC'
 LANGUAGE_COOKIE_NAME = "django_language"
@@ -261,20 +258,12 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.0/howto/static-files/
-
-
-# STATIC_URL = '/static/'
-
-# STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 STATIC_URL = '/static/'
 
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
-# settings.py
 
-# Krishibhavan/settings.py
 
 STORAGES = {
     # This handles your media/uploaded files (images, documents)
@@ -286,11 +275,8 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
-# production
-# STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
-# STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 ENCRYPTION_KEY = '73Y-Z5K8Cqltb3AHsFtKHBixNj4p8T0-bAlfvkRcGD0='
 
@@ -298,35 +284,9 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT =os.path.join(BASE_DIR, 'media')
 
 
-# For https
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-# CSP_DEFAULT_SRC = ("'self'",)
 
-# CSP_STYLE_SRC = (
-#     "'self'",
-#     "'unsafe-inline'",
-# )
-
-# CSP_SCRIPT_SRC = (
-#     "'self'",
-# )
-
-# CSP_IMG_SRC = (
-#     "'self'",
-#     "data:",
-# )
-
-# CSP_FONT_SRC = (
-#     "'self'",
-#     "data:",
-# )
-
-# CSP_CONNECT_SRC = (
-#     "'self'",
-# )
-
-# CSP_FRAME_ANCESTORS = ("'none'",)
 CONTENT_SECURITY_POLICY = {
     "DIRECTIVES": {
         "default-src": ("'self'",),
@@ -335,12 +295,20 @@ CONTENT_SECURITY_POLICY = {
         "font-src": ("'self'", "data:"),
         "connect-src": ("'self'","https://maps.googleapis.com"),
         "frame-ancestors": ("'none'",),
-        "img-src": ("'self'", "data:", "https://openweathermap.org"),  
         "worker-src": ("'self'", "blob:"), 
+        "img-src": (
+            "'self'",
+            "data:",
+            "https://openweathermap.org",
+            "https://img.youtube.com"
+        ),
+
         "frame-src": (
             "'self'",
-            "https://www.google.com"
+            "https://www.google.com",
+            "https://www.youtube.com"
         ),
+
     }
 }
 
@@ -350,3 +318,10 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:8000",
     "https://openweathermap.org"
 ]
+
+CSRF_COOKIE_SECURE = False
+SESSION_COOKIE_SECURE = False
+SECURE_SSL_REDIRECT = False
+
+
+# start applcation with uvcon: uvicorn Krishibhavan.asgi:application

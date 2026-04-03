@@ -749,3 +749,78 @@ html, body {
     margin-top: 8px;
     text-align: right;
 }
+
+/* --- Modern Modal Fix for Mobile --- */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    z-index: 9999; /* High z-index to stay above everything */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    align-items: center;
+    justify-content: center;
+    /* --- THE FIX: Allow pinch-zoom but block panning/scrolling --- */
+    touch-action: pinch-zoom; 
+    overflow: auto; /* Allows the zoomed image to be panned around */
+}
+.modal-zoom-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden; /* Keeps the zoomed image inside the black area */
+    touch-action: none; /* We will handle all gestures manually via JS */
+}
+
+
+.modal-content {
+    max-width: 100%;
+    
+    margin: auto;
+    display: block;
+    border-radius: 8px;
+    object-fit: contain;
+    transition: transform 0.1s ease-out; /* Smooths out the zoom animation */
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.close-modal {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    color: #fff;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10000; /* Must be higher than modal-content */
+    padding: 10px; /* Larger tap target for fingers */
+}
+
+#caption {
+    margin: auto;
+    display: block;
+    width: 80%;
+    text-align: center;
+    color: #ccc;
+    padding: 15px 0;
+}
+
+/* Ensure mobile users can see the 'X' clearly */
+@media only screen and (max-width: 600px) {
+    .close-modal {
+        top: 10px;
+        right: 15px;
+        background: rgba(0,0,0,0.5); /* Dark circle behind 'X' for visibility */
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

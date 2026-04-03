@@ -54,9 +54,12 @@
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
     </div>
-    <h3>{% trans "Success" %}</h3>
-    <p>{% trans "Registration complete." %}</p>
-    <button id="btn-go-login" class="btn-goto">{% trans "Continue to Login" %}</button>
+    <h3>{% trans "Welcome!" %}</h3>
+    <p>{% trans "Registration successful. We are taking you to your dashboard..." %}</p>
+    
+    <button id="btn-go-dashboard" class="btn-goto">
+        {% trans "Go to Dashboard" %}
+    </button>
   </div>
 </div>
 

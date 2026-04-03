@@ -20,7 +20,7 @@
       
       {# 1. Check if it's a video first #}
       {% if item.media_type == 'video' and item.youtube_id %}
-        <div class="gallery-card video-type" onclick="watchVideo('{{ item.video_url }}')">
+      <div class="gallery-card video-type" data-video-url="{{ item.video_url }}">
           {# Model now handles this URL via thumbnail_safe, but we keep the direct link for extra reliability #}
           <img src="https://img.youtube.com/vi/{{ item.youtube_id }}/hqdefault.jpg" 
                alt="{{ item.title }}" 
@@ -39,7 +39,7 @@
       {% else %}
         {% with full_url=item.image_safe thumb_url=item.thumbnail_safe %}
           {% if full_url %}
-            <div class="gallery-card" onclick="openMedia('{{ full_url }}', 'image')">
+          <div class="gallery-card" data-image-url="{{ full_url }}">
               
               {# Use thumb if exists, otherwise full image #}
               {% if thumb_url %}
@@ -75,36 +75,11 @@
 
 <dialog id="media-modal">
   <div class="modal-content">
-    <button class="close-btn" onclick="this.closest('dialog').close()">&times;</button>
+    <button class="close-btn">&times;</button>
     <div id="modal-body"></div>
   </div>
 </dialog>
 
-<script>
-  const modal = document.getElementById('media-modal');
-  const body = document.getElementById('modal-body');
-
-  function watchVideo(url) {
-    if (url) window.open(url, '_blank', 'noopener,noreferrer');
-  }
-
-  function openMedia(url, type) {
-    if (type === 'image' && url) {
-      body.innerHTML = `<img src="${url}" alt="Full View">`;
-      modal.showModal();
-      document.body.style.overflow = 'hidden';
-    }
-  }
-
-  modal.addEventListener('close', () => {
-    document.body.style.overflow = 'auto';
-    body.innerHTML = '';
-  });
-
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) modal.close();
-  });
-</script>
 
 <script src="{% static 'js/farmer/gallery.js' %}"></script>
 {% endblock %}

@@ -4,7 +4,9 @@
 {% block title %}My Farm | NK-Krishibhavan{% endblock %}
 
 {% block content %}
-<div id="modal" class="modal-backdrop hidden" onclick="if(event.target==this) this.classList.add('hidden')"></div>
+{% csrf_token %}
+
+<div id="modal" class="modal-backdrop hidden"></div>
 
 <div class="farm-container">
   <div class="farm-header">
@@ -20,7 +22,6 @@
   </div>
 
   {% for plot in plots %}
-
   <div class="land-card">
     <div class="land-card-header">
       <div class="survey-info">
@@ -40,8 +41,7 @@
         <p>{{ plot.area }} {% trans "acre" %}</p>
       </div>
       <div class="stat-item action-header">
-        <button hx-get="{% url 'farmer:edit-plot' plot.id %}" hx-target="#modal"
-          hx-on::after-request="document.getElementById('modal').classList.remove('hidden')" class="btn-text-only">
+        <button hx-get="{% url 'farmer:edit-plot' plot.id %}" hx-target="#modal" class="btn-text-only">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -80,9 +80,7 @@
             </div>
           </div>
           <div class="crop-btns">
-            <button hx-get="{% url 'farmer:edit-crop' crop.id %}" hx-target="#modal"
-              hx-on::after-request="document.getElementById('modal').classList.remove('hidden')"
-              class="btn-circle edit">
+            <button hx-get="{% url 'farmer:edit-crop' crop.id %}" hx-target="#modal" class="btn-circle edit">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -112,9 +110,9 @@
     <div class="land-card-footer">
       <form method="post" action="{% url 'farmer:delete-plot' plot.id %}">
         {% csrf_token %}
-        <button type="submit" onclick="return confirm('{% trans " Delete plot?" %}')" class="btn-delete-plot">
+        <button type="submit" class="btn-delete-plot btn-confirm-delete">
           {% trans "Remove Plot Records" %}
-        </button>
+      </button>
       </form>
     </div>
   </div>
@@ -126,8 +124,6 @@
   </div>
   {% endfor %}
 </div>
-
-<script>window.csrfToken = '{{ csrf_token }}';</script>
 
 <script src="{% static 'js/farmer/my_crops.js' %}"></script>
 {% endblock %}

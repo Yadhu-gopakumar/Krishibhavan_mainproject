@@ -1,4 +1,16 @@
 // --- Ultimate Mobile Keyboard & Bottom Nav Fix ---
+// Initialize empty global variables
+// Initialize empty global variables
+// --- PUT THIS AT THE VERY TOP OF chatpage.js ---
+let farmerCrops = [];
+let userRole = "";
+let predictApiUrl = "";
+let myCropsUrl = ""; 
+let csrfToken = "";
+let diagnosisData = {};
+let diagnosisActive = false;
+let officerMode = false;
+
 if (window.visualViewport) {
     const chatLayout = document.querySelector('.modern-chat-layout');
     
@@ -51,14 +63,12 @@ if (chatInputField) {
     });
 }
 
-function openModal(src, captionText) {
+function openModal(src) {
     const modal = document.getElementById("imageModal");
     const modalImg = document.getElementById("fullImage");
-    const caption = document.getElementById("caption");
 
     modal.style.display = "flex";
     modalImg.src = src;
-    caption.innerHTML = captionText;
     
     // Prevent scrolling of the background chat
     document.body.style.overflow = "hidden";
@@ -103,7 +113,7 @@ function askOfficer() {
 
 function cancelOfficer(fromUserClick = true) {
     officerMode = false;
-    document.getElementById('officer-flag').value = "false";
+    document.getElementById('officer-flag').value = "";
 
     // 1. Toggle Chips
     document.querySelectorAll('.chip, .sugg-chip').forEach(chip => chip.style.display = 'inline-block');
@@ -129,15 +139,23 @@ function showFileSelected() {
 
     if (input.files.length > 0) {
         const file = input.files[0];
+        
+        // PRINT ORIGINAL SIZE
 
-        // Only compress if it's an image and larger than 500KB
+
         if (file.type.startsWith('image/') && file.size > 500 * 1024) {
             nameSpan.innerText = "⏳ Compressing...";
+            
             compressImage(file, 0.7, (compressedBlob) => {
                 const compressedFile = new File([compressedBlob], file.name, {
                     type: 'image/jpeg',
                     lastModified: Date.now()
                 });
+
+                // PRINT COMPRESSED SIZE
+                
+                // Calculate how much space was saved
+                const saved = file.size - compressedFile.size;
 
                 const dataTransfer = new DataTransfer();
                 dataTransfer.items.add(compressedFile);
@@ -194,8 +212,6 @@ function clearSelectedFile() {
     document.getElementById('file-name-preview').style.display = 'none';
 }
 
-let diagnosisData = {};
-let diagnosisActive = false;
 
 const featureLabels = {
     "Uniform_Yellow": "പൂർണ്ണമായും മഞ്ഞ",
@@ -285,7 +301,7 @@ function addUserMessage(text) {
         if (file.type.startsWith('image/')) {
             attachmentHtml = `
                 <div class="msg-attachment">
-                    <img src="${fileUrl}" class="modern-img-preview" style="max-width: 200px; border-radius: 8px;">
+                    <img src="${fileUrl}" class="modern-img-preview modal-trigger" data-url="${fileUrl}" data-caption="Attachment" style="max-width: 200px; border-radius: 8px; cursor: pointer;">
                 </div>`;
         } else {
             attachmentHtml = `
@@ -327,39 +343,52 @@ function startDiagnosis() {
     diagnosisActive = true;
     disableTextInput();
 
-    const isCitizen = (userRole === 'citizen');
-    let displayCrops = [];
+    // --- THE FIX: Show the typing indicator ---
+    const typingIndicator = document.getElementById('typing-indicator');
+    if (typingIndicator) typingIndicator.classList.add('htmx-request');
+    scrollBottom();
 
-    if (isCitizen) {
-        displayCrops = [
-            "black_pepper", "cardamom", "coffee", "rubber", "coconut", "arecanut",
-            "banana", "mango", "papaya", "pineapple", "guava", "dragonfruit",
-            "passionfruit", "tomato", "brinjal", "okra", "chilli", "beans",
-            "cabbage", "carrot", "bitter_gourd", "snake_gourd", "turmeric", "ginger"
-        ];
-        addBotMessage(`👋 <b>നമസ്കാരം!</b><br>താങ്കൾക്ക് ഏത് വിളയുടെ രോഗനിർണ്ണയമാണ് വേണ്ടത്?`);
-    } else {
-        if (!farmerCrops || farmerCrops.length === 0) {
-            addBotMessage(`
-            ⚠️ <b>വിളകൾ ഒന്നും കണ്ടെത്തിയില്ല!</b><br>
-            രോഗനിർണ്ണയത്തിനായി ദയവായി നിങ്ങളുടെ വിളകൾ 'My Crops' വിഭാഗത്തിൽ ചേർക്കുക.
-            <br><br>
-            <a href="/farmer/my-crops/" class="chip" style="text-decoration:none;">➕ വിളകൾ ചേർക്കുക</a>
-        `);
-            return;
-        }
-        displayCrops = farmerCrops;
-        addBotMessage(`🌾 നിങ്ങളുടെ വിളകളിൽ ഒന്ന് തിരഞ്ഞെടുക്കുക:`);
-    }
-
-    // Now uses class="chip" instead of sugg-chip
-    let cropButtons = displayCrops.map(crop =>
-        `<button class="chip" onclick="selectCrop('${crop}')">${cropLabels[crop] || crop}</button>`
-    ).join(" ");
-
+    // --- THE FIX: Wait 800ms to simulate "typing" ---
     setTimeout(() => {
-        addBotMessage(`<div class="options-container">${cropButtons}</div>`);
-    }, 500);
+        if (typingIndicator) typingIndicator.classList.remove('htmx-request');
+
+        const isCitizen = (userRole === 'citizen');
+        let displayCrops = [];
+
+        if (isCitizen) {
+            displayCrops = [
+                "black_pepper", "cardamom", "coffee", "rubber", "coconut", "arecanut",
+                "banana", "mango", "papaya", "pineapple", "guava", "dragonfruit",
+                "passionfruit", "tomato", "brinjal", "okra", "chilli", "beans",
+                "cabbage", "carrot", "bitter_gourd", "snake_gourd", "turmeric", "ginger"
+            ];
+            addBotMessage(`👋 <b>നമസ്കാരം!</b><br>താങ്കൾക്ക് ഏത് വിളയുടെ രോഗനിർണ്ണയമാണ് വേണ്ടത്?`);
+        } else {
+            if (!farmerCrops || farmerCrops.length === 0) {
+                addBotMessage(`
+                ⚠️ <b>വിളകൾ ഒന്നും കണ്ടെത്തിയില്ല!</b><br>
+                രോഗനിർണ്ണയത്തിനായി ദയവായി നിങ്ങളുടെ വിളകൾ 'My Crops' വിഭാഗത്തിൽ ചേർക്കുക.
+                <br><br>
+                <a href="${myCropsUrl}" class="chip" style="text-decoration:none;">➕ വിളകൾ ചേർക്കുക</a>
+                `);
+                
+                diagnosisActive = false; 
+                enableTextInput();
+                return;
+            }
+            displayCrops = farmerCrops;
+            addBotMessage(`🌾 നിങ്ങളുടെ വിളകളിൽ ഒന്ന് തിരഞ്ഞെടുക്കുക:`);
+        }
+
+        let cropButtons = displayCrops.map(crop =>
+            `<button class="chip chip-crop-select" data-crop="${crop}">${cropLabels[crop] || crop}</button>`
+        ).join(" ");
+
+        setTimeout(() => {
+            addBotMessage(`<div class="options-container">${cropButtons}</div>`);
+        }, 100);
+
+    }, 800); // End of fake typing delay
 }
 
 function selectCrop(crop) {
@@ -374,8 +403,8 @@ function askColor() {
     addBotMessage(`
     🍃 ഇലയുടെ നിറം മാറിയിട്ടുണ്ടോ?<br>
     <div class="options-container">
-        <button class="chip" onclick="answerColor(1)">ഉണ്ട്</button>
-        <button class="chip" onclick="answerColor(0)">ഇല്ല</button>
+        <button class="chip chip-answer-color" data-val="1">ഉണ്ട്</button>
+        <button class="chip chip-answer-color" data-val="0">ഇല്ല</button>
     </div>
     `);
 }
@@ -389,9 +418,9 @@ function answerColor(val) {
         addBotMessage(`
         നിറം എങ്ങനെ?<br>
         <div class="options-container">
-            <button class="chip" onclick="setColorType('Uniform_Yellow')">പൂർണ്ണമായും മഞ്ഞ</button>
-            <button class="chip" onclick="setColorType('Vein_Yellow')">ഞരമ്പുകൾക്കിടയിൽ മഞ്ഞനിറം</button>
-            <button class="chip" onclick="setColorType('Brown_Edges')">തവിട്ട് നിറത്തിലുള്ള അരികുകൾ</button>
+            <button class="chip chip-set-color" data-type="Uniform_Yellow">പൂർണ്ണമായും മഞ്ഞ</button>
+            <button class="chip chip-set-color" data-type="Vein_Yellow">ഞരമ്പുകൾക്കിടയിൽ മഞ്ഞനിറം</button>
+            <button class="chip chip-set-color" data-type="Brown_Edges">തവിട്ട് നിറത്തിലുള്ള അരികുകൾ</button>
         </div>
         `);
     } else {
@@ -416,12 +445,11 @@ function askSpots() {
     addBotMessage(`
     🔵 ഇലയിൽ പാടുകൾ കാണുന്നുണ്ടോ?<br>
     <div class="options-container">
-        <button class="chip" onclick="answerSpots(1)">ഉണ്ട്</button>
-        <button class="chip" onclick="answerSpots(0)">ഇല്ല</button>
+        <button class="chip chip-answer-spots" data-val="1">ഉണ്ട്</button>
+        <button class="chip chip-answer-spots" data-val="0">ഇല്ല</button>
     </div>
     `);
 }
-
 function answerSpots(val) {
     if (!diagnosisActive) return;
     diagnosisData["Spots"] = val;
@@ -431,10 +459,10 @@ function answerSpots(val) {
         addBotMessage(`
         പാടുകളുടെ സ്വഭാവം?<br>
         <div class="options-container">
-            <button class="chip" onclick="setSpotType('Circular')">വൃത്താകൃതിയിലുള്ളവ</button>
-            <button class="chip" onclick="setSpotType('Irregular')">ക്രമരഹിതമായവ</button>
-            <button class="chip" onclick="setSpotType('Yellow_Halo')">മഞ്ഞ വലയത്തോടു കൂടിയവ</button>
-            <button class="chip" onclick="setSpotType('Water_Soaked')">വെള്ളം നനഞ്ഞതുപോലെ</button>
+            <button class="chip chip-set-spot" data-type="Circular">വൃത്താകൃതിയിലുള്ളവ</button>
+            <button class="chip chip-set-spot" data-type="Irregular">ക്രമരഹിതമായവ</button>
+            <button class="chip chip-set-spot" data-type="Yellow_Halo">മഞ്ഞ വലയത്തോടു കൂടിയവ</button>
+            <button class="chip chip-set-spot" data-type="Water_Soaked">വെള്ളം നനഞ്ഞതുപോലെ</button>
         </div>
         `);
     } else {
@@ -461,10 +489,10 @@ function askShape() {
     addBotMessage(`
     🌪 ഇല വളയുന്നുണ്ടോ?<br>
     <div class="options-container">
-        <button class="chip" onclick="answerShape('Curling')">ചുരുളുന്നു</button>
-        <button class="chip" onclick="answerShape('Mosaic')">മൊസൈക് (ചിത്രവിചിത്രം)</button>
-        <button class="chip" onclick="answerShape('Wilting')">വാടുന്നു</button>
-        <button class="chip" onclick="answerShape('None')">ഒന്നുമില്ല</button>
+        <button class="chip chip-answer-shape" data-type="Curling">ചുരുളുന്നു</button>
+        <button class="chip chip-answer-shape" data-type="Mosaic">മൊസൈക് (ചിത്രവിചിത്രം)</button>
+        <button class="chip chip-answer-shape" data-type="Wilting">വാടുന്നു</button>
+        <button class="chip chip-answer-shape" data-type="None">ഒന്നുമില്ല</button>
     </div>
     `);
 }
@@ -484,10 +512,10 @@ function askSurface() {
     addBotMessage(`
     ❄ ഇലയുടെ ഉപരിതലത്തിൽ എന്തെങ്കിലും കാണുന്നുണ്ടോ?<br>
     <div class="options-container">
-        <button class="chip" onclick="answerSurface('Powder')">വെള്ളപ്പൊടി രൂപത്തിൽ</button>
-        <button class="chip" onclick="answerSurface('Rust')">തുരുമ്പ് പിടിച്ചപോലെ</button>
-        <button class="chip" onclick="answerSurface('Sticky')">ഒട്ടിപ്പിടിക്കുന്നത്</button>
-        <button class="chip" onclick="answerSurface('None')">ഒന്നുമില്ല</button>
+        <button class="chip chip-answer-surface" data-type="Powder">വെള്ളപ്പൊടി രൂപത്തിൽ</button>
+        <button class="chip chip-answer-surface" data-type="Rust">തുരുമ്പ് പിടിച്ചപോലെ</button>
+        <button class="chip chip-answer-surface" data-type="Sticky">ഒട്ടിപ്പിടിക്കുന്നത്</button>
+        <button class="chip chip-answer-surface" data-type="None">ഒന്നുമില്ല</button>
     </div>
     `);
 }
@@ -506,24 +534,23 @@ function answerSurface(type) {
 function sendToServer() {
     diagnosisActive = false; 
 
-    // --- SHOW TYPING INDICATOR MANUALLY ---
     const typingIndicator = document.getElementById('typing-indicator');
-    // FIX: Use 'show-manual' instead of 'hidden' to keep the flexbox layout intact
-    if(typingIndicator) typingIndicator.classList.add('show-manual');
+    // Change 1: Add 'htmx-request' instead of 'show-manual'
+    if(typingIndicator) typingIndicator.classList.add('htmx-request');
     scrollBottom(); 
 
     fetch(predictApiUrl, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+            "X-CSRFToken": csrfToken
         },
         body: JSON.stringify(diagnosisData)
     })
         .then(response => response.json())
         .then(data => {
-            // --- HIDE TYPING INDICATOR ---
-            if(typingIndicator) typingIndicator.classList.remove('show-manual');
+            // Change 2: Remove 'htmx-request'
+            if(typingIndicator) typingIndicator.classList.remove('htmx-request');
 
             // Clear the old buttons so the chat is clean
             const chatWindow = document.querySelector(".chat-content-constrained") || document.getElementById("chat-window");
@@ -546,7 +573,8 @@ function sendToServer() {
             enableTextInput();
         })
         .catch(error => {
-            if(typingIndicator) typingIndicator.classList.remove('show-manual');
+            // Change 3: Remove 'htmx-request'
+            if(typingIndicator) typingIndicator.classList.remove('htmx-request');
             diagnosisActive = true;
             addBotMessage("⚠️ സാങ്കേതിക തകരാർ ഉണ്ട്. ഒന്നുകൂടി ശ്രമിക്കാമോ?");
             enableTextInput();
@@ -563,7 +591,11 @@ function sendQuickMessage(text) {
     const form = document.getElementById('chat-form');
 
     input.value = text;
-    form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+    
+    // --- THE FIX: Tell HTMX directly to submit the form without reloading ---
+    if (typeof htmx !== 'undefined') {
+        htmx.trigger(form, 'submit');
+    }
 }
 
 function scrollBottom() {
@@ -576,3 +608,168 @@ function scrollBottom() {
 }
 
 window.onload = scrollBottom;
+
+
+
+// --- Advanced Pinch Zoom Logic ---
+let evCache = [];
+let prevDiff = -1;
+let currentScale = 1;
+
+function initZoom() {
+    const el = document.getElementById("fullImage");
+    const container = document.querySelector(".modal-zoom-container");
+    if (!el || !container) return;
+
+    container.onpointerdown = (ev) => { evCache.push(ev); };
+
+    container.onpointermove = (ev) => {
+        // Find this pointer in the cache and update it
+        const index = evCache.findIndex((s) => s.pointerId === ev.pointerId);
+        evCache[index] = ev;
+
+        // If two pointers are down, check for pinch gestures
+        if (evCache.length === 2) {
+            // Calculate the distance between the two pointers
+            const curDiff = Math.hypot(evCache[0].clientX - evCache[1].clientX, 
+                                       evCache[0].clientY - evCache[1].clientY);
+
+            if (prevDiff > 0) {
+                if (curDiff > prevDiff) {
+                    // Fingers moving apart: Zoom In
+                    currentScale += 0.05;
+                } else if (curDiff < prevDiff && currentScale > 1) {
+                    // Fingers moving together: Zoom Out
+                    currentScale -= 0.05;
+                }
+                
+                // Limit scale between 1x and 4x
+                currentScale = Math.min(Math.max(1, currentScale), 4);
+                el.style.transform = `scale(${currentScale})`;
+            }
+            prevDiff = curDiff;
+        }
+    };
+
+    container.onpointerup = container.onpointerout = container.onpointerleave = (ev) => {
+        const index = evCache.findIndex((s) => s.pointerId === ev.pointerId);
+        evCache.splice(index, 1);
+        if (evCache.length < 2) {
+            prevDiff = -1;
+        }
+    };
+}
+
+// Update your existing closeModal to reset the zoom
+const originalCloseModal = closeModal;
+closeModal = function() {
+    const el = document.getElementById("fullImage");
+    if (el) {
+        el.style.transform = "scale(1)";
+        currentScale = 1;
+    }
+    originalCloseModal();
+};
+
+
+// --- CSP Compliant Event Listeners ---// --- CSP Compliant Event Listeners ---
+document.addEventListener('DOMContentLoaded', () => {
+    
+    // 1. Safely load Django variables from the DOM
+    const djangoDataElem = document.getElementById('django-data');
+    
+    // --- MISSING FIX #1: Get the crops from the json_script tag ---
+    const cropsDataElem = document.getElementById('farmer-crops-data'); 
+    if (cropsDataElem) {
+        try {
+            farmerCrops = JSON.parse(cropsDataElem.textContent);
+        } catch (e) {
+            console.error("Failed to parse farmer crops data", e);
+            farmerCrops = [];
+        }
+    }
+
+    if (djangoDataElem) {
+        userRole = djangoDataElem.dataset.userRole || "";
+        predictApiUrl = djangoDataElem.dataset.predictApiUrl || "";
+        myCropsUrl = djangoDataElem.dataset.myCropsUrl || ""; 
+        csrfToken = djangoDataElem.dataset.csrfToken || "";
+    }
+
+    // 2. Static buttons and inputs
+    const askOfficerBtn = document.getElementById('btn-ask-officer');
+    if (askOfficerBtn) askOfficerBtn.addEventListener('click', askOfficer);
+
+    const cancelOfficerBtn = document.getElementById('cancel-officer-chip');
+    if (cancelOfficerBtn) cancelOfficerBtn.addEventListener('click', () => cancelOfficer(true));
+
+    const startDiagBtn = document.getElementById('btn-start-diagnosis');
+    if (startDiagBtn) startDiagBtn.addEventListener('click', startDiagnosis);
+
+    const clearFileBtn = document.getElementById('btn-clear-file');
+    if (clearFileBtn) clearFileBtn.addEventListener('click', clearSelectedFile);
+
+    const fileUploadBtn = document.getElementById('file-upload');
+    if (fileUploadBtn) fileUploadBtn.addEventListener('change', showFileSelected);
+
+    document.querySelectorAll('.btn-quick-msg').forEach(btn => {
+        btn.addEventListener('click', function() {
+            sendQuickMessage(this.dataset.msg);
+        });
+    });
+
+   // 3. Form Submission Handling (Let HTMX do the work natively)
+   const chatForm = document.getElementById('chat-form');
+   if (chatForm) {
+       // --- THE FIX: Block the global page loader from seeing chat requests ---
+       ['htmx:beforeRequest', 'htmx:beforeSend', 'htmx:send'].forEach(evt => {
+           chatForm.addEventListener(evt, (e) => e.stopPropagation());
+       });
+
+       chatForm.addEventListener('htmx:afterRequest', function(evt) {
+           evt.stopPropagation(); // Block global loader from closing incorrectly
+           if (evt.detail.successful) {
+               chatForm.reset();
+               scrollBottom();
+               cancelOfficer(false); // Resets the officer mode safely
+               clearSelectedFile();
+           }
+       });
+   }
+
+    // 4. Event Delegation for dynamically generated content
+    document.addEventListener('click', function(e) {
+        const modalTrigger = e.target.closest('.modal-trigger');
+        if (modalTrigger) {
+            openModal(modalTrigger.dataset.url);
+            return;
+        }
+
+        // --- MISSING FIX #2: Allow the modal to close! ---
+        if (e.target.matches('#btn-close-modal') || 
+        e.target.matches('.modal-overlay') || 
+        e.target.matches('.modal-content')) {
+        closeModal();
+        return;
+    }
+
+        if (e.target.matches('.chip-crop-select')) {
+            selectCrop(e.target.dataset.crop);
+        } else if (e.target.matches('.chip-answer-color')) {
+            answerColor(parseInt(e.target.dataset.val));
+        } else if (e.target.matches('.chip-set-color')) {
+            setColorType(e.target.dataset.type);
+        } else if (e.target.matches('.chip-answer-spots')) {
+            answerSpots(parseInt(e.target.dataset.val));
+        } else if (e.target.matches('.chip-set-spot')) {
+            setSpotType(e.target.dataset.type);
+        } else if (e.target.matches('.chip-answer-shape')) {
+            answerShape(e.target.dataset.type);
+        } else if (e.target.matches('.chip-answer-surface')) {
+            answerSurface(e.target.dataset.type);
+        }
+    });
+
+
+    initZoom();
+});

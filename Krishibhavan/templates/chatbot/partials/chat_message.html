@@ -5,8 +5,8 @@
         {% if user_msg.file %}
         <div class="msg-attachment">
             {% if user_msg.is_image %}
-            <img src="{{ user_msg.file_thumbnail.url }}" class="modern-img-preview"
-                onclick="openModal('{{ user_msg.file.url }}', 'Attachment')" loading="lazy" alt="Attached Image">
+            <img src="{{ user_msg.file_thumbnail.url }}" class="modern-img-preview modal-trigger"
+                data-url="{{ user_msg.file.url }}" data-caption="Attachment" loading="lazy" alt="Attached Image" style="cursor: pointer;">
             {% else %}
             <a href="{{ user_msg.file.url }}" download target="_blank" class="modern-pdf-card">
                 <div class="pdf-icon-wrapper">
@@ -22,51 +22,73 @@
         {% endif %}
         
         <div class="msg-time" style="text-align: right; font-size: 10px; opacity: 0.6; margin-top: 6px;">
-            {{ user_msg.created_at|time:"H:i" }}
+            {{ user_msg.created_at|time:"h:i A" }}
         </div>
     </div>
 </div>
-<div class="message-row is-officer">
-    <div class="msg-avatar">👨‍💼</div>
+
+{% if bot_msg %}
+<div class="message-row {% if bot_msg.role == 'officer' %}is-officer{% else %}is-bot{% endif %}">
+    
+    <div class="msg-avatar">{% if bot_msg.role == 'officer' %}👨‍💼{% else %}👨‍🌾{% endif %}</div>
     
     <div class="msg-bubble">
-        <span class="officer-label">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-right:4px;">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-            Agricultural Officer
-        </span>
+        
+        {% if bot_msg.role == "officer" %}
+            <span class="officer-label">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-right:4px;">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                Agricultural Officer
+            </span>
 
-        <div class="reply-context">
-            <div class="reply-context-inner">
-                <div class="reply-text-col">
-                    <span class="context-label">നിങ്ങൾ ചോദിച്ചത്:</span>
-                    <p class="quoted-text">
-                        {% if user_msg.message %}
-                            {{ user_msg.message|truncatechars:60 }}
+            <div class="reply-context">
+                <div class="reply-context-inner">
+                    <div class="reply-text-col">
+                        <span class="context-label">നിങ്ങൾ ചോദിച്ചത്:</span>
+                        <p class="quoted-text">
+                            {% if user_msg.message %}
+                                {{ user_msg.message|truncatechars:60 }}
+                            {% else %}
+                                <i>File attached</i>
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    {% if user_msg.file %}
+                    <div class="reply-media-col">
+                        {% if user_msg.is_image %}
+                            <img src="{{ user_msg.file_thumbnail.url }}" alt="Preview" class="quote-thumb">
                         {% else %}
-                            <i>File attached</i>
+                            <div class="quote-file-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="18" viewBox="0 -960 960 960" width="18" fill="#ea4335"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z"/></svg>
+                            </div>
                         {% endif %}
-                    </p>
-                </div>
-                
-                {% if user_msg.file %}
-                <div class="reply-media-col">
-                    {% if user_msg.is_image %}
-                        <img src="{{ user_msg.file_thumbnail.url }}" alt="Preview" class="quote-thumb">
-                    {% else %}
-                        <div class="quote-file-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" height="18" viewBox="0 -960 960 960" width="18" fill="#ea4335"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z"/></svg>
-                        </div>
+                    </div>
                     {% endif %}
                 </div>
-                {% endif %}
             </div>
-        </div>
 
-        <div class="officer-reply-content">
-            {{ bot_msg.message|safe }}
-        </div>
+            <div class="officer-reply-content">
+                {{ bot_msg.message|safe }}
+            </div>
 
-        <span class="msg-time">{{ bot_msg.created_at|time:"h:i A" }}</span>
+        {% else %}
+            <span class="officer-label" style="color:#4b5563;">AgriBot</span>
+            
+            <div class="msg-text">
+                {{ bot_msg.message|safe }}
+            </div>
+            
+            {% if user_msg.is_to_officer %}
+            <div class="waiting-badge">
+                <span class="spinner-tiny"></span> നിങ്ങളുടെ സന്ദേശം ഓഫീസർക്ക് കൈമാറി...
+            </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="msg-time" style="font-size: 10px; opacity: 0.6; margin-top: 6px;">
+            {{ bot_msg.created_at|time:"h:i A" }}
+        </div>
     </div>
 </div>
+{% endif %}

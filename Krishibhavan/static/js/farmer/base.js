@@ -41,22 +41,40 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   
     // 2. Monitor HTMX Requests (Unified)
-    document.body.addEventListener("htmx:beforeRequest", (e) => {
-      // If the request comes from the chat form (data-no-loader), SKIP the full page loader
-      if (e.target.closest("[data-no-loader]")) {
-        document.getElementById("htmx-loader")?.classList.add("show");
-        return; // Stop here! Don't run showLoader()
-      }
+    // document.body.addEventListener("htmx:beforeRequest", (e) => {
+    //   // If the request comes from the chat form (data-no-loader), SKIP the full page loader
+    //   if (e.target.closest("[data-no-loader]")) {
+    //     document.getElementById("htmx-loader")?.classList.add("show");
+    //     return; // Stop here! Don't run showLoader()
+    //   }
       
-      // Otherwise, show the full page loader for normal HTMX page navigations
-      showLoader();
-    });
-  
-    document.body.addEventListener("htmx:afterRequest", (e) => {
-      document.getElementById("htmx-loader")?.classList.remove("show");
-      hideLoader(); // Safe to call, it will just remove the class if it exists
-    });
-  
+    //   // Otherwise, show the full page loader for normal HTMX page navigations
+    //   showLoader();
+    // });
+  // Monitor HTMX Requests (Unified)
+document.body.addEventListener("htmx:beforeRequest", (e) => {
+  const target = e.target.closest("[data-no-loader]");
+    
+    if (target && target.getAttribute('hx-post')?.includes('contact')) {
+        // FORCE the button to show sending state manually if CSS fails
+        const btn = target.querySelector('.btn-submit');
+        if (btn) btn.classList.add('htmx-request'); 
+        return; 
+    }
+  // Otherwise, show the full page loader for normal navigations
+  showLoader();
+});
+document.body.addEventListener("htmx:afterRequest", (e) => {
+  // 1. Hide global loaders (Existing)
+  document.getElementById("htmx-loader")?.classList.remove("show");
+  hideLoader();
+
+  // 2. Cleanup the contact button specifically
+  const btn = e.target.closest('form')?.querySelector('.btn-submit');
+  if (btn) {
+      btn.classList.remove('htmx-request');
+  }
+});
     document.body.addEventListener("htmx:responseError", (e) => {
       document.getElementById("htmx-loader")?.classList.remove("show");
       hideLoader();

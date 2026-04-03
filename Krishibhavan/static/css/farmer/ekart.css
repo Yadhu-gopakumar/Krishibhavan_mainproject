@@ -270,7 +270,7 @@
   display: block;
 
   max-width: 100%;             /* ✅ full width allowed */
-  max-height: none;            /* ❌ remove height restriction */
+  max-height: 100%;            /* ❌ remove height restriction */
 
   width: auto;
   height: auto;
@@ -280,6 +280,13 @@
   object-fit: contain;
   transition: 0.3s;
 }
+@media (max-width: 600px) {
+  .lightbox-content{
+
+  }
+  
+}
+
 .close-lightbox {
     position: absolute;
     top: 20px;

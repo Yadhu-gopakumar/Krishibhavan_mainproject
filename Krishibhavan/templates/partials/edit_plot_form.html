@@ -1,25 +1,19 @@
-
 <div class="modal-container">
 
-  <!-- Close -->
-  <button
-    class="close-btn"
-    onclick="document.getElementById('modal').classList.add('hidden');
-             document.getElementById('modal').innerHTML='';">
+  <button type="button" class="close-btn btn-close-modal">
     ✕
   </button>
 
   <h2 class="modal-title">കൃഷിസ്ഥലം തിരുത്തുക</h2>
 
   <form
-    hx-post="{% url 'farmer:edit-plot' plot.id %}"
-    hx-target="#modal"
-    hx-swap="innerHTML"
-    class="edit-plot-form"
-  >
+  hx-post="{% url 'farmer:edit-plot' plot.id %}"
+  hx-target="#modal"
+  hx-swap="innerHTML"
+  class="edit-plot-form"
+>
     {% csrf_token %}
 
-    <!-- Ward -->
     <div class="form-group">
       <label class="form-label">വാർഡ് *</label>
       <select name="ward" required class="form-select">
@@ -32,7 +26,6 @@
       </select>
     </div>
 
-    <!-- Survey Block -->
     <div class="form-group">
       <label class="form-label">സർവേ ബ്ലോക്ക് *</label>
       <input type="text" name="survey_block"
@@ -40,7 +33,6 @@
              class="form-input" required>
     </div>
 
-    <!-- Survey Number -->
     <div class="form-group">
       <label class="form-label">സർവേ നമ്പർ *</label>
       <input type="text" name="survey_number"
@@ -48,7 +40,6 @@
              class="form-input" required>
     </div>
 
-    <!-- Sub Survey Number -->
     <div class="form-group">
       <label class="form-label">സബ് സർവേ നമ്പർ *</label>
       <input type="text" name="sub_survey_number"
@@ -56,7 +47,6 @@
              class="form-input" required>
     </div>
 
-    <!-- Land Type -->
     <div class="form-group">
       <label class="form-label">ഭൂമിയുടെ തരം *</label>
       <select name="land_type" required class="form-select">
@@ -69,25 +59,22 @@
       </select>
     </div>
 
-    <!-- Total Extent -->
     <div class="form-group">
-      <label class="form-label">ആകെ വിസ്തീർണ്ണം (ഏക്കർ) *</label>
+      <label class="form-label">ആകെ വിസ്തീർണ്ണം (സെന്റ്) *</label>
       <input type="number" step="0.01" name="total_extent"
              value="{{ plot.area }}"
              class="form-input" required>
     </div>
 
-    <!-- Buttons -->
     <div class="button-group">
-      <button type="button"
-        onclick="document.getElementById('modal').classList.add('hidden');
-                 document.getElementById('modal').innerHTML='';"
-        class="btn btn-cancel">
-        റദ്ദാക്കുക
-      </button>
+      <button type="button" 
+      id="btn-cancel-plot" 
+      class="btn cancel btn-close-modal" 
+      data-url="{% url 'farmer:my-crops' %}">
+  റദ്ദാക്കുക
+</button>
 
-      <button type="submit"
-        class="btn btn-submit">
+      <button type="submit" class="btn btn-submit">
         മാറ്റങ്ങൾ സംരക്ഷിക്കുക
       </button>
     </div>

@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 1. Fetch Django Context Data from HTML
     const authDataEl = document.getElementById('auth-data');
     if (!authDataEl) return;
-    
+
     const config = {
         loginUrl: authDataEl.dataset.loginUrl,
         citizenSubtitle: authDataEl.dataset.citizenSubtitle,
@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 3. Role Tabs Logic
     const roleTabs = document.querySelectorAll('.role-tab');
     roleTabs.forEach(tab => {
-        tab.addEventListener('click', function() {
+        tab.addEventListener('click', function () {
             setRole(this.dataset.role, this);
         });
     });
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
             } else {
                 control.setAttribute('disabled', 'true');
                 control.removeAttribute('required');
-                control.value = ""; 
+                control.value = "";
             }
         });
     }
@@ -105,13 +105,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Attach listeners to PIN inputs dynamically
     document.querySelectorAll('.pin-input').forEach(input => {
-        input.addEventListener('input', function() {
+        input.addEventListener('input', function () {
             handleGridInput(this, '.pin-input', 'pinValue');
         });
     });
 
     document.querySelectorAll('.confirm-pin-input').forEach(input => {
-        input.addEventListener('input', function() {
+        input.addEventListener('input', function () {
             handleGridInput(this, '.confirm-pin-input', 'confirmPinValue');
         });
     });
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Enhanced Backspace & Navigation
     document.addEventListener('keydown', (e) => {
         const isPinInput = e.target.classList.contains('pin-input') ||
-                           e.target.classList.contains('confirm-pin-input');
+            e.target.classList.contains('confirm-pin-input');
 
         if (!isPinInput) return;
 
@@ -152,21 +152,30 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // 5. HTMX Success Handling
-    document.body.addEventListener("registrationSuccess", function (evt) {
-        const form = document.querySelector("form");
-        if (form) {
-            form.reset();
-            document.getElementById("pinValue").value = "";
-        }
+document.body.addEventListener("registrationSuccess", function (evt) {
+    // FIX: HTMX passes the JSON object directly into evt.detail
+    const redirectUrl = evt.detail.url || '/farmer/home/'; 
 
-        const modal = document.getElementById("successModal");
-        if (modal) modal.style.setProperty('display', 'flex', 'important');
-        
-        const submitBtn = document.getElementById("submit-btn");
-        if (submitBtn) submitBtn.style.display = "none";
+    const modal = document.getElementById("successModal");
+    const btnGoDash = document.getElementById("btn-go-dashboard");
 
-        setTimeout(function () {
-            window.location.href = config.loginUrl;
-        }, 5000);
+    // 1. Show the success modal
+    if (modal) {
+        modal.style.setProperty('display', 'flex', 'important');
+    }
+    
+    // 2. Hide the original register button to prevent double-submissions
+    const submitBtn = document.getElementById("submit-btn");
+    if (submitBtn) submitBtn.style.display = "none";
+
+    // 3. Manual Redirect (if they click the button)
+    btnGoDash?.addEventListener('click', () => {
+        window.location.href = redirectUrl;
     });
+
+    // 4. Automatic Redirect (after 3 seconds)
+    setTimeout(function () {
+        window.location.href = redirectUrl;
+    }, 3000);
+});
 });

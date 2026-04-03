@@ -2,9 +2,8 @@
 
   {% if is_modal %}
   <button
-    class="absolute top-4 right-4 text-gray-500 hover:text-black"
-    onclick="document.getElementById('modal').classList.add('hidden');
-             document.getElementById('modal').innerHTML='';">
+    class="absolute top-4 right-4 text-gray-500 hover:text-black btn-close-modal"
+    aria-label="Close">
     ✕
   </button>
   {% endif %}
@@ -84,14 +83,22 @@
     <!-- Buttons -->
     <div class="flex justify-end gap-4 pt-6">
       {% if is_modal %}
-      <button type="button"
-        onclick="document.getElementById('modal').classList.add('hidden');
-                 document.getElementById('modal').innerHTML='';"
-        class="px-4 py-2 bg-gray-200 rounded-xl">
-        Cancel
-      </button>
+        <button type="button" 
+          class="px-6 py-2 bg-gray-100 text-gray-700 rounded-xl btn-close-modal">
+          Cancel
+        </button>
+      {% else %}
+        <button type="button" 
+          id="btn-back-history" 
+          class="px-6 py-2 bg-gray-100 text-gray-700 rounded-xl">
+          Cancel
+        </button>
       {% endif %}
-
+    
+      <button type="submit" class="px-4 py-2 bg-green-700 text-white rounded-xl">
+        {% if is_edit %}Save Changes{% else %}Add Plot{% endif %}
+      </button>
+    </div>
       <button type="submit"
         class="px-4 py-2 bg-green-700 text-white rounded-xl">
         {% if is_edit %}Save Changes{% else %}Add Plot{% endif %}

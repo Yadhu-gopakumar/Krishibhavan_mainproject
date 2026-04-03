@@ -13,23 +13,36 @@ def redirect_to_login(request):
     return redirect('accounts:login') 
 
 def home_dispatcher(request):
-    """
-    Traffic cop for the root URL ('/').
-    Checks who is logged in and sends them to the right dashboard.
-    """
     if request.user.is_authenticated:
         role = getattr(request.user, 'role', None)
-        
+
         if role in ['officer', 'sub_officer']:
             return redirect('officer:officer-home')
         elif role == 'farmer':
             return redirect('farmer:home')
-        
-        # Fallback for superusers or users without a specific role
-        return redirect('admin:index') 
 
-    # If they are NOT logged in, send them to a public landing page or login
+        return redirect('accounts:login')  # fallback
+
+    # NOT logged in → public landing page
     return redirect('farmer:home')
+# def home_dispatcher(request):
+#     """
+#     Traffic cop for the root URL ('/').
+#     Checks who is logged in and sends them to the right dashboard.
+#     """
+#     if request.user.is_authenticated:
+#         role = getattr(request.user, 'role', None)
+        
+#         if role in ['officer', 'sub_officer']:
+#             return redirect('officer:officer-home')
+#         elif role == 'farmer':
+#             return redirect('farmer:home')
+        
+#         # # Fallback for superusers or users without a specific role
+#         # return redirect('admin:index') 
+
+#     # If they are NOT logged in, send them to a public landing page or login
+#     return redirect('farmer:home')
 
 urlpatterns = [
     path("i18n/setlang/", set_language, name="set_language"),

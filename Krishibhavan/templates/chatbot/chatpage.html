@@ -80,10 +80,11 @@
             {% if msg.file %}
             <div class="msg-attachment">
                 {% if msg.is_image %}
-                    <img src="{{ msg.file_thumbnail.url }}" 
-                         class="modern-img-preview"
-                         onclick="openModal('{{ msg.file.url }}', 'Attachment')" 
-                         loading="lazy" alt="Attached Image">
+                <img src="{{ msg.file_thumbnail.url }}" 
+                class="modern-img-preview modal-trigger"
+                data-url="{{ msg.file.url }}"
+                data-caption="Attachment"
+                loading="lazy" alt="Attached Image">
                 {% else %}
                     <a href="{{ msg.file.url }}" download target="_blank" hx-boost="false" class="modern-pdf-card">
                         <div class="pdf-icon-wrapper">
@@ -120,58 +121,61 @@
         <div class="input-constrained">
             
             <div id="quick-suggestions" class="modern-suggestions">
-                <button type="button" class="chip" onclick="askOfficer()">👨‍💼 ഓഫീസറോട് ചോദിക്കുക</button>
-                <button type="button" id="cancel-officer-chip" class="chip chip-danger" style="display:none;" onclick="cancelOfficer()">✖ {% trans "Cancel" %}</button>
-                <button type="button" class="chip" onclick="startDiagnosis()">🐛 രോഗനിർണയം</button>
-                <button type="button" class="chip" onclick="sendQuickMessage('വളം ചേർക്കേണ്ട വിധം?')">🌱 വള നിർദ്ദേശം</button>
-                <button type="button" class="chip" onclick="sendQuickMessage('കാലാവസ്ഥ എങ്ങനെ?')">🌤️ കാലാവസ്ഥ</button>
+                <button type="button" class="chip" id="btn-ask-officer">👨‍💼 ഓഫീസറോട് ചോദിക്കുക</button>
+                <button type="button" id="cancel-officer-chip" class="chip chip-danger" style="display:none;">✖ {% trans "Cancel" %}</button>
+                <button type="button" class="chip" id="btn-start-diagnosis">🐛 രോഗനിർണയം</button>
+                <button type="button" class="chip btn-quick-msg" data-msg="വളം ചേർക്കേണ്ട വിധം?">🌱 വള നിർദ്ദേശം</button>
+                <button type="button" class="chip btn-quick-msg" data-msg="കാലാവസ്ഥ എങ്ങനെ?">🌤️ കാലാവസ്ഥ</button>
             </div>
+    
+            <form id="chat-form" hx-encoding="multipart/form-data" data-no-loader
+    hx-post="{% url 'chatbot:chat_home' %}" hx-target=".chat-content-constrained" hx-swap="beforeend"
+    hx-indicator="#typing-indicator" class="modern-input-pill" autocomplete="off">
+    
+    {% csrf_token %}
+    <input type="hidden" name="is_officer_query" id="officer-flag" value="">
 
-            <form id="chat-form" hx-encoding="multipart/form-data" data-no-loader onsubmit="event.preventDefault();"
-                hx-post="{% url 'chatbot:chat_home' %}" hx-target=".chat-content-constrained" hx-swap="beforeend"
-                hx-indicator="#typing-indicator"
-                hx-on::after-request="this.reset(); scrollBottom(); cancelOfficer(false); clearSelectedFile();" 
-                class="modern-input-pill" autocomplete="off">
-                
-                {% csrf_token %}
-                <input type="hidden" name="is_officer_query" id="officer-flag" value="false">
-
+  
+    
                 <label for="file-upload" id="file-label" class="icon-btn attach-btn" title="Attach file" style="display: none;">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#4b5563">
                         <path d="M720-330q0 104-73 177T470-80q-104 0-177-73t-73-177v-370q0-75 52.5-127.5T400-880q75 0 127.5 52.5T580-700v350q0 46-32 78t-78 32q-46 0-78-32t-32-78v-370h80v370q0 13 8.5 21.5T470-300q13 0 21.5-8.5T500-330v-370q0-42-29-71t-71-29q-42 0-71 29t-29 71v370q0 71 49.5 120.5T470-160q71 0 120.5-49.5T640-330v-370h80v370Z"/>
                     </svg>
-                    <input type="file" id="file-upload" name="attachment" style="display:none;" onchange="showFileSelected()">
+                    <input type="file" id="file-upload" name="attachment" style="display:none;">
                 </label>
-
+    
                 <input type="text" id="user-input" class="pill-input"
                     placeholder="നിങ്ങളുടെ കൃഷി സംശയങ്ങൾ ചോദിക്കൂ..." spellcheck="false" name="message" required
                     pattern=".*\S.*">
-
+    
                 <button type="submit" class="icon-btn send-btn">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M120-160v-640l760 320-760 320Zm80-120 474-200-474-200v140l240 60-240 60v140Zm0 0v-400 400Z"/></svg>
                 </button>
             </form>
-
+    
             <div id="file-name-preview" class="file-preview-toast" style="display:none;">
                 <span id="display-file-name"></span>
-                <button type="button" onclick="clearSelectedFile()">&times;</button>
+                <button type="button" id="btn-clear-file">&times;</button>
             </div>
-
+    
         </div>
     </footer>
 </div>
 
-<div id="imageModal" class="modal-overlay" onclick="closeModal()">
-    <span class="close-modal">&times;</span>
-    <img class="modal-content" id="fullImage">
-    <div id="caption"></div>
+<div id="imageModal" class="modal-overlay">
+    <span class="close-modal" id="btn-close-modal">&times;</span>
+    <div class="modal-zoom-container">
+        <img class="modal-content" id="fullImage" draggable="false">
+    </div>
 </div>
+{{ farmer_crops|json_script:"farmer-crops-data" }}
 
-<script>
-    window.farmerCrops = {{ farmer_crops|default:"[]"|safe }};
-    window.userRole = "{{ request.user.role }}";
-    window.predictApiUrl = "{% url 'chatbot:predict_api' %}";
-    window.csrfToken = "{{ csrf_token }}";
-</script>
+<div id="django-data" style="display: none;"
+    data-user-role="{{ request.user.role }}"
+    data-predict-api-url="{% url 'chatbot:predict_api' %}"
+    data-my-crops-url="{% url 'farmer:my-crops' %}" 
+    data-csrf-token="{{ csrf_token }}">
+</div>
 <script src="{% static 'js/chatbot/chatpage.js' %}"></script>
+
 {% endblock %}
