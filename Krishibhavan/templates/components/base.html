@@ -27,25 +27,7 @@
 
     <main class="main-content">
 
-      {% load i18n %}
-      {% get_current_language as LANGUAGE_CODE %}
-      {% get_available_languages as LANGUAGES %}
-      {% get_language_info_list for LANGUAGES as languages %}
-
-      <form action="{% url 'set_language' %}" method="post" class="language-switcher">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.path }}">
-
-        <button type="submit" name="language" value="en"
-          class="lang-btn {% if LANGUAGE_CODE == 'en' %}active{% endif %}">
-          English
-        </button>
-
-        <button type="submit" name="language" value="ml"
-          class="lang-btn {% if LANGUAGE_CODE == 'ml' %}active{% endif %}">
-          മലയാളം
-        </button>
-      </form>
+      
 
 
 

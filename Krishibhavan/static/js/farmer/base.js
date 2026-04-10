@@ -41,27 +41,23 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   
     // 2. Monitor HTMX Requests (Unified)
-    // document.body.addEventListener("htmx:beforeRequest", (e) => {
-    //   // If the request comes from the chat form (data-no-loader), SKIP the full page loader
-    //   if (e.target.closest("[data-no-loader]")) {
-    //     document.getElementById("htmx-loader")?.classList.add("show");
-    //     return; // Stop here! Don't run showLoader()
-    //   }
-      
-    //   // Otherwise, show the full page loader for normal HTMX page navigations
-    //   showLoader();
-    // });
-  // Monitor HTMX Requests (Unified)
+// Monitor HTMX Requests (Unified)
 document.body.addEventListener("htmx:beforeRequest", (e) => {
-  const target = e.target.closest("[data-no-loader]");
-    
-    if (target && target.getAttribute('hx-post')?.includes('contact')) {
-        // FORCE the button to show sending state manually if CSS fails
-        const btn = target.querySelector('.btn-submit');
-        if (btn) btn.classList.add('htmx-request'); 
-        return; 
-    }
-  // Otherwise, show the full page loader for normal navigations
+  // 1. Check if the triggering element (or its parent) has 'data-no-loader'
+  const noLoaderTarget = e.target.closest("[data-no-loader]");
+  
+  if (noLoaderTarget) {
+      // Handle specific logic for the contact button if needed
+      if (noLoaderTarget.getAttribute('hx-post')?.includes('contact')) {
+          const btn = noLoaderTarget.querySelector('.btn-submit');
+          if (btn) btn.classList.add('htmx-request'); 
+      }
+      
+      // IMPORTANT: Return early here to prevent showLoader() from running
+      return; 
+  }
+
+  // 2. If no 'data-no-loader' is found, show the global full-page loader
   showLoader();
 });
 document.body.addEventListener("htmx:afterRequest", (e) => {

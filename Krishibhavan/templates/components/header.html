@@ -49,6 +49,30 @@
                 d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z" />
             </svg> {% trans "Logout" %}
           </a>
+          {% load i18n %}
+      {% get_current_language as LANGUAGE_CODE %}
+      {% get_available_languages as LANGUAGES %}
+      {% get_language_info_list for LANGUAGES as languages %}
+
+      <div class="menu-divider"></div>
+
+      <div class="lang-section-header">
+          <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="#666">
+              <path d="m476-80 182-480h84L924-80h-80l-43-122H603L560-80h-84ZM160-200l-56-56 202-202q-35-35-63.5-80T190-640h84q20 31 39.5 56t44.5 50q51-51 82-107t48-119H80v-80h280v-80h80v80h280v80H568q-17 74-50.5 142.5T432-414l95 95-36 122-111-111-220 208Zm462-124h159l-79-232-80 232Z"/>
+          </svg>
+          <span>{% trans "Language" %}</span>
+      </div>
+      
+      <form action="{% url 'set_language' %}" method="post" class="language-switcher">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button type="submit" name="language" value="en" class="lang-btn {% if LANGUAGE_CODE == 'en' %}active{% endif %}">
+              English
+          </button>
+          <button type="submit" name="language" value="ml" class="lang-btn {% if LANGUAGE_CODE == 'ml' %}active{% endif %}">
+              മലയാളം
+          </button>
+      </form>
         </div>
       </details>
 

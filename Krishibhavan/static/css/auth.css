@@ -63,7 +63,11 @@ a {
 .auth-header svg {
     fill: #bef264;
 }
-
+.auth-input:focus {
+    border-color: #22c55e !important;
+    /* Optional: adding a subtle glow makes it look more modern */
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
 .brand {
     display: flex;
     align-items: center;

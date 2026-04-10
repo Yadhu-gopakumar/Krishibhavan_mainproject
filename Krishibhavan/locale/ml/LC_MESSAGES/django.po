@@ -10,6 +10,9 @@ msgstr ""
 msgid "Farmer"
 msgstr "കർഷകൻ"
 
+msgid "Language"
+msgstr "ഭാഷ"
+
 #: apps/accounts/models.py:15
 msgid "Agricultural Group/SHG"
 msgstr "കൃഷി ഗ്രൂപ്പ് / SHG"
