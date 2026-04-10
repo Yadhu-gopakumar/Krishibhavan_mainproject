@@ -62,17 +62,18 @@
             {% if request.user.role == "sub_officer" %}
             -------
             {% else %}
-            <button class="action-btn-edit" 
-        onclick="openEditModal(
-            '{{ farmer.id }}', 
-            '{{ farmer.user.first_name|escapejs }}', 
-            '{{ farmer.user.last_name|escapejs }}', 
-            '{{ farmer.user.email|escapejs }}',  
-            '{{ farmer.phone }}', 
-            '{{ farmer.age }}', 
-            '{{ farmer.caste }}', 
-            '{{ farmer.address|escapejs }}'
-        )" title="Edit Farmer">
+            <button type="button" 
+    class="edit-farmer-btn" 
+    data-id="{{ farmer.id }}"
+    data-first="{{ farmer.first_name }}"
+    data-last="{{ farmer.last_name }}"
+    data-phone="{{ farmer.phone }}"
+    data-email="{{ farmer.email|default:'' }}"
+    data-age="{{ farmer.age|default:'' }}"
+    data-caste="{{ farmer.caste }}"
+    data-address="{{ farmer.address }}">
+    Edit
+</button>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                 </svg>
@@ -117,18 +118,17 @@
             <button id="confirm-delete-btn"
                 style="flex:1; background:#dc2626; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:600;">Yes,
                 Delete</button>
-            <button onclick="closeDeleteModal()"
+            <button id="close-delete-modal-btn"
                 style="flex:1; background:#f1f5f9; color:#475569; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:600;">Cancel</button>
         </div>
     </div>
 </div>
-
-<script>
-    window.CSRF_TOKEN = "{{ csrf_token }}";
-    window.EXPORT_URL = "{% url 'officer:export-farmers' %}";
-    window.TRANS_EDIT_TITLE = "{% trans 'Edit Farmer Details' %}";
-    window.TRANS_ADD_TITLE = "{% trans 'Register New Farmer' %}";
-    window.TRANS_UPDATE_BTN = "{% trans 'Update Record' %}";
-    window.TRANS_REGISTER_BTN = "{% trans 'Complete Registration' %}";
-</script>
+<div id="js-config" 
+     data-csrf="{{ csrf_token }}"
+     data-export-url="{% url 'officer:export-farmers' %}"
+     data-trans-edit="{% trans 'Edit Farmer Details' %}"
+     data-trans-add="{% trans 'Register New Farmer' %}"
+     data-trans-update="{% trans 'Update Record' %}"
+     data-trans-register="{% trans 'Complete Registration' %}">
+</div>
 <script src="{% static 'js/officer/farmer_management.js' %}"></script>

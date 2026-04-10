@@ -147,7 +147,7 @@
                 </a>
             </div>
 
-            <a href="#" class="sidebar-link mobile-only" onclick="toggleMoreMenu(event)">
+            <a href="#" class="sidebar-link mobile-only" id="more-menu-trigger">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
                     fill="#e3e3e3">
                     <path
@@ -167,8 +167,8 @@
         </nav>
     </aside>
 
-    <div id="more-menu" class="more-menu" onclick="toggleMoreMenu()">
-        <div class="more-sheet" onclick="event.stopPropagation()">
+    <div id="more-menu" class="more-menu" >
+        <div class="more-sheet" id="more-sheet">
             <div class="sheet-handle"></div>
 
             <div class="sheet-grid">
@@ -243,7 +243,7 @@
                 <span>Logout</span>
             </a>
 
-            <button class="sheet-close" onclick="toggleMoreMenu()">Close</button>
+            <button class="sheet-close" id="more-menu-close">Close</button>
         </div>
     </div>
 

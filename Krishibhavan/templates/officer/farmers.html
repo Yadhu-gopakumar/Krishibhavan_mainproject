@@ -4,53 +4,26 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/officer/farmers.css' %}">
 
+<div id="js-config" 
+     data-csrf="{{ csrf_token }}"
+     data-export-url="{% url 'officer:export-farmers' %}"
+     data-trans-edit="{% trans 'Edit Farmer Details' %}"
+     data-trans-add="{% trans 'Register New Farmer' %}"
+     data-trans-update="{% trans 'Update Record' %}"
+     data-trans-register="{% trans 'Complete Registration' %}">
+</div>
+
 {% if messages %}
 <div id="message-container" style="margin-bottom: 1.5rem;">
     {% for message in messages %}
-    <div class="alert alert-{{ message.tags }}" style="
-        padding: 12px 16px;
-        border-radius: 10px;
-        margin-bottom: 8px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 0.9rem;
-        font-weight: 600;
-        animation: slideIn 0.3s ease-out;
-        {% if message.tags == 'success' %}
-            background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
-        {% elif message.tags == 'error' %}
-            background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
-        {% else %}
-            background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
-        {% endif %}
-    ">
-        {% if message.tags == 'success' %}
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-        {% else %}
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-        {% endif %}
-
+    <div class="alert alert-{{ message.tags }}" style="...">
         <span style="flex: 1;">{{ message }}</span>
-
-        <button onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; color: inherit; opacity: 0.5; padding: 4px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <button class="alert-close-btn" style="background: none; border: none; cursor: pointer; color: inherit; opacity: 0.5; padding: 4px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" ...><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
     </div>
     {% endfor %}
 </div>
-
-<script>
-    // Auto-hide messages after 5 seconds
-    setTimeout(() => {
-        const container = document.getElementById('message-container');
-        if (container) {
-            container.style.transition = 'opacity 0.2s ease';
-            container.style.opacity = '0';
-            setTimeout(() => container.remove(), 500);
-        }
-    }, 5000);
-</script>
 {% endif %}
 <div class="page-header">
     <div class="header-top">
@@ -60,7 +33,7 @@
         </div>
         
         <div class="header-actions" style="display: flex; gap: 10px;">
-            <button onclick="openAddModal()"
+            <button  id="open-add-modal-btn"
                 style="background: #2563eb; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M12 5v14M5 12h14" />
@@ -70,7 +43,7 @@
             
             <!-- <a id="export-btn" href="{% url 'officer:export-farmers' %}"
                 style="background: #1e293b; display: flex; align-items: center; gap: 8px; color: white; text-decoration: none; padding: 10px 15px; border-radius: 8px; font-weight: 500;"
-                onclick="updateExportHref(this)">
+               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
                 </svg>
@@ -149,22 +122,21 @@
 
             <div style="grid-column: span 2; display:flex; gap:12px;">
                 <button type="submit" id="submit_btn" style="flex:2; background:#2563eb; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:600;">Complete Registration</button>
-                <button type="button" onclick="document.getElementById('addFarmerModal').style.display='none'" style="flex:1; background:#f1f5f9; color:#475569; border:none; padding:12px; border-radius:8px; cursor:pointer;">Cancel</button>
+                <button type="button"  id="close-farmer-modal-btn" style="flex:1; background:#f1f5f9; color:#475569; border:none; padding:12px; border-radius:8px; cursor:pointer;">Cancel</button>
             </div>
         </form>
     </div>
 </div>
 
-
+<div id="js-config" 
+     data-csrf="{{ csrf_token }}"
+     data-export-url="{% url 'officer:export-farmers' %}"
+     data-trans-edit="{% trans 'Edit Farmer Details' %}"
+     data-trans-add="{% trans 'Register New Farmer' %}"
+     data-trans-update="{% trans 'Update Record' %}"
+     data-trans-register="{% trans 'Complete Registration' %}">
+</div>
 </div>
 
-<script>
-    window.CSRF_TOKEN = "{{ csrf_token }}";
-    window.EXPORT_URL = "{% url 'officer:export-farmers' %}";
-    window.TRANS_EDIT_TITLE = "{% trans 'Edit Farmer Details' %}";
-    window.TRANS_ADD_TITLE = "{% trans 'Register New Farmer' %}";
-    window.TRANS_UPDATE_BTN = "{% trans 'Update Record' %}";
-    window.TRANS_REGISTER_BTN = "{% trans 'Complete Registration' %}";
-</script>
 <script src="{% static 'js/officer/farmer_management.js' %}"></script>
 {% endblock %}
