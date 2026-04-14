@@ -194,4 +194,65 @@
             display: none;
         }
     }
-</style>
+    .cell-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    
+    /* Base button resets */
+    .cell-actions button {
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        border-radius: 8px;
+    }
+    
+    /* Edit Button (Soft Green) */
+    .action-btn-edit {
+        background: #f0fdf4; /* Very light green */
+        color: #166534; /* Dark green text */
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        gap: 6px;
+        border: 1px solid #bbf7d0 !important;
+    }
+    
+    .action-btn-edit:hover {
+        background: #dcfce7;
+        transform: translateY(-1px);
+    }
+    
+    /* PDF/Download Button (Soft Red) */
+    .pdf-btn {
+        background: #fef2f2;
+        color: #991b1b;
+        padding: 8px;
+    }
+    
+    .pdf-btn:hover {
+        background: #fee2e2;
+    }
+    
+    /* Delete Button (Subtle Slate) */
+    .delete-btn {
+        background: transparent;
+        color: #94a3b8;
+        padding: 8px;
+    }
+    
+    .delete-btn:hover {
+        color: #dc2626;
+        background: #fff1f2;
+    }
+    
+    /* Sub-officer Lock Badge */
+    .lock-badge {
+        color: #cbd5e1;
+        padding: 0 10px;
+    }

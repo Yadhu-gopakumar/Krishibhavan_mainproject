@@ -19,123 +19,46 @@
     <div class="alert alert-{{ message.tags }}" style="...">
         <span style="flex: 1;">{{ message }}</span>
         <button class="alert-close-btn" style="background: none; border: none; cursor: pointer; color: inherit; opacity: 0.5; padding: 4px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" ...><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
     </div>
     {% endfor %}
 </div>
 {% endif %}
+
 <div class="page-header">
     <div class="header-top">
         <div>
             <h1 style="margin:0; font-size: 1.5rem; color: #1e293b;">Farmer Management</h1>
             <p style="color: #64748b; margin-top: 4px; font-size: 0.9rem;">Filter and manage agricultural records</p>
         </div>
-        
-        <div class="header-actions" style="display: flex; gap: 10px;">
-            <button  id="open-add-modal-btn"
-                style="background: #2563eb; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 5v14M5 12h14" />
-                </svg>
+        <div class="header-actions">
+            <button id="open-add-modal-btn" style="background: #2563eb; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" /></svg>
                 <span>New Farmer</span>
             </button>
-            
-            <!-- <a id="export-btn" href="{% url 'officer:export-farmers' %}"
-                style="background: #1e293b; display: flex; align-items: center; gap: 8px; color: white; text-decoration: none; padding: 10px 15px; border-radius: 8px; font-weight: 500;"
-               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                </svg>
-                <span>Export</span>
-            </a> -->
         </div>
     </div>
-
-    <div id="filter-form"
-        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-        
-        <div style="position: relative;">
-            <input type="text" name="search" class="search-input" placeholder="Search name or phone..."
-                style="width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px;"
-                hx-get="{% url 'officer:farmer-list' %}" hx-trigger="keyup changed delay:500ms" hx-target="#farmer-results">
-        </div>
-
-        <select name="caste" class="search-input" 
-            style="width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: white;"
-            hx-get="{% url 'officer:farmer-list' %}" hx-target="#farmer-results">
-            <option value="">All Castes</option>
-            {% for c in caste_list %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
-        </select>
     </div>
-</div>
 
 <div id="farmer-results">
     {% include "officer/partials/farmer_cards.html" %}
 </div>
 
-
-<div id="addFarmerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); z-index:1000; align-items:center; justify-content:center;">
-    <div style="background:white; padding:2rem; border-radius:12px; width:95%; max-width:550px; box-shadow:0 20px 25px rgba(0,0,0,0.1);">
-        <h2 style="margin-top:0; font-size:1.5rem; color:#1e293b;">Register New Farmer</h2>
-
-        <form method="POST" action="{% url 'officer:add-farmer' %}" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;" id="form">
-            {% csrf_token %}
-            <input type="hidden" name="farmer_id" id="edit_farmer_id">
-
-            <div>
-                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">First Name</label>
-                <input type="text" name="first_name" required style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px;">
-            </div>
-            <div>
-                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Last Name</label>
-                <input type="text" name="last_name" required style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px;">
-            </div>
-
-            <div style="grid-column: span 2;">
-                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Phone Number (Used for Login ID)</label>
-                <input type="text" name="phone" id="reg_phone" required pattern="[0-9]{10}" placeholder="10-digit mobile" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px;">
-            </div>
-            <div style="grid-column: span 2;">
-                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Email</label>
-                <input type="email" name="email" required style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px;">
-            </div>
-            <div>
-                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Age</label>
-                <input type="number" id="model_age" name="age" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px;">
-            </div>
-
-            <div>
-                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Caste</label>
-                <select name="caste" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px; background:white;">
-                    <option value="General">General</option>
-                    <option value="OBC">OBC</option>
-                    <option value="SC">SC</option>
-                    <option value="ST">ST</option>
-                </select>
-            </div>
-
-            <div style="grid-column: span 2;">
-                <label style="display:block; font-size:0.85rem; font-weight:600; color:#475569; margin-bottom:5px;">Address</label>
-                <textarea name="address" rows="2" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:8px; font-family:inherit;"></textarea>
-            </div>
-
-            <div style="grid-column: span 2; display:flex; gap:12px;">
-                <button type="submit" id="submit_btn" style="flex:2; background:#2563eb; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:600;">Complete Registration</button>
-                <button type="button"  id="close-farmer-modal-btn" style="flex:1; background:#f1f5f9; color:#475569; border:none; padding:12px; border-radius:8px; cursor:pointer;">Cancel</button>
-            </div>
-        </form>
+<div id="addFarmerModal" style="display:none; position:fixed; ...">
     </div>
-</div>
 
-<div id="js-config" 
-     data-csrf="{{ csrf_token }}"
-     data-export-url="{% url 'officer:export-farmers' %}"
-     data-trans-edit="{% trans 'Edit Farmer Details' %}"
-     data-trans-add="{% trans 'Register New Farmer' %}"
-     data-trans-update="{% trans 'Update Record' %}"
-     data-trans-register="{% trans 'Complete Registration' %}">
-</div>
+<div id="deleteConfirmModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index:2000; align-items:center; justify-content:center;">
+    <div style="background:white; padding:2rem; border-radius:12px; width:95%; max-width:400px; text-align:center;">
+        <h2 style="margin:0 0 0.5rem; font-size:1.25rem; color:#1e293b;">Confirm Deletion</h2>
+        <p style="color:#64748b; font-size:0.9rem; margin-bottom:1.5rem;">
+            Are you sure you want to delete <strong id="delete-farmer-name"></strong>?
+        </p>
+        <div style="display:flex; gap:12px;">
+            <button id="confirm-delete-btn" style="flex:1; background:#dc2626; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer;">Yes, Delete</button>
+            <button id="close-delete-modal-btn" style="flex:1; background:#f1f5f9; color:#475569; border:none; padding:12px; border-radius:8px; cursor:pointer;">Cancel</button>
+        </div>
+    </div>
 </div>
 
 <script src="{% static 'js/officer/farmer_management.js' %}"></script>

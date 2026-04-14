@@ -1030,26 +1030,28 @@ def officer_plot_modal(request, farmer_id):
         "plots": plots,
         "farmer_id": farmer_id
     })
+from django.shortcuts import render
+from django.urls import reverse
+from django.http import HttpResponse
+from django.shortcuts import render
+from django.utils.translation import gettext as _
+from django.urls import reverse
 
 def download_form_check(request, farmer_id):
-    plots = FarmerPlot.objects.filter(farmer_id=farmer_id)
-    count = plots.count()
+    plots = FarmerPlot.objects.filter(farmer_id=farmer_id) # Ensure field name is correct
+    
+    if not plots.exists():
+        return render(request, "officer/partials/officer_error_modal.html", {
+            "message": "This farmer has no plots added!"
+        })
 
-    if count == 0:
-        return HttpResponse('<script>alert("This farmer has no plots added!");</script>')
-
-    if count == 1:
-        # If 1 plot, we return a tiny script that opens the PDF download automatically 
-        # without navigating away from the current page!
-        download_url = f"{reverse('farmer:application_form_pdf')}?farmer_id={farmer_id}&plot_id={plots.first().id}"
-        return HttpResponse(f'<script>window.open("{download_url}", "_blank");</script>')
-
-    # If > 1 plot, inject the modal HTML into the current page
+    # If you have logic here that uses 'reverse', update it:
+    # download_url = reverse('direct_pdf_download') + f"?farmer_id={farmer_id}..."
+    
     return render(request, "officer/partials/officer_plot_modal.html", {
         "plots": plots,
         "farmer_id": farmer_id
     })
-
 # Inside views.py
 @login_required
 def chat_queries_list(request):

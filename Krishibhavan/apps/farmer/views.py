@@ -126,62 +126,69 @@ def application_form(request):
         },
     )
 
+from django.utils import translation
+from django.utils import translation
+from django.shortcuts import get_object_or_404
+from django.template.loader import render_to_string
+from django.http import HttpResponse
+from datetime import date
+from weasyprint import HTML
+
 def application_form_pdf(request):
-    # Fetch both parameters
+    # 1. Force Malayalam for the PDF content
+    translation.activate('ml')
+    
     selected_plot_id = request.GET.get('plot_id')
     farmer_id = request.GET.get('farmer_id')
 
-    if farmer_id:
-        # Officer side logic
-        profile = get_object_or_404(FarmerProfile, user_id=farmer_id)
-        
-        # If downloading directly from the list, grab their first plot
-        if not selected_plot_id:
-            selected_plot = FarmerPlot.objects.filter(farmer_id=farmer_id).first()
-            if not selected_plot:
-                return HttpResponse("This farmer has no plots added.", status=400)
-        else:
-            selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer_id=farmer_id)
+    try:
+        if farmer_id:
+            # --- OFFICER LOGIC ---
+            profile = FarmerProfile.objects.get(user_id=farmer_id)
             
-    else:
-        # Farmer side logic
-        profile = get_object_or_404(FarmerProfile, user=request.user)
-        if not selected_plot_id:
-            return HttpResponse("Plot not selected", status=400)
-        selected_plot = get_object_or_404(FarmerPlot, id=selected_plot_id, farmer=request.user)
+            # Ensure a barcode exists on the fly if it was missing
+            if not profile.barcode_image:
+                profile.generate_barcode(save_to_db=True)
+                profile.refresh_from_db()
+
+            if not selected_plot_id:
+                selected_plot = FarmerPlot.objects.filter(farmer__user_id=farmer_id).first()
+            else:
+                # Standard lookup: plot ID + owner's user ID
+                selected_plot = FarmerPlot.objects.get(id=selected_plot_id, farmer__user_id=farmer_id)
+        
+        else:
+            # --- FARMER LOGIC ---
+            profile = FarmerProfile.objects.get(user=request.user)
+            selected_plot = FarmerPlot.objects.get(id=selected_plot_id, farmer__user=request.user)
+            
+    except (FarmerProfile.DoesNotExist, FarmerPlot.DoesNotExist) as e:
+        return HttpResponse(f"Data Error: {str(e)}", status=404)
+
+    # 2. Use the Model Properties (Clean & Simple)
+    # No need to manually decrypt or mask here—the model handles it!
+    context = {
+        "profile": profile,
+        "today": date.today(),
+        "selected_plot": selected_plot,
+        "masked_account": profile.masked_account,  # Uses your model property
+        "decrypted_ifsc": profile.decrypted_ifsc, # (Ensure this is in your model)
+        "request": request,
+        "barcode_path": profile.barcode_safe_path, # Uses absolute path for WeasyPrint
+    }
+
+    # 3. Generate PDF
+    html_string = render_to_string("pages/application_form.html", context)
     
-    raw_account = decrypt_data(profile.account_no)
-    decrypted_ifsc = decrypt_data(profile.ifsc_code) or ""
-
-    barcode_path = ""
-    if profile.barcode_image:
-        barcode_path = 'file://' + profile.barcode_image.path
-
-    if raw_account and len(raw_account) > 4:
-        masked_account = "*" * (len(raw_account) - 4) + raw_account[-4:]
-    else:
-        masked_account = raw_account or ""
-
-    html_string = render_to_string(
-        "pages/application_form.html",
-        {
-            "profile": profile,
-            "today": date.today(),
-            "selected_plot": selected_plot,
-            "masked_account": raw_account, # You might want to pass masked_account here if you want it masked in the PDF
-            "decrypted_ifsc": decrypted_ifsc,
-            "request": request,
-            "barcode_path": barcode_path,
-        }
-    )
-
+    # base_url helps WeasyPrint find CSS/Images if you use relative paths
     pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
 
+    # 4. Return Response
     response = HttpResponse(pdf, content_type="application/pdf")
-    response["Content-Disposition"] = f"attachment; filename=application_form_{profile.user.username}.pdf"
+    # Using 'inline' lets them view it in the browser; 'attachment' forces download
+    response["Content-Disposition"] = f"inline; filename=application_form_{profile.user.username}.pdf"
 
     return response
-
 
 @login_required
 def application_form_2(request):

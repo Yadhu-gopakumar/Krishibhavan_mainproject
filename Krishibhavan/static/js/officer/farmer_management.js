@@ -7,14 +7,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const submitBtn = document.getElementById('submit_btn');
     const phoneInput = document.getElementById('reg_phone');
 
-    // --- 2. MESSAGE AUTO-HIDE ---
+    // --- ALERTS ---
     const messageContainer = document.getElementById('message-container');
     if (messageContainer) {
+        // Auto-hide
         setTimeout(() => {
             messageContainer.style.transition = 'opacity 0.5s ease';
             messageContainer.style.opacity = '0';
             setTimeout(() => messageContainer.remove(), 500);
         }, 5000);
+        // Manual Close
+        messageContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('.alert-close-btn');
+            if (btn) btn.parentElement.remove();
+        });
     }
 
     // --- 3. MODAL CONTROLS ---
@@ -107,4 +113,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const params = new URLSearchParams({ search, caste });
         this.href = `${config?.exportUrl}?${params.toString()}`;
     });
+
+// --- DYNAMIC FORM TYPE SWITCHING ---
+document.addEventListener('change', (e) => {
+    if (e.target.classList.contains('form-type-radio')) {
+        const selectedForm = e.target.value; // 'form1' or 'form2'
+        const links = document.querySelectorAll('.plot-link');
+        
+        links.forEach(link => {
+            // Swap the href based on the radio selection
+            link.href = (selectedForm === 'form1') ? link.dataset.form1 : link.dataset.form2;
+        });
+    }
+});
+
+// Close modal on plot click or cancel
+document.addEventListener('click', (e) => {
+    if (e.target.closest('.plot-link') || e.target.closest('#close-plot-modal-btn')) {
+        document.getElementById('officer-plot-modal')?.remove();
+    }
+});
 });

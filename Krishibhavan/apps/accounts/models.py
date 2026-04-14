@@ -47,75 +47,67 @@ class FarmerProfile(models.Model):
     account_no = models.CharField(max_length=100, null=True, blank=True)
     barcode_image = models.ImageField(upload_to='barcodes/', blank=True, null=True)
 
-    def save(self, *args, **kwargs):
-        if not self.barcode_image and self.phone:
-            barcode_data = str(self.phone)
+
+    def generate_barcode(self, save_to_db=True):
+        """Generates a barcode image based on the phone number."""
+        if not self.phone:
+            return False
+        try:
             COD128 = barcode.get_barcode_class('code128')
             rv = BytesIO()
-
             options = {
                 'module_width': 0.2,
                 'module_height': 7.0,
                 'quiet_zone': 1.5,
                 'write_text': False,
             }
-
-            code = COD128(barcode_data, writer=ImageWriter())
+            code = COD128(str(self.phone), writer=ImageWriter())
             code.write(rv, options=options)
+            rv.seek(0)
 
             filename = f'barcode_{self.user.username}.png'
-            self.barcode_image.save(filename, File(rv), save=False)
-
-        super().save(*args, **kwargs)
+            # save=False prevents the save() method from calling itself
+            self.barcode_image.save(filename, File(rv), save=save_to_db)
+            return True
+        except Exception as e:
+            print(f"Barcode generation failed: {e}")
+            return False
 
     def save(self, *args, **kwargs):
-        if not self.barcode_image and self.phone:
-            try:
-                barcode_data = str(self.phone)
-                COD128 = barcode.get_barcode_class('code128')
-                rv = BytesIO()
-
-                options = {
-                    'module_width': 0.2,
-                    'module_height': 7.0,
-                    'quiet_zone': 1.5,
-                    'write_text': False,
-                }
-
-                # Use the ImageWriter we just uncommented
-                code = COD128(barcode_data, writer=ImageWriter())
-                code.write(rv, options=options)
-                
-                # Rewind the buffer to the beginning so Django can read it
-                rv.seek(0)
-
-                filename = f'barcode_{self.user.username}.png'
-                # Use save=False here to prevent an infinite recursion loop
-                self.barcode_image.save(filename, File(rv), save=False)
-            except Exception as e:
-                print(f"Barcode generation failed: {e}")
-
+        # 1. Save the basic data first
         super().save(*args, **kwargs)
+        
+        # 2. If barcode is missing, generate it now
+        # We call it with save_to_db=True here because it's the final step
+        if not self.barcode_image and self.phone:
+            self.generate_barcode(save_to_db=True)
 
     @property
-    def barcode_safe(self):
-        """Safe access to barcode image to prevent FileNotFoundError."""
-        import os
-        try:
-            if self.barcode_image and os.path.exists(self.barcode_image.path):
-                return self.barcode_image.url
-        except (ValueError, FileNotFoundError):
-            pass
+    def barcode_safe_path(self):
+        """Returns absolute path for WeasyPrint PDF generation."""
+        if self.barcode_image and os.path.exists(self.barcode_image.path):
+            return self.barcode_image.path
         return None
 
     @property
+    def decrypted_account(self):
+        """Helper to get the actual account number for processing."""
+        try:
+            from apps.utils.encryption import decrypt_data # Local import to avoid circulars
+            return decrypt_data(self.account_no)
+        except:
+            return "Decryption Error"
+
+    @property
     def masked_account(self):
-        if self.account_no and len(self.account_no) > 4:
-            return f"****{self.account_no[-4:]}"
-        return self.account_no
+        """Masks the account number: ****5678"""
+        acc = self.decrypted_account
+        if acc and len(acc) > 4:
+            return f"****{acc[-4:]}"
+        return acc
 
     def __str__(self):
-        return self.user.username
+        return f"{self.user.username} - {self.phone}"
 
 
 class FarmerUser(User):
