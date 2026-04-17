@@ -377,6 +377,77 @@ def delete_work_diary_entry(request, entry_id):
 
 from django.db.models import Q
 
+# @login_required
+# def group_list(request):
+#     groups = FarmerProfile.objects.select_related("user").filter(user__role="group").order_by("-user__date_joined")
+#     query = request.GET.get('search', '').strip()
+
+#     if query:
+#         groups = groups.filter(
+#             Q(user__first_name__icontains=query) |
+#             Q(phone__icontains=query) |
+#             Q(address__icontains=query)
+#         )
+
+#     # CHECK FOR HTMX REQUEST
+#     if request.headers.get('HX-Request'):
+#         return render(request, "officer/partials/group_table.html", {"groups": groups})
+
+#     return render(request, "officer/groups.html", {"groups": groups})
+
+# @login_required
+# def manage_group(request):
+#     if request.method == "POST":
+#         group_id = request.POST.get('group_id')
+#         group_name = request.POST.get('group_name')
+#         phone = request.POST.get('phone')
+#         address = request.POST.get('address')
+
+#         if group_id:
+#             # --- EDIT MODE ---
+#             profile = get_object_or_404(FarmerProfile, id=group_id)
+#             user = profile.user
+#             user.first_name = group_name  # Using first_name to store Group Name
+#             user.username = phone         # Sync username with phone
+#             user.save()
+
+#             profile.phone = phone
+#             profile.address = address
+#             profile.save()
+#         else:
+#             # --- ADD MODE ---
+#             if User.objects.filter(username=phone).exists():
+#                 messages.error(request, "This phone number is already registered.")
+#             else:
+#                 user = User.objects.create_user(
+#                     username=phone,
+#                     password=phone,
+#                     first_name=group_name,
+#                     role="group"
+#                 )
+#                 FarmerProfile.objects.create(user=user, phone=phone, address=address)
+#                 messages.success(request, f"New group '{group_name}' registered.")
+
+#         return redirect('officer:group-list')
+
+# @require_POST
+# @login_required
+# def delete_group(request, group_id):
+#     profile = get_object_or_404(FarmerProfile, id=group_id)
+#     profile.user.delete() # CASCADE deletes the profile
+    
+#     # Fetch updated list for HTMX swap
+#     groups = FarmerProfile.objects.select_related("user").filter(user__role="group")
+#     return render(request, "officer/partials/group_table.html", {"groups": groups})
+
+import json
+import re
+from django.db import transaction
+from django.http import HttpResponse
+from django.template.loader import render_to_string
+from django.shortcuts import render, get_object_or_404
+from apps.accounts.utils import encrypt_data
+
 @login_required
 def group_list(request):
     groups = FarmerProfile.objects.select_related("user").filter(user__role="group").order_by("-user__date_joined")
@@ -389,7 +460,6 @@ def group_list(request):
             Q(address__icontains=query)
         )
 
-    # CHECK FOR HTMX REQUEST
     if request.headers.get('HX-Request'):
         return render(request, "officer/partials/group_table.html", {"groups": groups})
 
@@ -399,46 +469,106 @@ def group_list(request):
 def manage_group(request):
     if request.method == "POST":
         group_id = request.POST.get('group_id')
-        group_name = request.POST.get('group_name')
-        phone = request.POST.get('phone')
-        address = request.POST.get('address')
+        group_name = request.POST.get('group_name', '').strip()
+        phone = request.POST.get('phone', '').strip()
+        address = request.POST.get('address', '').strip()
+        
+        # Bank Details
+        bank_name = request.POST.get('bank_name')
+        branch = request.POST.get('branch')
+        acc_no = request.POST.get('account_no')
+        ifsc = request.POST.get('ifsc_code')
 
-        if group_id:
-            # --- EDIT MODE ---
-            profile = get_object_or_404(FarmerProfile, id=group_id)
-            user = profile.user
-            user.first_name = group_name  # Using first_name to store Group Name
-            user.username = phone         # Sync username with phone
-            user.save()
+        # Basic Validation
+        if not re.match(r"^[0-9]{10}$", phone):
+            return htmx_message(request, "danger", "Enter a valid 10-digit phone number.")
 
-            profile.phone = phone
-            profile.address = address
-            profile.save()
-        else:
-            # --- ADD MODE ---
-            if User.objects.filter(username=phone).exists():
-                messages.error(request, "This phone number is already registered.")
-            else:
-                user = User.objects.create_user(
-                    username=phone,
-                    password=phone,
-                    first_name=group_name,
-                    role="group"
-                )
-                FarmerProfile.objects.create(user=user, phone=phone, address=address)
-                messages.success(request, f"New group '{group_name}' registered.")
+        try:
+            with transaction.atomic():
+                if group_id:
+                    # --- EDIT MODE ---
+                    profile = get_object_or_404(FarmerProfile, id=group_id)
+                    user = profile.user
+                    user.first_name = group_name
+                    user.username = phone
+                    user.save()
 
-        return redirect('officer:group-list')
+                    profile.phone = phone
+                    profile.address = address
+                    profile.bank_name = bank_name
+                    profile.branch = branch
+                    # Only re-encrypt if the field is provided in the form
+                    if acc_no: profile.account_no = encrypt_data(acc_no)
+                    if ifsc: profile.ifsc_code = encrypt_data(ifsc.upper())
+                    profile.save()
+                    msg = f"Group '{group_name}' updated successfully."
+                
+                else:
+                    # --- ADD MODE ---
+                    if User.objects.filter(username=phone).exists():
+                        return htmx_message(request, "danger", "This phone number is already registered.")
+
+                    # Auto-PIN: First 4 digits of phone
+                    pin = phone[:4]
+
+                    user = User.objects.create_user(
+                        username=phone,
+                        password=pin,
+                        first_name=group_name,
+                        role="group"
+                    )
+                    
+                    FarmerProfile.objects.create(
+                        user=user,
+                        phone=phone,
+                        address=address,
+                        bank_name=bank_name,
+                        branch=branch,
+                        account_no=encrypt_data(acc_no) if acc_no else None,
+                        ifsc_code=encrypt_data(ifsc.upper()) if ifsc else None
+                    )
+                    msg = f"New group '{group_name}' registered. Login PIN: {pin}"
+
+            # --- SUCCESS RESPONSE FOR HTMX ---
+            groups = FarmerProfile.objects.select_related("user").filter(user__role="group").order_by("-user__date_joined")
+            
+            # Combine the updated table and the message partial
+            html = render_to_string("officer/partials/group_table.html", {"groups": groups}, request=request)
+            msg_html = render_to_string("officer/partials/messages.html", {
+                "message_type": "success", 
+                "message_text": msg
+            }, request=request)
+            
+            return HttpResponse(html + msg_html)
+
+        except Exception as e:
+            return htmx_message(request, "danger", f"Server Error: {str(e)}")
+
+    return redirect('officer:group-list')
 
 @require_POST
 @login_required
 def delete_group(request, group_id):
     profile = get_object_or_404(FarmerProfile, id=group_id)
-    profile.user.delete() # CASCADE deletes the profile
+    group_name = profile.user.first_name
+    profile.user.delete() 
     
-    # Fetch updated list for HTMX swap
     groups = FarmerProfile.objects.select_related("user").filter(user__role="group")
-    return render(request, "officer/partials/group_table.html", {"groups": groups})
+    
+    html = render_to_string("officer/partials/group_table.html", {"groups": groups}, request=request)
+    msg_html = render_to_string("officer/partials/messages.html", {
+        "message_type": "info", 
+        "message_text": f"Group '{group_name}' deleted."
+    }, request=request)
+    
+    return HttpResponse(html + msg_html)
+
+# --- HELPER FOR HTMX ERRORS ---
+def htmx_message(request, type, text):
+    return render(request, "officer/partials/messages.html", {
+        "message_type": type,
+        "message_text": text
+    })
 
 @login_required
 def manage_scheme(request, pk=None):
@@ -584,7 +714,7 @@ def export_scheme_farmers_excel(request, pk):
         top=Side(style='thin'), bottom=Side(style='thin')
     )
 
-    # --- 2. OFFICIAL TOP HEADER (Rows 1-4) ---
+    # --- 2. OFFICIAL TOP HEADER ---
     ws.merge_cells('A1:O1')
     ws['A1'] = "Appendix II"
     ws['A1'].font = title_font_bold
@@ -605,7 +735,7 @@ def export_scheme_farmers_excel(request, pk):
     ws['A4'].font = header_font_bold
     ws['A4'].alignment = center_align
 
-    # --- 3. TABLE HEADERS (Row 5) ---
+    # --- 3. TABLE HEADERS (Row 5 & 6) ---
     headers = [
         'SL NO', 'NAME AND ADDRESS OF FARMERS', 'Area in cent', 'Survey NO', 
         'Seed cost', 'Cost of FYM', 'Cost of pandal', 'Cultural Operations', 
@@ -618,7 +748,6 @@ def export_scheme_farmers_excel(request, pk):
         cell.alignment = center_align
         cell.border = border_style
 
-    # --- 4. COLUMN NUMBERS (Row 6) ---
     col_numbers = [i for i in range(1, 16)]
     ws.append(col_numbers) 
     for cell in ws[6]:
@@ -629,13 +758,12 @@ def export_scheme_farmers_excel(request, pk):
     # Initialize totals
     t_seed = t_fym = t_pandal = t_cultural = t_cost = t_p_sub = t_np_sub = t_total_sub = 0
 
-    # --- 5. DATA ROWS (Row 7 onwards) ---
+    # --- 4. DATA ROWS ---
     for idx, en in enumerate(enrollments, start=1):
         user = en.farmer
         profile = getattr(user, 'farmerprofile', None)
         plot = user.farmerplot_set.first() 
         
-        # Accumulate totals
         t_seed += en.seed_cost
         t_fym += en.fym_cost
         t_pandal += en.pandal_cost
@@ -645,7 +773,6 @@ def export_scheme_farmers_excel(request, pk):
         t_np_sub += en.non_pandal_subsidy
         t_total_sub += en.total_subsidy
 
-        # Decryption with Safety
         try:
             u_account = decrypt_data(profile.account_no) if profile and profile.account_no else ""
             u_ifsc = decrypt_data(profile.ifsc_code) if profile and profile.ifsc_code else ""
@@ -655,59 +782,195 @@ def export_scheme_farmers_excel(request, pk):
 
         u_name = user.get_full_name() or user.username or ""
         u_address = getattr(profile, 'address', "") or ""
-        name_addr = f"{u_name}\n{u_address}"
+        name_addr = f"{u_name.upper()}\n{u_address}"
 
         row_data = [
-            idx, name_addr.upper(), getattr(plot, 'area', 0) or 0, getattr(plot, 'survey_number', "") or "",
+            idx, name_addr, getattr(plot, 'area', 0), getattr(plot, 'survey_number', ""),
             en.seed_cost, en.fym_cost, en.pandal_cost, en.cultural_ops, en.total_cost,
             en.pandal_subsidy, en.non_pandal_subsidy, en.total_subsidy,
-            f" {u_account}", f"{getattr(profile, 'bank_name', '')}\n{getattr(profile, 'branch', '')}".upper(), str(u_ifsc).upper()
+            str(u_account), # Stringified for formatting below
+            f"{getattr(profile, 'bank_name', '')}\n{getattr(profile, 'branch', '')}".upper(), 
+            str(u_ifsc).upper()
         ]
         
         ws.append(row_data)
-        for cell in ws[ws.max_row]:
+        curr_row = ws.max_row
+        for i, cell in enumerate(ws[curr_row], 1):
             cell.border = border_style
             cell.alignment = center_align
+            # Force Account No (Column 13) to be Text to avoid scientific notation
+            if i == 13:
+                cell.number_format = '@'
 
-    # --- 6. ADD TOTALS ROW ---
-    total_row = [
-        "", "TOTAL", "", "",  # Totals in Name column (Index 2), Area and Survey empty
-        t_seed, t_fym, t_pandal, t_cultural, t_cost, 
-        t_p_sub, t_np_sub, t_total_sub, 
-        "", "", "" # Account, Bank, IFSC empty
-    ]
+    # --- 5. TOTALS ROW ---
+    total_row = ["", "TOTAL", "", "", t_seed, t_fym, t_pandal, t_cultural, t_cost, t_p_sub, t_np_sub, t_total_sub, "", "", ""]
     ws.append(total_row)
-    
-    # Style the Total Row
     for cell in ws[ws.max_row]:
         cell.font = header_font_bold
         cell.border = border_style
         cell.alignment = center_align
 
-    # --- 7. AUTO-ADJUST WIDTHS ---
-    for i, col in enumerate(ws.columns, 1):
-        column_letter = get_column_letter(i)
-        max_length = 0
-        for cell in col:
-            if cell.row <= 4: continue 
-            try:
-                if cell.value:
-                    lines = str(cell.value).split('\n')
-                    length = max(len(line) for line in lines)
-                    if length > max_length: max_length = length
-            except: pass
-        
-        if i == 2: 
-            ws.column_dimensions[column_letter].width = 35
-        elif i == 14: 
-            ws.column_dimensions[column_letter].width = 25
-        else:
-            ws.column_dimensions[column_letter].width = max_length + 4 if max_length > 5 else 10
+    # --- 6. AUTO-ADJUST & PRINT SETUP ---
+    ws.column_dimensions['B'].width = 40 # Name and Address needs space
+    ws.column_dimensions['M'].width = 20 # Account No
+    ws.column_dimensions['N'].width = 30 # Bank/Branch
+    
+    # Print Setup (Landscape, Fit to 1 page wide)
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0 # Automatic height
 
     response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-    response['Content-Disposition'] = f'attachment; filename="Appendix_II_{scheme.pk}.xlsx"'
+    response['Content-Disposition'] = f'attachment; filename="Appendix_II_Scheme_{scheme.pk}.xlsx"'
     wb.save(response)
     return response
+
+
+# @login_required
+# def export_scheme_farmers_excel(request, pk):
+#     scheme = get_object_or_404(Scheme, pk=pk)
+#     enrollments = EnrollmentDetail.objects.filter(scheme=scheme).select_related(
+#         'farmer', 'farmer__farmerprofile'
+#     ).prefetch_related('farmer__farmerplot_set')
+
+#     wb = openpyxl.Workbook()
+#     ws = wb.active
+#     ws.title = "Appendix_II_Report"
+
+#     # --- 1. STYLES ---
+#     title_font_bold = Font(name='Arial', size=11, bold=True)
+#     normal_font = Font(name='Arial', size=10)
+#     header_font_bold = Font(name='Arial', size=10, bold=True)
+#     center_align = Alignment(horizontal="center", vertical="center", wrap_text=True)
+#     border_style = Border(
+#         left=Side(style='thin'), right=Side(style='thin'), 
+#         top=Side(style='thin'), bottom=Side(style='thin')
+#     )
+
+#     # --- 2. OFFICIAL TOP HEADER (Rows 1-4) ---
+#     ws.merge_cells('A1:O1')
+#     ws['A1'] = "Appendix II"
+#     ws['A1'].font = title_font_bold
+#     ws['A1'].alignment = Alignment(horizontal="right")
+
+#     ws.merge_cells('A2:O2')
+#     ws['A2'] = "FORMAT FOR SUBMITTING CLAIMS TO THE ASSISTANT DIRECTORS OF AGRICULTURE BY AGRICULTURAL OFFICERS"
+#     ws['A2'].font = title_font_bold
+#     ws['A2'].alignment = center_align
+
+#     ws.merge_cells('A3:O3')
+#     ws['A3'] = "Name of the Krishi Bhavan : Nedumkunnam           Name of the Block : Vazhoor                                     Name of the District: Kottayam"
+#     ws['A3'].font = header_font_bold
+#     ws['A3'].alignment = center_align
+
+#     ws.merge_cells('A4:O4')
+#     ws['A4'] = f"NAME OF THE SCHEME: {scheme.title.upper()} – 2022-23"
+#     ws['A4'].font = header_font_bold
+#     ws['A4'].alignment = center_align
+
+#     # --- 3. TABLE HEADERS (Row 5) ---
+#     headers = [
+#         'SL NO', 'NAME AND ADDRESS OF FARMERS', 'Area in cent', 'Survey NO', 
+#         'Seed cost', 'Cost of FYM', 'Cost of pandal', 'Cultural Operations', 
+#         'Total cost', 'Pandal subsidy', 'Non pandal subsidy', 'Total Subsidy', 
+#         'Account No', 'Bank and Branch', 'IFS Code'
+#     ]
+#     ws.append(headers) 
+#     for cell in ws[5]:
+#         cell.font = header_font_bold
+#         cell.alignment = center_align
+#         cell.border = border_style
+
+#     # --- 4. COLUMN NUMBERS (Row 6) ---
+#     col_numbers = [i for i in range(1, 16)]
+#     ws.append(col_numbers) 
+#     for cell in ws[6]:
+#         cell.font = normal_font
+#         cell.alignment = center_align
+#         cell.border = border_style
+
+#     # Initialize totals
+#     t_seed = t_fym = t_pandal = t_cultural = t_cost = t_p_sub = t_np_sub = t_total_sub = 0
+
+#     # --- 5. DATA ROWS (Row 7 onwards) ---
+#     for idx, en in enumerate(enrollments, start=1):
+#         user = en.farmer
+#         profile = getattr(user, 'farmerprofile', None)
+#         plot = user.farmerplot_set.first() 
+        
+#         # Accumulate totals
+#         t_seed += en.seed_cost
+#         t_fym += en.fym_cost
+#         t_pandal += en.pandal_cost
+#         t_cultural += en.cultural_ops
+#         t_cost += en.total_cost
+#         t_p_sub += en.pandal_subsidy
+#         t_np_sub += en.non_pandal_subsidy
+#         t_total_sub += en.total_subsidy
+
+#         # Decryption with Safety
+#         try:
+#             u_account = decrypt_data(profile.account_no) if profile and profile.account_no else ""
+#             u_ifsc = decrypt_data(profile.ifsc_code) if profile and profile.ifsc_code else ""
+#         except Exception:
+#             u_account = getattr(profile, 'account_no', "")
+#             u_ifsc = getattr(profile, 'ifsc_code', "")
+
+#         u_name = user.get_full_name() or user.username or ""
+#         u_address = getattr(profile, 'address', "") or ""
+#         name_addr = f"{u_name}\n{u_address}"
+
+#         row_data = [
+#             idx, name_addr.upper(), getattr(plot, 'area', 0) or 0, getattr(plot, 'survey_number', "") or "",
+#             en.seed_cost, en.fym_cost, en.pandal_cost, en.cultural_ops, en.total_cost,
+#             en.pandal_subsidy, en.non_pandal_subsidy, en.total_subsidy,
+#             f" {u_account}", f"{getattr(profile, 'bank_name', '')}\n{getattr(profile, 'branch', '')}".upper(), str(u_ifsc).upper()
+#         ]
+        
+#         ws.append(row_data)
+#         for cell in ws[ws.max_row]:
+#             cell.border = border_style
+#             cell.alignment = center_align
+
+#     # --- 6. ADD TOTALS ROW ---
+#     total_row = [
+#         "", "TOTAL", "", "",  # Totals in Name column (Index 2), Area and Survey empty
+#         t_seed, t_fym, t_pandal, t_cultural, t_cost, 
+#         t_p_sub, t_np_sub, t_total_sub, 
+#         "", "", "" # Account, Bank, IFSC empty
+#     ]
+#     ws.append(total_row)
+    
+#     # Style the Total Row
+#     for cell in ws[ws.max_row]:
+#         cell.font = header_font_bold
+#         cell.border = border_style
+#         cell.alignment = center_align
+
+#     # --- 7. AUTO-ADJUST WIDTHS ---
+#     for i, col in enumerate(ws.columns, 1):
+#         column_letter = get_column_letter(i)
+#         max_length = 0
+#         for cell in col:
+#             if cell.row <= 4: continue 
+#             try:
+#                 if cell.value:
+#                     lines = str(cell.value).split('\n')
+#                     length = max(len(line) for line in lines)
+#                     if length > max_length: max_length = length
+#             except: pass
+        
+#         if i == 2: 
+#             ws.column_dimensions[column_letter].width = 35
+#         elif i == 14: 
+#             ws.column_dimensions[column_letter].width = 25
+#         else:
+#             ws.column_dimensions[column_letter].width = max_length + 4 if max_length > 5 else 10
+
+#     response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+#     response['Content-Disposition'] = f'attachment; filename="Appendix_II_{scheme.pk}.xlsx"'
+#     wb.save(response)
+#     return response
 
 @login_required
 def remove_farmer_from_scheme(request, scheme_id, farmer_id):
@@ -919,56 +1182,151 @@ def schedule_visit_view(request):
         "monthly_visits": monthly_visits, # This is now a Page object
     })
 
+# @login_required
+# def add_farmer(request):
+#     if request.method == "POST":
+#         farmer_id = request.POST.get('farmer_id')
+#         first_name = request.POST.get('first_name')
+#         last_name = request.POST.get('last_name')
+#         email = request.POST.get('email') 
+#         phone = request.POST.get('phone') 
+
+#         if farmer_id:
+#             # --- EDIT MODE ---
+#             farmer = FarmerProfile.objects.get(id=farmer_id)
+#             user = farmer.user
+#             user.first_name = first_name
+#             user.last_name = last_name
+#             user.email = email  
+#             user.username = phone 
+#             user.save()
+
+#             farmer.phone = phone
+#             farmer.age = request.POST.get('age')
+#             farmer.caste = request.POST.get('caste')
+#             farmer.address = request.POST.get('address')
+#             farmer.save()
+#             messages.success(request, "Farmer updated successfully.")
+        
+#         else:
+#             # --- ADD MODE ---
+#             # Check if a user with this phone already exists to avoid errors
+#             if User.objects.filter(username=phone).exists():
+#                 messages.error(request, "A farmer with this phone number is already registered.")
+#                 return redirect('officer:farmer-list')
+
+#             user = User.objects.create_user(
+#                 username=phone,
+#                 password=phone, 
+#                 first_name=first_name,
+#                 last_name=last_name,
+#                 email=email, 
+#                 role='farmer'
+#             )
+#             FarmerProfile.objects.create(
+#                 user=user, 
+#                 phone=phone, 
+#                 age=request.POST.get('age') or None, 
+#                 caste=request.POST.get('caste'), 
+#                 address=request.POST.get('address')
+#             )
+
+#         return redirect('officer:farmer-list')
+
+from apps.accounts.utils import encrypt_data # Assuming this exists based on your model
+
 @login_required
 def add_farmer(request):
     if request.method == "POST":
         farmer_id = request.POST.get('farmer_id')
-        first_name = request.POST.get('first_name')
-        last_name = request.POST.get('last_name')
-        email = request.POST.get('email') 
-        phone = request.POST.get('phone') 
-
-        if farmer_id:
-            # --- EDIT MODE ---
-            farmer = FarmerProfile.objects.get(id=farmer_id)
-            user = farmer.user
-            user.first_name = first_name
-            user.last_name = last_name
-            user.email = email  
-            user.username = phone 
-            user.save()
-
-            farmer.phone = phone
-            farmer.age = request.POST.get('age')
-            farmer.caste = request.POST.get('caste')
-            farmer.address = request.POST.get('address')
-            farmer.save()
-            messages.success(request, "Farmer updated successfully.")
+        phone = request.POST.get('phone')
         
-        else:
-            # --- ADD MODE ---
-            # Check if a user with this phone already exists to avoid errors
-            if User.objects.filter(username=phone).exists():
-                messages.error(request, "A farmer with this phone number is already registered.")
-                return redirect('officer:farmer-list')
+        # Validation: Phone must be 10 digits
+        if not phone or len(phone) < 10:
+            return render_to_string_partial_msg(request, "danger", "Invalid phone number.")
 
-            user = User.objects.create_user(
-                username=phone,
-                password=phone, 
-                first_name=first_name,
-                last_name=last_name,
-                email=email, 
-                role='farmer'
-            )
-            FarmerProfile.objects.create(
-                user=user, 
-                phone=phone, 
-                age=request.POST.get('age') or None, 
-                caste=request.POST.get('caste'), 
-                address=request.POST.get('address')
+        try:
+            # Common Fields
+            data = {
+                'first_name': request.POST.get('first_name'),
+                'last_name': request.POST.get('last_name'),
+                'email': request.POST.get('email'),
+                'gender': request.POST.get('gender'),
+                'age': request.POST.get('age') or None,
+                'caste': request.POST.get('caste'),
+                'house_number': request.POST.get('house_number'),
+                'address': request.POST.get('address'),
+                'bank_name': request.POST.get('bank_name'),
+                'branch': request.POST.get('branch'),
+                # Encrypting sensitive data
+                'ifsc_code': encrypt_data(request.POST.get('ifsc_code').upper()),
+                'account_no': encrypt_data(request.POST.get('account_no')),
+            }
+
+            if farmer_id:
+                # --- EDIT MODE ---
+                farmer = get_object_or_404(FarmerProfile, id=farmer_id)
+                user = farmer.user
+                
+                # Update User
+                user.first_name = data['first_name']
+                user.last_name = data['last_name']
+                user.email = data['email']
+                user.username = phone
+                user.save()
+
+                # Update Profile
+                for field, value in data.items():
+                    if field not in ['first_name', 'last_name', 'email']:
+                        setattr(farmer, field, value)
+                farmer.phone = phone
+                farmer.save()
+                msg = f"Updated {user.get_full_name()}."
+            
+            else:
+                # --- ADD MODE ---
+                if User.objects.filter(username=phone).exists():
+                    return render_to_string_partial_msg(request, "danger", "Phone already registered.")
+
+                # Automated Password: First 4 digits
+                auto_password = phone[:4]
+
+                user = User.objects.create_user(
+                    username=phone,
+                    password=auto_password,
+                    first_name=data['first_name'],
+                    last_name=data['last_name'],
+                    email=data['email'],
+                    role='farmer'
+                )
+                
+                FarmerProfile.objects.create(
+                    user=user,
+                    phone=phone,
+                    gender=data['gender'],
+                    age=data['age'],
+                    caste=data['caste'],
+                    house_number=data['house_number'],
+                    address=data['address'],
+                    bank_name=data['bank_name'],
+                    branch=data['branch'],
+                    ifsc_code=data['ifsc_code'],
+                    account_no=data['account_no']
+                )
+                msg = f"Registered {user.get_full_name()}. Password: {auto_password}"
+
+            # Return updated list and success message
+            farmers = User.objects.filter(role='farmer').order_by('-date_joined')
+            return HttpResponse(
+                render_to_string('officer/partials/farmer_cards.html', {'farmers': farmers}, request=request) +
+                render_to_string('officer/partials/messages.html', {'message_type': 'success', 'message_text': msg}, request=request)
             )
 
-        return redirect('officer:farmer-list')
+        except Exception as e:
+            return render_to_string_partial_msg(request, "danger", f"Error: {str(e)}")
+
+    return redirect('officer:farmer-list')
+
 
 from django.views.decorators.http import require_POST
 
@@ -1119,64 +1477,103 @@ from PIL import Image
 from io import BytesIO
 
 def compress_image(image_field):
-    """Compresses image to 200-300kb range."""
+    """Dynamically adjusts quality to hit the 200-300KB target."""
     img = Image.open(image_field)
     if img.mode != 'RGB':
         img = img.convert('RGB')
     
-    im_io = BytesIO()
-    # Initial quality
-    img.save(im_io, 'JPEG', quality=70, optimize=True)
-    return ContentFile(im_io.getvalue(), name=image_field.name)
+    # We start with a high quality and drop it if the file is too large
+    quality = 85
+    output = BytesIO()
+    
+    while True:
+        output.seek(0)
+        output.truncate(0)
+        img.save(output, format='JPEG', quality=quality, optimize=True)
+        size_kb = output.tell() / 1024
+        
+        # If size is good or quality is too low to drop further, break
+        if size_kb <= 300 or quality <= 20:
+            break
+        quality -= 5  # Reduce quality by 5% increments
+        
+    return ContentFile(output.getvalue(), name=image_field.name)
 
+@login_required
 def gallery_management(request):
-    # Handling the ADD form
     if request.method == "POST":
         title = request.POST.get('title')
+        description = request.POST.get('description', '')  # Added description
         media_type = request.POST.get('media_type')
         video_url = request.POST.get('video_url')
         image_file = request.FILES.get('image')
 
-        item = GalleryItem(title=title, media_type=media_type, video_url=video_url)
-        
-        if media_type == 'image' and image_file:
-            item.image = compress_image(image_file)
-        
-        item.save()
-        messages.success(request, "Item added successfully!")
-        return redirect('officer:gallery_management')
+        # Basic validation
+        if media_type == 'image' and not image_file:
+            messages.error(request, "Please upload an image.")
+        elif media_type == 'video' and not video_url:
+            messages.error(request, "Please provide a YouTube URL.")
+        else:
+            item = GalleryItem(
+                title=title, 
+                description=description, 
+                media_type=media_type
+            )
+            
+            if media_type == 'image' and image_file:
+                item.image = compress_image(image_file)
+                item.video_url = None # Ensure video URL is empty
+            else:
+                item.video_url = video_url
+                item.image = None # Ensure no image for video type
+            
+            item.save()
+            messages.success(request, f"'{item.title}' added successfully!")
+            return redirect('officer:gallery_management')
 
-    # Listing with Pagination
+    # Listing
     items_list = GalleryItem.objects.all()
-    paginator = Paginator(items_list, 12) # 12 items per page
+    paginator = Paginator(items_list, 12)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
     return render(request, 'officer/gallery/management.html', {'page_obj': page_obj})
 
+@login_required
 def gallery_item_management(request, id):
-    """Handles Editing"""
     item = get_object_or_404(GalleryItem, id=id)
+    
     if request.method == "POST":
         item.title = request.POST.get('title')
+        item.description = request.POST.get('description', '')
+        old_type = item.media_type
         item.media_type = request.POST.get('media_type')
-        item.video_url = request.POST.get('video_url')
         
-        new_image = request.FILES.get('image')
-        if item.media_type == 'image' and new_image:
-            item.image = compress_image(new_image)
-            
+        if item.media_type == 'video':
+            item.video_url = request.POST.get('video_url')
+            # If switching from image to video, delete the old image file
+            if old_type == 'image' and item.image:
+                item.image.delete(save=False)
+        else:
+            new_image = request.FILES.get('image')
+            if new_image:
+                # Delete old file before saving new one
+                if item.image:
+                    item.image.delete(save=False)
+                item.image = compress_image(new_image)
+            item.video_url = None
+
         item.save()
-        messages.success(request, "Item updated!")
+        messages.success(request, "Item updated successfully!")
         return redirect('officer:gallery_management')
     
     return render(request, 'officer/gallery/edit_item.html', {'item': item})
 
+@login_required
 def delete_gallery_item(request, id):
     item = get_object_or_404(GalleryItem, id=id)
+    # This deletes the actual file from storage and the record from DB
     if item.image:
-        if os.path.isfile(item.image.path):
-            os.remove(item.image.path)
+        item.image.delete(save=False)
     item.delete()
-    messages.error(request, "Item deleted.")
     return redirect('officer:gallery_management')

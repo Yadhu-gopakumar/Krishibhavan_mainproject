@@ -36,10 +36,33 @@
         </div>
         <div class="cell-name">
             <span class="cell-mobile-label">Email</span>
-            {{ farmer.user.email }}
+            {{ farmer.user.email|default:"-" }}
         </div>
 
         <div class="cell-actions">
+            <button class="edit-farmer-btn icon-btn edit-btn" 
+                    type="button"
+                    data-id="{{ farmer.id }}"
+                    data-first="{{ farmer.user.first_name }}"
+                    data-last="{{ farmer.user.last_name }}"
+                    data-phone="{{ farmer.phone }}"
+                    data-email="{{ farmer.user.email }}"
+                    data-gender="{{ farmer.gender|default:'M' }}"
+                    data-age="{{ farmer.age|default:'' }}"
+                    data-caste="{{ farmer.caste }}"
+                    data-house="{{ farmer.house_number|default:'' }}"
+                    data-address="{{ farmer.address|default:'' }}"
+                    data-bank="{{ farmer.bank_name|default:'' }}"
+                    data-branch="{{ farmer.branch|default:'' }}"
+                    data-ifsc="{{ farmer.decrypted_ifsc }}"    
+                    data-account="{{ farmer.decrypted_account }}" title="Edit Farmer">
+
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+            </button>
+
             <button type="button" 
                     hx-get="{% url 'officer:download_form_check' farmer.user.id %}" 
                     hx-target="body" 
@@ -52,13 +75,12 @@
             </button>
         
             {% if request.user.role != "sub_officer" %}
-          
                 <button class="action-btn-delete delete-btn" 
                         hx-post="{% url 'officer:delete-farmer' farmer.id %}"
                         hx-target="#farmer-results"
                         data-farmer-name="{{ farmer.user.get_full_name|default:farmer.user.username }}" 
                         title="Delete Farmer">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="3 6 5 6 21 6"></polyline>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                     </svg>

@@ -91,12 +91,23 @@ class FarmerProfile(models.Model):
 
     @property
     def decrypted_account(self):
-        """Helper to get the actual account number for processing."""
+        if not self.account_no:
+            return ""
         try:
-            from apps.utils.encryption import decrypt_data # Local import to avoid circulars
+            from apps.accounts.utils import decrypt_data 
             return decrypt_data(self.account_no)
-        except:
-            return "Decryption Error"
+        except Exception:
+            return "" # Return empty instead of "Error" to keep the form clean
+
+    @property
+    def decrypted_ifsc(self):
+        if not self.ifsc_code:
+            return ""
+        try:
+            from apps.accounts.utils import decrypt_data
+            return decrypt_data(self.ifsc_code)
+        except Exception:
+            return ""
 
     @property
     def masked_account(self):

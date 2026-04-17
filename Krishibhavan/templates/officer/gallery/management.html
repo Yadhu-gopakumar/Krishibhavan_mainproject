@@ -1,152 +1,131 @@
 {% extends "officer/base.html" %}
+{% load static %}
 
 {% block content %}
-<div style="max-width: 1200px; margin: 0 auto; padding: 40px 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa;">
+<link rel="stylesheet" href="{% static 'css/officer/gallery.css' %}">
+<div class="gallery-mgmt-container">
     
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
-        <h2 style="font-weight: 700; color: #2c3e50; margin: 0;">Gallery Management</h2>
-        <button onclick="document.getElementById('addModal').style.display='flex'" 
-                style="background-color: #0d6efd; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600;">
-            <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/></svg>
+    <div class="gallery-header">
+        <h2>Gallery Management</h2>
+        <button id="openAddModal" class="btn-primary">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/></svg>
             Add New Item
         </button>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px;">
+    <div class="gallery-grid">
         {% for item in page_obj %}
-        <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: transform 0.2s ease-in-out;" 
-             onmouseover="this.style.transform='translateY(-5px)'" 
-             onmouseout="this.style.transform='translateY(0)'">
-            
-            <div style="height: 180px; width: 100%; background-color: #ebebeb; cursor: pointer; overflow: hidden;">
+        <div class="gallery-card">
+            <div class="media-container">
                 {% if item.media_type == 'image' %}
-                <img src="{{ item.thumbnail.url }}" 
-                     loading="lazy"
-                     style="width: 100%; height: 100%; object-fit: cover;" 
-                     onclick="openPreview('{{ item.image.url }}', '{{ item.title }}', 'image')">
-            {% else %}
-                    <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #343a40;"
-                         onclick="openPreview('https://www.youtube.com/embed/{{ item.youtube_id }}', '{{ item.title }}', 'video')">
-                        <svg width="50" height="50" fill="white" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM6.79 5.093A.5.5 0 0 0 6 5.5v5a.5.5 0 0 0 .79.407l3.5-2.5a.5.5 0 0 0 0-.814l-3.5-2.5z"/></svg>
+                    {% if item.thumbnail_safe %}
+                    <img src="{{ item.thumbnail_safe }}" 
+                         class="preview-trigger gallery-img"
+                         data-url="{{ item.image_safe }}" 
+                         data-title="{{ item.title }}" 
+                         data-desc="{{ item.description }}"
+                         data-type="image"
+                         loading="lazy">
+                    {% else %}
+                    <div class="video-placeholder">
+                       <svg width="40" height="40" fill="#94a3b8" viewBox="0 0 16 16"><path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/></svg>
+                    </div>
+                    {% endif %}
+                {% elif item.media_type == 'video' %}
+                    <div class="video-placeholder preview-trigger"
+                         data-url="https://www.youtube.com/embed/{{ item.youtube_id }}" 
+                         data-title="{{ item.title }}" 
+                         data-desc="{{ item.description }}"
+                         data-type="video">
+                        <svg width="60" height="60" fill="white" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM6.79 5.093A.5.5 0 0 0 6 5.5v5a.5.5 0 0 0 .79.407l3.5-2.5a.5.5 0 0 0 0-.814l-3.5-2.5z"/></svg>
                     </div>
                 {% endif %}
             </div>
-
-            <div style="padding: 15px; text-align: center;">
-                <p style="margin: 0 0 12px 0; font-weight: 600; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    {{ item.title|default:"Untitled Item" }}
-                </p>
-                <div style="display: flex; gap: 8px;">
-                    <a href="{% url 'officer:gallery_item_management' item.id %}" 
-                       style="flex: 1; padding: 6px; border: 1px solid #dee2e6; border-radius: 4px; text-decoration: none; color: #495057; font-size: 14px; transition: background 0.2s;">Edit</a>
-                    <a href="{% url 'officer:delete_gallery_item' item.id %}" 
-                       onclick="return confirm('Are you sure?')"
-                       style="flex: 1; padding: 6px; border: 1px solid #ffcccc; border-radius: 4px; text-decoration: none; color: #dc3545; font-size: 14px; background: #fff5f5;">Delete</a>
+    
+            <div class="card-body">
+                <p class="card-title">{{ item.title|default:"Untitled Item" }}</p>
+                <p class="card-desc">{{ item.description|truncatewords:10 }}</p>
+                <div class="card-actions">
+                    <a href="{% url 'officer:gallery_item_management' item.id %}" class="btn-edit">Edit</a>
+                    <a href="{% url 'officer:delete_gallery_item' item.id %}" class="btn-delete confirm-action">Delete</a>
                 </div>
             </div>
         </div>
         {% endfor %}
     </div>
-
-    <div id="addModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
-        <div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 500px; position: relative;">
-            <button onclick="document.getElementById('addModal').style.display='none'" style="position: absolute; top: 15px; right: 15px; border: none; background: none; font-size: 24px; cursor: pointer;">&times;</button>
-            <h3 style="margin-top: 0; margin-bottom: 20px;">Add Gallery Item</h3>
-            <form method="POST" enctype="multipart/form-data">
+    
+    <div id="previewModal" class="modal-overlay">
+        <div class="preview-content">
+            <img id="previewImg" src="" style="display: none;">
+            <div class="preview-text-box">
+                <h3 id="previewTitle"></h3>
+                <p id="previewDesc"></p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="addModal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="closeAddModal" class="close-btn" type="button">&times;</button>
+            
+            <h3>Add Gallery Item</h3>
+            
+            <form id="addGalleryForm" method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Title</label>
-                    <input type="text" name="title" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box;">
+                
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" placeholder="e.g., Harvest Festival" required>
                 </div>
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Media Type</label>
-                    <select name="media_type" id="typeSelect" onchange="toggleFormFields()" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: white;">
+    
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" rows="3" placeholder="Describe this photo or video..."></textarea>
+                </div>
+    
+                <div class="form-group">
+                    <label>Media Type</label>
+                    <select name="media_type" id="typeSelect">
                         <option value="image">Image</option>
                         <option value="video">Video (YouTube URL)</option>
                     </select>
                 </div>
-                <div id="imageField" style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Select Image</label>
-                    <input type="file" name="image" accept="image/*" style="width: 100%;">
-                    <small style="color: #6c757d;">Image will be compressed to ~300KB</small>
+    
+                <div id="imageField" class="form-group">
+                    <label>Select Image</label>
+                    <input type="file" name="image" id="imageInput" accept="image/*">
+                    
+                    <div id="localPreviewContainer" style="display: none; margin-top: 10px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;">
+                        <img id="localPreviewImg" src="" style="width: 100%; height: auto; display: block;">
+                    </div>
+                    
+                    <p style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">Will be compressed to WEBP format (~300KB).</p>
                 </div>
-                <div id="videoField" style="margin-bottom: 20px; display: none;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">YouTube Link</label>
-                    <input type="url" name="video_url" placeholder="https://..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box;">
+    
+                <div id="videoField" class="form-group" style="display: none;">
+                    <label>YouTube Link</label>
+                    <input type="url" name="video_url" placeholder="https://www.youtube.com/watch?v=...">
                 </div>
-                <div id="uploadStatus" style="display: none; text-align: center; margin-bottom: 15px; padding: 10px; background: #e9f7ef; border-radius: 8px; color: #198754; font-weight: 600;">
-                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
-                        <svg class="spinner" width="20" height="20" viewBox="0 0 50 50" style="animation: rotate 2s linear infinite;">
-                            <circle cx="25" cy="25" r="20" fill="none" stroke="#198754" stroke-width="5" stroke-dasharray="90,150" stroke-linecap="round"></circle>
-                        </svg>
-                        Processing & Compressing...
+    
+                <div id="uploadStatus" style="display: none; margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px; color: #059669; font-weight: 600;">
+                        <div class="spinner"></div> Processing...
                     </div>
                 </div>
-                <button type="submit" id="submitBtn" onclick="showLoading(this)" style="width: 100%; background: #198754; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">
-                    Save Item
-                </button>
-
+    
+                <button type="submit" id="submitBtn" class="btn-save">Save Gallery Item</button>
             </form>
         </div>
     </div>
 
-    <div id="previewModal" onclick="this.style.display='none'" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center; flex-direction: column;">
-        <div style="max-width: 90%; max-height: 80%; position: relative;">
-            <img id="previewImg" src="" style="display: none; max-width: 100%; max-height: 80vh; border-radius: 8px;">
-            <div id="previewVidCont" style="display: none; width: 80vw; aspect-ratio: 16/9;">
-                <iframe id="previewVid" src="" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
-            </div>
-            <h4 id="previewTitle" style="color: white; text-align: center; margin-top: 15px;"></h4>
+    <div id="previewModal" class="modal-overlay preview-overlay">
+        <div class="preview-content" style="max-width: 90%; text-align:center;">
+            <img id="previewImg" src="" style="display: none; max-height: 85vh; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);">
+            <h4 id="previewTitle" style="color: white; margin-top: 20px; font-size: 1.2rem;"></h4>
         </div>
     </div>
-
 </div>
 
-
-
-
-<style>
-@keyframes rotate {
-  100% { transform: rotate(360deg); }
-}
-</style>
-
-<script>
-function showLoading(btn) {
-    const form = btn.closest('form');
-    // Only show loading if the form is actually valid (e.g., file selected)
-    if (form.checkValidity()) {
-        btn.style.display = 'none';
-        document.getElementById('uploadStatus').style.display = 'block';
-    }
-}
-</script>
-<script>
-function toggleFormFields() {
-    const type = document.getElementById('typeSelect').value;
-    document.getElementById('imageField').style.display = type === 'image' ? 'block' : 'none';
-    document.getElementById('videoField').style.display = type === 'video' ? 'block' : 'none';
-}
-
-function openPreview(url, title, type) {
-    const modal = document.getElementById('previewModal');
-    const img = document.getElementById('previewImg');
-    const vidCont = document.getElementById('previewVidCont');
-    const vid = document.getElementById('previewVid');
-    const titleEl = document.getElementById('previewTitle');
-
-    titleEl.innerText = title;
-    if(type === 'image') {
-        img.src = url;
-        img.style.display = 'block';
-        vidCont.style.display = 'none';
-        vid.src = "";
-    } else {
-        vid.src = url;
-        vidCont.style.display = 'block';
-        img.style.display = 'none';
-    }
-    modal.style.display = 'flex';
-}
-</script>
+<script src="{% static 'js/officer/gallery.js' %}"></script>
 {% endblock %}

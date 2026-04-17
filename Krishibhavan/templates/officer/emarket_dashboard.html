@@ -31,6 +31,15 @@
             .stat-card { padding: 1rem !important; }
             .stat-value { font-size: 1.4rem !important; }
         }
+        /* Target the rows inside your table container for the hover effect */
+.table-container table tbody tr:hover {
+    background-color: #f9fafb !important;
+}
+
+/* Ensure the default background is white when not hovering */
+.table-container table tbody tr {
+    background-color: white;
+}
     </style>
 
     <div class="stat-card" style="border-top: 4px solid #3b82f6; background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
@@ -62,7 +71,7 @@
         </thead>
         <tbody>
             {% for item in items %}
-            <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.2s;" onmouseover="this.style.background='#f9fafb'" onmouseout="this.style.background='white'">
+            <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.2s;">
                 <td style="padding: 15px 20px;">
                     <div style="font-weight: 600; color: #1e293b;">{{ item.crop_name }}</div>
                     <div style="font-size: 0.8rem; color: #64748b;">By: {{ item.user.get_full_name }}</div>

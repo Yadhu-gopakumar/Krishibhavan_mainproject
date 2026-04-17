@@ -1,147 +1,8 @@
 {% extends "officer/base.html" %}
-
+{% load static %}
 {% block content %}
-<style>
-    /* Global Container */
-    .dashboard-container {
-        max-width: 1200px;
-        margin: 0 auto;
-    }
+<link rel="stylesheet" href="{% static 'css/officer/crops.css' %}">
 
-    /* Stats & Ward Grid */
-    .stats-row {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    .stat-mini-card {
-        background: white;
-        padding: 1.5rem;
-        border-radius: 12px;
-        border-left: 5px solid #10b981;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    }
-
-    .ward-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 12px;
-        margin-bottom: 2.5rem;
-    }
-
-    .ward-pill {
-        background: #ffffff;
-        padding: 12px;
-        border-radius: 10px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border: 1px solid #e2e8f0;
-        transition: transform 0.2s;
-    }
-
-    .ward-pill:hover {
-        transform: translateY(-2px);
-        border-color: #cbd5e1;
-    }
-
-    /* Tab Navigation */
-    .tab-nav {
-        display: flex;
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-        border-bottom: 2px solid #e2e8f0;
-    }
-
-    .tab-btn {
-        padding: 1rem 0.5rem;
-        cursor: pointer;
-        border: none;
-        background: none;
-        font-weight: 700;
-        color: #64748b;
-        border-bottom: 3px solid transparent;
-        margin-bottom: -2px;
-        font-size: 1rem;
-    }
-
-    .tab-btn.active {
-        color: #2563eb;
-        border-bottom-color: #2563eb;
-    }
-
-    .tab-content {
-        display: none;
-        animation: fadeIn 0.3s ease-in-out;
-    }
-
-    .tab-content.active {
-        display: block;
-    }
-
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-        }
-
-        to {
-            opacity: 1;
-        }
-    }
-
-    /* Farmer List UI */
-    .search-box {
-        width: 100%;
-        padding: 12px 15px;
-        border-radius: 10px;
-        border: 1px solid #cbd5e1;
-        margin-bottom: 1.5rem;
-        font-size: 0.95rem;
-    }
-
-    .farmer-group {
-        background: white;
-        border-radius: 12px;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-    }
-
-    .farmer-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 1.25rem;
-    }
-
-    .crop-tag {
-        background: #f0f7ff;
-        color: #1d4ed8;
-        padding: 6px 14px;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        border: 1px solid #dbeafe;
-    }
-
-    @media (max-width: 768px) {
-        .stats-row {
-            grid-template-columns: 1fr;
-        }
-
-        .ward-grid {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .farmer-header {
-            flex-direction: column;
-            gap: 10px;
-        }
-    }
-</style>
 
 <div class="dashboard-container">
     <div style="margin-bottom: 2rem;">
@@ -150,10 +11,10 @@
     </div>
 
     <div class="tab-nav">
-        <button class="tab-btn active" onclick="openTab(event, 'general')">
+        <button class="tab-btn active" data-tab="general">
             <i class="fas fa-chart-pie"></i> Overview
         </button>
-        <button class="tab-btn" onclick="openTab(event, 'farmerwise')">
+        <button class="tab-btn" data-tab="farmerwise">
             <i class="fas fa-users"></i> Farmer Directory
         </button>
     </div>
@@ -241,7 +102,7 @@
         <div style="position: relative; margin-bottom: 1.5rem;">
             <i class="fas fa-search" style="position: absolute; left: 15px; top: 15px; color: #94a3b8;"></i>
             <input type="text" id="farmerSearch" class="search-box" style="padding-left: 45px;"
-                placeholder="Search by farmer name or phone..." onkeyup="filterFarmers()">
+                placeholder="Search by farmer name or phone...">
         </div>
     
         <div id="farmerList">
@@ -313,40 +174,5 @@
         </div>
     </div>
 </div>
-<script>
-    // Tab Switching Function
-    function openTab(evt, tabName) {
-        var i, tabcontent, tablinks;
-        tabcontent = document.getElementsByClassName("tab-content");
-        for (i = 0; i < tabcontent.length; i++) { 
-            tabcontent[i].style.display = "none"; 
-            tabcontent[i].classList.remove("active"); 
-        }
-        tablinks = document.getElementsByClassName("tab-btn");
-        for (i = 0; i < tablinks.length; i++) { 
-            tablinks[i].classList.remove("active"); 
-        }
-        document.getElementById(tabName).style.display = "block";
-        document.getElementById(tabName).classList.add("active");
-        if (evt) evt.currentTarget.classList.add("active");
-    }
-
-    // Auto-open Tab on Page Load
-    document.addEventListener('DOMContentLoaded', function () {
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.has('page_farmers')) {
-            // Trigger the click on the farmer tab button
-            document.querySelector('[onclick*="farmerwise"]').click();
-        }
-    });
-
-    function filterFarmers() {
-        let input = document.getElementById('farmerSearch').value.toLowerCase();
-        let cards = document.getElementsByClassName('farmer-group');
-        for (let i = 0; i < cards.length; i++) {
-            let cardContent = cards[i].innerText.toLowerCase();
-            cards[i].style.display = cardContent.includes(input) ? "" : "none";
-        }
-    }
-</script>
+<script src="{% static 'js/officer/crop_management.js' %}"></script>
 {% endblock %}

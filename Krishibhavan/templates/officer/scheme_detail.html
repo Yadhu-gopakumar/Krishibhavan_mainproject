@@ -1,5 +1,5 @@
 {% extends "officer/base.html" %}
-
+{% load static %}
 {% block content %}
 <div style=" max-width: 100%; margin: 0 auto; font-family: 'Arial', sans-serif;">
     
@@ -67,14 +67,22 @@
                     <td style="text-align: center; border: 1px solid #cbd5e1;">{{ enrollment.farmer.farmerplot_set.first.area }}</td>
                     <td style="text-align: center; border: 1px solid #cbd5e1;">{{ enrollment.farmer.farmerplot_set.first.survey_number }}</td>
 
-                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="seed" value="{{ enrollment.seed_cost }}" onchange="saveEntry({{ enrollment.id }}, 'seed_cost', this.value)" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
-                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="fym" value="{{ enrollment.fym_cost }}" onchange="saveEntry({{ enrollment.id }}, 'fym_cost', this.value)" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
-                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="pandal" value="{{ enrollment.pandal_cost }}" onchange="saveEntry({{ enrollment.id }}, 'pandal_cost', this.value)" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
-                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="cultural" value="{{ enrollment.cultural_ops }}" onchange="saveEntry({{ enrollment.id }}, 'cultural_ops', this.value)" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
-                    <td style="padding: 10px; border: 1px solid #cbd5e1; background: #fffbeb;"><input type="number" class="cost-input" data-col="total-cost" value="{{ enrollment.total_cost }}" onchange="saveEntry({{ enrollment.id }}, 'total_cost', this.value)" style="width: 100%; padding: 8px; font-weight: bold; text-align: center; border: 1px solid #ddd;"></td>
-                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="pandal-sub" value="{{ enrollment.pandal_subsidy }}" onchange="saveEntry({{ enrollment.id }}, 'pandal_subsidy', this.value)" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
-                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="non-pandal-sub" value="{{ enrollment.non_pandal_subsidy }}" onchange="saveEntry({{ enrollment.id }}, 'non_pandal_subsidy', this.value)" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
-                    <td style="padding: 10px; border: 1px solid #cbd5e1; background: #f0fdf4;"><input type="number" class="cost-input" data-col="total-sub" value="{{ enrollment.total_subsidy }}" onchange="saveEntry({{ enrollment.id }}, 'total_subsidy', this.value)" style="width: 100%; padding: 8px; font-weight: bold; text-align: center; border: 1px solid #ddd;"></td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="seed" value="{{ enrollment.seed_cost }}" data-id="{{ enrollment.id }}" 
+                        data-field="seed_cost" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="fym" value="{{ enrollment.fym_cost }}" data-id="{{ enrollment.id }}" 
+       data-field="seed_cost" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="pandal" value="{{ enrollment.pandal_cost }}" data-id="{{ enrollment.id }}" 
+       data-field="seed_cost" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="cultural" value="{{ enrollment.cultural_ops }}" data-id="{{ enrollment.id }}" 
+       data-field="seed_cost"  style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1; background: #fffbeb;"><input type="number" class="cost-input" data-col="total-cost" value="{{ enrollment.total_cost }}" data-id="{{ enrollment.id }}" 
+       data-field="seed_cost"  style="width: 100%; padding: 8px; font-weight: bold; text-align: center; border: 1px solid #ddd;"></td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="pandal-sub" value="{{ enrollment.pandal_subsidy }}" data-id="{{ enrollment.id }}" 
+       data-field="seed_cost" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;"><input type="number" class="cost-input" data-col="non-pandal-sub" value="{{ enrollment.non_pandal_subsidy }}" data-id="{{ enrollment.id }}" 
+       data-field="seed_cost" style="width: 100%; padding: 8px; text-align: center; border: 1px solid #ddd;"></td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1; background: #f0fdf4;"><input type="number" class="cost-input" data-col="total-sub" value="{{ enrollment.total_subsidy }}" data-id="{{ enrollment.id }}" 
+       data-field="seed_cost"  style="width: 100%; padding: 8px; font-weight: bold; text-align: center; border: 1px solid #ddd;"></td>
 
                     <td style="padding: 15px; border: 1px solid #cbd5e1; text-align: center;"><strong>{{ enrollment.decrypted_account }}</strong></td>
                     <td style="padding: 15px; border: 1px solid #cbd5e1; text-align: center;"><strong>{{ enrollment.decrypted_ifsc|upper }}</strong></td>
@@ -103,99 +111,6 @@
         </table>
     </div>
 </div>
-
-<script src="https://unpkg.com/html5-qrcode"></script>
-<script>
-    // 1. IMPROVED LIVE SCANNER LOGIC
-    let html5QrCode;
-    const scanBtn = document.getElementById('scan-btn');
-    const closeBtn = document.getElementById('close-scanner');
-    const readerContainer = document.getElementById('reader-container');
-
-    scanBtn.addEventListener('click', async () => {
-        // Initialize instance only when needed
-        if (!html5QrCode) {
-            html5QrCode = new Html5Qrcode("reader");
-        }
-
-        readerContainer.style.display = 'block';
-        scanBtn.style.display = 'none';
-
-        try {
-            // Check for Secure Context (HTTPS)
-            if (!window.isSecureContext) {
-                throw new Error("Camera access requires an HTTPS connection.");
-            }
-
-            const config = { 
-                fps: 15, 
-                qrbox: { width: 250, height: 250 },
-                aspectRatio: 1.0
-            };
-
-            await html5QrCode.start(
-                { facingMode: "environment" }, 
-                config, 
-                (decodedText) => {
-                    document.getElementById('barcode_data').value = decodedText;
-                    // Provide haptic feedback if available
-                    if (navigator.vibrate) navigator.vibrate(100);
-                    
-                    stopScanner().then(() => {
-                        document.getElementById('barcode-form').submit();
-                    });
-                }
-            );
-        } catch (err) {
-            console.error(err);
-            alert("Scanner Error: " + err.message);
-            readerContainer.style.display = 'none';
-            scanBtn.style.display = 'inline-block';
-        }
-    });
-
-    async function stopScanner() {
-        if (html5QrCode && html5QrCode.isScanning) {
-            await html5QrCode.stop();
-        }
-        readerContainer.style.display = 'none';
-        scanBtn.style.display = 'inline-block';
-    }
-
-    closeBtn.addEventListener('click', stopScanner);
-
-    // 2. LIVE CALCULATION LOGIC
-    function calculateTotals() {
-        const columns = ['seed', 'fym', 'pandal', 'cultural', 'total-cost', 'pandal-sub', 'non-pandal-sub', 'total-sub'];
-        columns.forEach(col => {
-            let sum = 0;
-            document.querySelectorAll(`[data-col="${col}"]`).forEach(input => {
-                sum += parseFloat(input.value) || 0;
-            });
-            const footElem = document.getElementById(`foot-${col}`);
-            if (footElem) footElem.innerText = sum.toLocaleString('en-IN', {minimumFractionDigits: 2});
-        });
-    }
-
-    // 3. AJAX SAVE
-    function saveEntry(enrollmentId, field, value) {
-        const data = new FormData();
-        data.append('enrollment_id', enrollmentId);
-        data.append('field', field);
-        data.append('value', value);
-        data.append('csrfmiddlewaretoken', '{{ csrf_token }}');
-
-        fetch(window.location.href, {
-            method: 'POST',
-            body: data,
-            headers: {'X-Requested-With': 'XMLHttpRequest'}
-        })
-        .then(response => {
-            if(response.ok) calculateTotals();
-        })
-        .catch(err => console.error("Save failed:", err));
-    }
-
-    document.addEventListener('DOMContentLoaded', calculateTotals);
-</script>
+<script src="{% static 'js/lib/html5-qrcode.min.js' %}"></script>
+<script src="{% static 'js/officer/scheme_management.js' %}"></script>
 {% endblock %}
