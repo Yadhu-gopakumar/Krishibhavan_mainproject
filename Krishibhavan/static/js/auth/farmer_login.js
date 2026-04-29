@@ -61,3 +61,41 @@ document.body.addEventListener("loginSuccess", function (evt) {
         window.location.href = data.url;
     }, 800);
 });
+
+document.getElementById('refresh-captcha-btn').addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    fetch('/captcha/refresh/', {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        // Check if the response is actually JSON
+        const contentType = response.headers.get("content-type");
+        if (contentType && contentType.indexOf("application/json") !== -1) {
+            return response.json();
+        } else {
+            // If it's not JSON, it's probably an error page. 
+            // Log the text to see what Django is actually sending.
+            return response.text().then(text => {
+                console.error("Expected JSON but got:", text);
+                throw new TypeError("Response was not JSON");
+            });
+        }
+    })
+    .then(data => {
+        const img = document.querySelector('img.captcha');
+        const hashField = document.getElementById('id_captcha_0');
+        const textField = document.getElementById('id_captcha_1');
+
+        if (img) img.src = data.image_url;
+        if (hashField) hashField.value = data.key;
+        if (textField) textField.value = '';
+    })
+    .catch(err => {
+        console.error('Captcha refresh failed:', err);
+    });
+});
+

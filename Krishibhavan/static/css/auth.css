@@ -451,3 +451,73 @@ select:focus {
         pointer-events: none;
         cursor: not-allowed;
     }
+
+ /* Container for the whole captcha area */
+.captcha-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+/* The row containing the Image and Refresh button */
+.captcha-image-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Targeting the image specifically */
+.captcha-image-box img.captcha {
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    height: 50px; /* Consistent height */
+    width: auto;
+}
+
+/* Targeting the text input box (id_captcha_1) */
+#id_captcha_1 {
+    width: 100%; /* Full width on mobile by default */
+    max-width: 150px; /* Don't let it get too wide on desktop */
+    height: 45px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    text-transform: uppercase;
+    outline: none;
+}
+
+#id_captcha_1:focus {
+    border-color: #48752C;
+    box-shadow: 0 0 0 2px rgba(72, 117, 44, 0.1);
+}
+
+/* Refresh Button Styling */
+.btn-refresh-captcha {
+    background:transparent;
+    border: none;
+    outline: none;
+    padding: 5px;
+    cursor: pointer;
+    transition: background 0.2s;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-refresh-captcha:hover {
+    background: #e9ecef;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 480px) {
+    .captcha-image-box {
+        flex-wrap: wrap; /* Allows wrapping if screen is tiny */
+    }
+    
+    #id_captcha_1 {
+        max-width: 100%; /* Take full width on small phones */
+    }
+}

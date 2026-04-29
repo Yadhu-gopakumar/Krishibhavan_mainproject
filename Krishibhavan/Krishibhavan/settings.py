@@ -64,6 +64,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_cleanup.apps.CleanupConfig',
 
+    'captcha',
+
     'allauth',
     'allauth.account',
     'allauth.mfa',  
@@ -323,5 +325,7 @@ CSRF_COOKIE_SECURE = False
 SESSION_COOKIE_SECURE = False
 SECURE_SSL_REDIRECT = False
 
-
+CAPTCHA_IMAGE_SIZE = (120, 45)
+CAPTCHA_FONT_SIZE = 28
+CAPTCHA_CHALLENGE_FUNCT = 'captcha.helpers.random_char_challenge'
 # start applcation with uvcon: uvicorn Krishibhavan.asgi:application

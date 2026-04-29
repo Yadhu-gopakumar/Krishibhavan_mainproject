@@ -28,8 +28,11 @@ def home_dispatcher(request):
 
 
 urlpatterns = [
+    path('captcha/', include('captcha.urls')),
+
     path("i18n/setlang/", set_language, name="set_language"),
     path("", home_dispatcher, name='root-home'),
+    
 
     path('accounts/signup/', redirect_to_login),
     path('account/signup/', redirect_to_login),

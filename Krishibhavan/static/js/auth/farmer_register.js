@@ -179,3 +179,12 @@ document.body.addEventListener("registrationSuccess", function (evt) {
     }, 3000);
 });
 });
+
+//  Listen for HTMX Events
+document.body.addEventListener("registrationError", (e) => {
+    showToast(e.detail.value);
+    // Refresh captcha on registration error
+    const refreshBtn = document.getElementById('refresh-captcha-btn');
+    if (refreshBtn) refreshBtn.click();
+});
+

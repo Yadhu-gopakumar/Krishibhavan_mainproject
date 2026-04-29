@@ -17,22 +17,32 @@ from allauth.account.views import LoginView
 from django.urls import reverse_lazy
 from django.utils.encoding import force_str
 import re
+from django.utils.translation import gettext as _
 
+from .forms import CaptchaLoginForm
 
 User = get_user_model()
 
 def login_view(request):
+
+    def htmx_error(msg):
+            response = HttpResponse(status=200)
+            response["HX-Trigger"] = json.dumps({"loginError": msg})
+            return response
+
     if request.method == "POST":
+        # 1. Validate CAPTCHA first
+        captcha_form = CaptchaLoginForm(request.POST)
+        if not captcha_form.is_valid():
+            return htmx_error("Invalid CAPTCHA. Please try again.")
+
         phone = request.POST.get("identifier", "").strip()
         pin = request.POST.get("password", "").strip()
 
         # Generic error to prevent enumeration
         generic_error = "Invalid phone number or PIN"
 
-        def htmx_error(msg):
-            response = HttpResponse(status=200)
-            response["HX-Trigger"] = json.dumps({"loginError": msg})
-            return response
+        
 
         if not phone or len(pin) != 4:
             return htmx_error("Please enter a valid phone number and 4-digit PIN")
@@ -59,8 +69,10 @@ def login_view(request):
         
         # 3. Fail silently with a generic message
         return htmx_error(generic_error)
+    else:
+        captcha_form = CaptchaLoginForm()
 
-    return render(request, "accounts/auth/login_page.html")
+    return render(request, "accounts/auth/login_page.html", {"captcha_form": captcha_form})
 
 
 
@@ -98,129 +110,6 @@ def account_redirect_view(request):
     return redirect("farmer:home")
 
 
-# def register_view(request):
-#     if request.method == "POST":
-#         data = request.POST
-        
-#         def htmx_error(msg):
-#             response = HttpResponse(status=200) 
-#             response["HX-Trigger"] = json.dumps({"registrationError": msg})
-#             return response
-
-#         # 1. Identify the Role (Defaulting to citizen now)
-#         role = data.get("user_role", "citizen")
-
-#         # 2. Extract Common Data
-#         email = data.get("email", "").strip()
-#         first_name = data.get("first_name", "").strip() 
-#         last_name = data.get("last_name", "").strip() 
-#         phone = data.get("phone", "").strip()
-#         pin = data.get("password", "")
-#         confirm_pin = data.get("password1", "")
-
-#         # 3. COMMON VALIDATION
-#         # Name Validation
-#         name_regex = r"^[a-zA-Z\s.]+$"
-#         if not first_name or not re.match(name_regex, first_name) or len(first_name) < 2:
-#             return htmx_error(f"{'Group' if role == 'group' else 'Full'} name is invalid.")
-
-#         # --- EMAIL VALIDATION FIX ---
-#         if not email or not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
-#             return htmx_error("Enter a valid email address.")
-        
-#         # Check if email is already used
-#         if User.objects.filter(email=email).exists():
-#             return htmx_error("This email is already registered. Please login.")
-#         # ----------------------------
-
-#         # Phone & PIN Validation
-#         if not phone.isdigit() or len(phone) != 10:
-#             return htmx_error("Phone number must be 10 digits.")
-        
-#         if User.objects.filter(username=phone).exists():
-#             return htmx_error("This phone number is already registered.")
-
-#         if pin != confirm_pin or not pin.isdigit() or len(pin) != 4:
-#             return htmx_error("PINs must match and be exactly 4 digits.")
-
-
-#         # 4. ROLE-SPECIFIC EXTRACTION & VALIDATION
-#         address = data.get("address", "").strip()
-#         bank = data.get("bank_name", "").strip()
-#         branch = data.get("branch", "").strip()
-#         raw_acc = data.get("account_no", "").strip()
-#         raw_ifsc = data.get("ifsc", "").strip()
-        
-#         encrypted_ifsc = None
-#         encrypted_acc = None
-
-#         # Group-specific checks (Citizens skip this entirely)
-#         if role == "group":
-#             if not address:
-#                 return htmx_error("Group office address is required.")
-#             if not last_name:
-#                 return htmx_error("Secretary Name is required for groups.")
-#             if not bank or not branch or not raw_acc or not raw_ifsc:
-#                 return htmx_error("Complete bank details are required for subsidies.")
-            
-#             # Encrypt sensitive banking fields
-#             encrypted_acc = encrypt_data(raw_acc)
-#             encrypted_ifsc = encrypt_data(raw_ifsc)
-
-
-#         # 5. DATABASE CREATION (Atomic)
-#         try:
-#             with transaction.atomic():
-#                 # Both Citizen and Group get a core User account
-#                 user = User.objects.create_user(
-#                     username=phone,  # Using phone as login ID
-#                     password=pin,
-#                     email=email,
-#                     first_name=first_name,
-#                     last_name=last_name, 
-#                     role=role 
-#                 )
-
-#                 # ONLY create the extended profile if it's a Group
-#                 if role == "group":
-#                     FarmerProfile.objects.create(
-#                         user=user,
-#                         phone=phone,
-#                         address=address,
-#                         bank_name=bank,
-#                         branch=branch,
-#                         ifsc_code=encrypted_ifsc,
-#                         account_no=encrypted_acc,
-#                         # Set farmer-specific fields to None/Defaults since we removed them
-#                         house_number=None,
-#                         caste=None,
-#                         age=None, 
-#                     )
-
-#             # Success Response
-#             response = HttpResponse(status=204)
-#             response["HX-Trigger"] = json.dumps({"registrationSuccess": True})
-#             return response
-
-#         except Exception as e:
-#             print(f"DEBUG ERROR: {e}") # Look at your terminal if this triggers
-#             return htmx_error("Server error. Please try again.")
-
-#     return render(request, "accounts/auth/register_page.html")
-
-import json
-import re
-from django.db import transaction
-from django.shortcuts import render
-from django.http import HttpResponse
-from django.urls import reverse
-from django.contrib.auth import login
-from django.contrib import messages
-from django.utils.translation import gettext as _
-
-# Import your models and encryption helper
-# from .models import User, FarmerProfile
-# from .utils import encrypt_data
 
 def register_view(request):
     if request.method == "POST":
