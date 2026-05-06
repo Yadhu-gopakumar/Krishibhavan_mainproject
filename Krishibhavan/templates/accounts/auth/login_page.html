@@ -45,6 +45,9 @@
       <input type="password" maxlength="1" class="pin-input" required>
     </div>
     <input type="hidden" name="password" id="pinValue">
+
+    <a href="{% url 'accounts:forgot_pin' %}" class="forgot-link">{% trans "Forgot PIN?" %}</a>
+
   </div>
 
   <div class="form-group">
@@ -66,6 +69,7 @@
   </button>
 </form>
 
+<hr>
 <p class="switch-link">
   {% trans "Don’t have an account?" %}
   <a href="{% url 'accounts:register' %}">{% trans "Register" %}</a>

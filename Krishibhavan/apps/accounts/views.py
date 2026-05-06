@@ -120,6 +120,11 @@ def register_view(request):
             response["HX-Trigger"] = json.dumps({"registrationError": msg})
             return response
 
+        # --- 1. CAPTCHA VALIDATION ---
+        captcha_form = CaptchaLoginForm(request.POST)
+        if not captcha_form.is_valid():
+            return htmx_error(_("Invalid CAPTCHA. Please try again."))
+
         # 1. Role Identification
         allowed_roles = ["citizen", "group"]
         role = data.get("user_role", "citizen")
@@ -204,7 +209,65 @@ def register_view(request):
             # print(f"Error: {e}") # Debugging
             return htmx_error(_("A server error occurred. Please try again."))
 
-    return render(request, "accounts/auth/register_page.html")
+    else:
+        captcha_form = CaptchaLoginForm()
+
+
+    return render(request, "accounts/auth/register_page.html", {
+        "captcha_form": captcha_form
+    })
+
+from django.http import JsonResponse
+from captcha.models import CaptchaStore
+from django.utils import timezone
+
+def validate_captcha_ajax(request):
+    hash_key = request.GET.get('hash')
+    user_value = request.GET.get('value', '').strip().lower() # Ensure lowercase
+    
+    if not hash_key or not user_value:
+        return JsonResponse({'status': 'failed', 'reason': 'missing_data'})
+
+    try:
+        # Get the captcha record for this hash
+        captcha = CaptchaStore.objects.get(hashkey=hash_key)
+        
+        # Check if expired (Optional but recommended)
+        if captcha.expiration < timezone.now():
+            return JsonResponse({'status': 'failed', 'reason': 'expired'})
+
+        # Strict comparison
+        if captcha.response.lower() == user_value:
+            return JsonResponse({'status': 'passed'})
+        else:
+            return JsonResponse({'status': 'failed', 'reason': 'incorrect'})
+            
+    except CaptchaStore.DoesNotExist:
+        return JsonResponse({'status': 'failed', 'reason': 'not_found'})
+
+
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from .models import User
+
+def forgot_pin_view(request):
+    if request.method == "POST":
+        phone = request.POST.get("phone", "").strip()
+        new_pin = request.POST.get("password", "")
+        
+        user = User.objects.filter(username=phone).first()
+        
+        if user:
+            # SECURITY NOTE: You should add OTP verification here!
+            user.set_password(new_pin)
+            user.save()
+            messages.success(request, _("PIN reset successfully. Login with your new PIN."))
+            return redirect('accounts:login')
+        else:
+            messages.error(request, _("Phone number not found."))
+            
+    return render(request, "accounts/auth/forgot_pin.html")
+
 
 @login_required
 def profile_view(request):

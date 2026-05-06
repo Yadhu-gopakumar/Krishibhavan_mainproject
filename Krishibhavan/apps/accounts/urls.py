@@ -11,7 +11,9 @@ urlpatterns = [
     path('edit-profile/', views.edit_profile, name='edit-profile'),
 
     path('officer-login/', views.OfficerLoginView.as_view(), name='officer_login'),
-
+path('forgot-pin/', views.forgot_pin_view, name='forgot_pin'),
     # Include allauth urls for the heavy lifting (password resets, mfa, etc)
     path('', include('allauth.urls')),
+    path('validate-captcha/', views.validate_captcha_ajax, name='validate_captcha'),
+
 ]

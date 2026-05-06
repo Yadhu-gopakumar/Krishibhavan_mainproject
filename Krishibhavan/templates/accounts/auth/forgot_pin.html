@@ -1,0 +1,40 @@
+{% extends "accounts/auth/auth_base.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/auth/login.css' %}">
+
+<form method="POST" action="{% url 'accounts:forgot_pin' %}">
+  {% csrf_token %}
+  <h2>{% trans "Reset PIN" %}</h2>
+  <p class="subtitle">{% trans "Enter your registered phone number to set a new PIN" %}</p>
+
+  <div class="form-group">
+    <label>{% trans "Phone Number" %}</label>
+    <input type="text" name="phone" required pattern="[6-9][0-9]{9}" placeholder="1234567890">
+  </div>
+
+  <div class="form-group">
+    <label>{% trans "Set New 4-Digit PIN" %}</label>
+    <div class="pin-grid">
+      <input type="password" maxlength="1" class="pin-input" required>
+      <input type="password" maxlength="1" class="pin-input" required>
+      <input type="password" maxlength="1" class="pin-input" required>
+      <input type="password" maxlength="1" class="pin-input" required>
+    </div>
+    <input type="hidden" name="password" id="pinValue">
+  </div>
+
+  <button type="submit" class="btn-primary">
+    {% trans "Reset PIN" %}
+  </button>
+</form>
+
+<p class="switch-link">
+  <a href="{% url 'accounts:login' %}">{% trans "Back to Login" %}</a>
+</p>
+
+<!-- Reuse the existing JS for PIN grid behavior -->
+<script src="{% static 'js/auth/farmer_login.js' %}"></script>
+{% endblock %}

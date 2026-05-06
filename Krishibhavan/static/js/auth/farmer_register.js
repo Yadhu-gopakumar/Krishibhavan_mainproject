@@ -188,3 +188,74 @@ document.body.addEventListener("registrationError", (e) => {
     if (refreshBtn) refreshBtn.click();
 });
 
+// Ensure this script is active in register_page.html
+document.getElementById('refresh-captcha-btn').addEventListener('click', function(e) {
+    fetch('/captcha/refresh/', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const img = document.querySelector('img.captcha');
+        // Django uses id_captcha_0 for the hash key
+        const hashField = document.querySelector('input[name="captcha_0"]');
+        const textField = document.querySelector('input[name="captcha_1"]');
+
+        if (img) img.src = data.image_url;
+        if (hashField) hashField.value = data.key;
+        if (textField) textField.value = '';
+    });
+});
+document.addEventListener('input', function (e) {
+    if (e.target.name === 'captcha_1') {
+        const input = e.target;
+        const val = input.value.trim();
+        
+        // 1. Reset state immediately when user types
+        input.style.borderColor = "#ddd"; 
+        input.style.backgroundColor = "#fff";
+        input.classList.remove('is-valid', 'is-invalid');
+
+        // 2. Only validate if exactly 4 characters (assuming 4-char captcha)
+        if (val.length === 4) {
+            clearTimeout(window.captchaTimer);
+            window.captchaTimer = setTimeout(() => {
+                const hash = document.querySelector('input[name="captcha_0"]').value;
+                
+                fetch(`/accounts/validate-captcha/?hash=${hash}&value=${val}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === "passed") {
+                            // Only show green if the server explicitly says "passed"
+                            input.style.borderColor = "#22c55e"; 
+                            input.style.backgroundColor = "#f0fdf4";
+                            input.classList.add('is-valid');
+                        } else {
+                            // Show red for failure
+                            input.style.borderColor = "#ef4444";
+                            input.style.backgroundColor = "#fef2f2";
+                            input.classList.add('is-invalid');
+                        }
+                    })
+                    .catch(err => console.error("Validation error:", err));
+            }, 500);
+        }
+    }
+});
+function validateCaptcha(value, element) {
+    const hash = document.querySelector('input[name="captcha_0"]').value;
+    
+    // We fetch a simple helper view (you'll create this next)
+    fetch(`/accounts/validate-captcha/?hash=${hash}&value=${value}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === "passed") {
+                element.style.borderColor = "#22c55e"; // Green for success
+                element.style.backgroundColor = "#f0fdf4";
+            } else {
+                element.style.borderColor = "#ef4444"; // Red for fail
+                element.style.backgroundColor = "#fef2f2";
+                // Optionally auto-refresh on failure after a moment
+                // document.getElementById('refresh-captcha-btn').click();
+            }
+        });
+}

@@ -465,6 +465,7 @@ select:focus {
     display: flex;
     align-items: center;
     gap: 10px;
+    justify-content: center;
 }
 
 /* Targeting the image specifically */
